@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  resources :media_types
   resources :genres
   resources :artists
   resources :albums
