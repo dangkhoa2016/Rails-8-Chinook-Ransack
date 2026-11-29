@@ -4,6 +4,7 @@ Rails.application.routes.draw do
   resources :playlist_tracks
   resources :media_types
   resources :genres
+  resources :customers
   resources :artists
   resources :albums
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
