@@ -4,6 +4,7 @@ Rails.application.routes.draw do
   resources :playlist_tracks
   resources :media_types
   resources :invoices
+  resources :invoice_lines
   resources :genres
   resources :employees
   resources :customers
