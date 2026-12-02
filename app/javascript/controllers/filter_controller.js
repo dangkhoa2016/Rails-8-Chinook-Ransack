@@ -180,6 +180,7 @@ export default class extends Controller {
         // searchParams = this.modifySearchParams(searchParams, ['milliseconds_between_from', 'milliseconds_between_to'], 'milliseconds_between');
         // searchParams = this.modifySearchParams(searchParams, ['unit_price_between_from', 'unit_price_between_to'], 'unit_price_between');
         searchParams = this.modifySearchBetweenParams(searchParams);
+        searchParams = this.modifySearchIDArrayParams(searchParams);
         event.detail.url.search = searchParams.toString();
 
         event.detail.resume();
