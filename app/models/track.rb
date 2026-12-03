@@ -26,11 +26,19 @@ class Track < ApplicationRecord
     related_ids_by_track_count_range(:media_type, min_value, max_value)
   }
 
+  scope :playlist_ids_by_track_count_range, ->(min_value, max_value = nil) {
+    related_ids_by_track_count_range(:playlist, min_value, max_value)
+  }
+
   scope :related_ids_by_track_count_range, ->(model, min_value, max_value = nil) {
     return {} if min_value.nil? && max_value.nil?
 
-    column_name = "#{model.to_s.singularize}_id"
-    query = Track.select(column_name).group(column_name)
+    query = if model.to_s.downcase == 'playlist'
+      PlaylistTrack.select('playlist_id').group('playlist_id')
+    else
+      column_name = "#{model.to_s.singularize}_id"
+      Track.select(column_name).group(column_name)
+    end
 
     if min_value.present? && max_value.present?
       if min_value > max_value
@@ -80,6 +88,8 @@ class Track < ApplicationRecord
       column_name = "#{model.to_s.singularize}_id"
       if column_names.include?(column_name)
         Track.where(column_name => ids).group(column_name).count('id')
+      elsif model.to_s == 'playlist'
+        PlaylistTrack.where(playlist_id: ids).group(:playlist_id).count('id')
       else
         {}
       end
