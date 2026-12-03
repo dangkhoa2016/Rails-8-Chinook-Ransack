@@ -14,7 +14,11 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :customers
+  resources :customers do
+    collection do
+      get :json_list_for_select_element
+    end
+  end
 
   resources :artists do
     collection do
