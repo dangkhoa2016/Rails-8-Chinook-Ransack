@@ -9,7 +9,7 @@ class InvoiceLine < ApplicationRecord
   has_one :media_type, through: :track
   has_many :playlist_tracks, through: :track
   has_many :playlists, through: :playlist_tracks
-  
+
 
   scope :invoice_ids_by_invoice_line_count_range, ->(min_value, max_value = nil) {
     return InvoiceLine.none if min_value.nil? && max_value.nil?
@@ -33,6 +33,53 @@ class InvoiceLine < ApplicationRecord
 
     query
   }
+
+  scope :track_ids_by_invoice_line_count_range, ->(min_value, max_value) {
+    related_ids_by_record_count_range(:track, min_value, max_value)
+  }
+
+  scope :invoice_ids_by_invoice_line_count_range, ->(min_value, max_value) {
+    related_ids_by_record_count_range(:invoice, min_value, max_value)
+  }
+  
+  scope :related_ids_by_record_count_range, ->(model, min_value, max_value = nil) {
+    return InvoiceLine.none if min_value.nil? && max_value.nil?
+
+    column_name = "#{model.to_s.singularize}_id"
+    query = InvoiceLine.select(column_name).group(column_name)
+
+    if min_value.present? && max_value.present?
+      if min_value > max_value
+        return InvoiceLine.none
+      elsif min_value == max_value
+        query = query.having('COUNT(id) = ?', min_value)
+      else
+        query = query.having('COUNT(id) BETWEEN ? AND ?', min_value, max_value)
+      end
+    elsif min_value.nil? && max_value.present?
+      query = query.having('COUNT(id) <= ?', max_value)
+    elsif min_value.present? && max_value.nil?
+      query = query.having('COUNT(id) >= ?', min_value)
+    end
+
+    query
+  }
+
+  scope :by_customer_ids, ->(ids) {
+    where(invoice_id: Invoice.where(customer_id: ids).select(:id))
+  }
+
+  scope :by_customer_name, ->(name) {
+    # where(invoice_id: Invoice.where(customer_id: Customer.where('first_name ILIKE ? OR last_name ILIKE ?', "%#{name}%", "%#{name}%").select(:id)).select(:id))
+    joins(:customer)
+    .ransack(customer_first_name_or_last_name_cont: name)
+    .result
+  }
+
+
+  def total_price
+    unit_price * quantity
+  end
 
 
   class << self
