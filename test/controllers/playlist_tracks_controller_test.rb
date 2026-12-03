@@ -17,7 +17,7 @@ class PlaylistTracksControllerTest < ActionDispatch::IntegrationTest
 
   test "should create playlist_track" do
     assert_difference("PlaylistTrack.count") do
-      post playlist_tracks_url, params: { playlist_track: { playlist_id: @playlist_track.playlist_id, track_id: @playlist_track.track_id } }
+      post playlist_tracks_url, params: { playlist_track: { playlist_id: @playlist_track.playlist_id, track_id: tracks(:two).id } }
     end
 
     assert_redirected_to playlist_track_url(PlaylistTrack.last)
