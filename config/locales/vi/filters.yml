@@ -1,0 +1,370 @@
+# Files in the config/locales directory are used for internationalization and
+# are automatically loaded by Rails. If you want to use locales other than
+# Vietnamese, add the necessary files in this directory.
+#
+# To use the locales, use `I18n.t`:
+#
+#     I18n.t "hello"
+#
+# In views, this is aliased to just `t`:
+#
+#     <%= t("hello") %>
+#
+# To use a different locale, set it with `I18n.locale`:
+#
+#     I18n.locale = :es
+#
+# This would use the information in config/locales/es.yml.
+#
+# To learn more about the API, please read the Rails Internationalization guide
+# at https://guides.rubyonrails.org/i18n.html.
+#
+# Be aware that YAML interprets the following case-insensitive strings as
+# booleans: `true`, `false`, `on`, `off`, `yes`, `no`. Therefore, these strings
+# must be quoted to be interpreted as strings. For example:
+#
+#     vi:
+#       "yes": Đồng ý
+#       enabled: "ON"
+
+vi:
+
+  filters:
+    album:
+      model_fields: Các trường của bộ sưu tập
+      artist_fields: Các trường của nghệ sĩ
+      album_or_artist_contains: Tên bộ sưu tập hoặc nghệ sĩ chứa
+      title: Tiêu đề bộ sưu tập
+      artist_name: Tên nghệ sĩ
+      select_artists: Chọn các nghệ sĩ
+      belong_to_artists: Thuộc về các nghệ sĩ
+      number_of_tracks: Tổng số bài hát
+      number_of_tracks_between: Số bài hát trong khoảng
+      number_of_tracks_from: Số bài hát từ
+      number_of_tracks_to: Số bài hát đến
+      ids: ID bộ sưu tập
+      select_albums: Chọn bộ sưu tập
+      has_tracks: Có bài hát
+
+      template:
+        by_artist_name_accept_test: "Bởi nghệ sĩ có tên: Accept (test)"
+        by_artist_pearl_jam_test: "Bởi nghệ sĩ có id: 118 - Pearl Jam (test)"
+        by_artist_name_accept_and_created_at_this_year_test: "Bởi nghệ sĩ có tên: Accept và được tạo trong năm nay (test)"
+        artists_who_have_10_or_more_albums: Các nghệ sĩ có từ 10 bộ sưu tập trở lên
+        artists_who_have_2_or_fewer_albums: Các nghệ sĩ có từ 2 bộ sưu tập trở xuống
+        albums_that_have_25_or_more_tracks: Các bộ sưu tập có từ 25 bài hát trở lên
+        albums_that_have_2_or_fewer_tracks: Các bộ sưu tập có từ 2 bài hát trở xuống
+        albums_with_no_tracks: Các bộ sưu tập không có bài hát nào
+
+    artist:
+      model_fields: Các trường của nghệ sĩ
+      name: Tên nghệ sĩ
+      ids: ID nghệ sĩ
+      select_artists: Chọn nghệ sĩ
+      number_of_albums_between: Số bộ sưu tập trong khoảng
+      number_of_albums_from: Số bộ sưu tập từ
+      number_of_albums_to: Số bộ sưu tập đến
+      number_of_albums: Tổng số bộ sưu tập
+      has_albums: Có bộ sưu tập
+
+      template:
+        by_artist_id_118_test: "Bởi nghệ sĩ có id: 118 - Pearl Jam (test)"
+        artists_have_more_than_or_equal_to_10_albums: Nghệ sĩ có từ 10 bộ sưu tập trở lên
+        artists_have_fewer_than_or_equal_to_1_albums: Các nghệ sĩ có từ 1 bộ sưu tập trở xuống
+        artists_with_no_albums: Các nghệ sĩ không có bộ sưu tập nào
+
+    genre:
+      model_fields: Các trường của thể loại
+      name: Tên thể loại
+      ids: ID thể loại
+      select_genres: Chọn thể loại
+      number_of_tracks_between: Số bài hát trong khoảng
+      number_of_tracks_from: Số bài hát từ
+      number_of_tracks_to: Số bài hát đến
+      number_of_tracks: Tổng số bài hát
+      has_tracks: Có bài hát
+
+      template:
+        genre_name_contains_nova_test: "Tên thể loại chứa: Nova (test)"
+        by_genre_id_2_test: "Thể loại có id: 2 - Jazz (test)"
+        genres_have_more_than_or_equal_to_100_tracks: Các thể loại có từ 100 bài hát trở lên
+        genres_have_fewer_than_or_equal_to_30_tracks: Các thể loại có từ 30 bài hát trở xuống
+        genres_with_no_tracks: Các thể loại không có bài hát nào
+
+    customer:
+      model_fields: Các trường của khách hàng
+      support_rep_fields: Các trường của đại diện hỗ trợ
+      first_name_or_last_name_contains: Tên hoặc họ có chứa
+      first_name: Tên
+      last_name: Họ
+      company: Công ty
+      address: Địa chỉ
+      city: Thành phố
+      state: Tiểu bang
+      country: Quốc gia
+      postal_code: Mã bưu điện
+      phone: Số điện thoại
+      fax: Fax
+      email: Địa chỉ email
+      city_or_state_or_country_contains: Thành phố hoặc tiểu bang hoặc quốc gia chứa
+      support_rep_name: Tên đại diện hỗ trợ
+      by_support_rep: Bởi đại diện hỗ trợ
+      select_employee: Chọn nhân viên
+      number_of_invoices: Tổng hóa đơn
+      number_of_invoices_between: Tổng hóa đơn trong khoảng
+      number_of_invoices_from: Tổng hóa đơn từ
+      number_of_invoices_to: Tổng hóa đơn đến
+      ids: ID khách hàng
+      select_customers: Chọn khách hàng
+      has_invoices: Có hóa đơn
+
+      template:
+        support_by_employee_name_peacok_jane_test: "Hỗ trợ bởi nhân viên: Peacock Jane"
+        top_customers_with_most_invoices: Top khách hàng có nhiều hóa đơn nhất
+        top_customers_with_fewest_invoices: Top khách hàng có ít hóa đơn nhất
+        customers_in_brazil: Khách hàng ở Brazil
+        customers_in_brazil_or_usa: Khách hàng ở Brazil hoặc USA
+        customers_with_no_invoices: Khách hàng không có hóa đơn nào
+
+    invoice:
+      model_fields: Các trường của hóa đơn
+      customer_fields: Các trường của khách hàng
+      billing_address: Địa chỉ thanh toán
+      billing_city: Thành phố thanh toán
+      billing_state: Tiểu bang thanh toán
+      billing_country: Quốc gia thanh toán
+      billing_postal_code: Mã bưu điện thanh toán
+      billing_address_or_billing_country_contains: Địa chỉ hoặc quốc gia thanh toán chứa
+      billing_city_or_billing_postal_code_contains: Thành phố hoặc mã bưu điện thanh toán chứa
+      number_of_invoice_lines_between: Số dòng hóa đơn trong khoảng
+      total_between: Tổng cộng trong khoảng
+      customer_name: Tên khách hàng
+      by_customers: Bởi khách hàng
+      select_customers: Chọn khách hàng
+      ids: ID hóa đơn
+      number_of_invoice_lines_between: Tổng dòng hóa đơn trong khoảng
+      number_of_invoice_lines_from: Tổng dòng hóa đơn từ
+      number_of_invoice_lines_to: Tổng dòng hóa đơn đến
+      select_invoices: Chọn hóa đơn
+
+      template:
+        by_customer_leonie_khler_test: "Bởi khách hàng: Leonie Köhler (test)"
+        invoices_more_than_or_equal_to_10_tracks: Các hóa đơn có từ 10 bài hát trở lên
+        invoices_fewer_than_or_equal_to_2_tracks: Các hóa đơn có từ 2 bài hát trở xuống
+        top_10_invoices_with_highest_total_price: Top 10 hóa đơn có tổng tiền cao nhất
+        top_10_invoices_with_lowest_total_price: Top 10 hóa đơn có tổng tiền thấp nhất
+        customers_have_more_than_or_equal_to_7_invoices: Khách hàng có từ 7 hóa đơn trở lên
+        customers_have_fewer_than_or_equal_to_4_invoices: Khách hàng có từ 4 hóa đơn trở xuống
+
+    track:
+      model_fields: Các trường của bài hát
+      album_fields: Các trường của bộ sưu tập
+      genre_fields: Các trường của thể loại
+      media_type_fields: Các trường của loại phương tiện
+      name: Tên
+      composer: Nhạc sĩ
+      milliseconds: Thời lượng
+      bytes: Kích thước
+      unit_price: Đơn giá
+      unit_price_between: Đơn giá trong khoảng
+      unit_price_from: Đơn giá từ
+      unit_price_to: Đơn giá đến
+      album_title: Tiêu đề bộ sưu tập
+      genre_name: Tên thể loại
+      media_type_name: Tên loại phương tiện
+      album_or_genre_or_media_type_contains: Tiêu đề bộ sưu tập hoặc tên thể loại hoặc tên loại phương tiện chứa
+      ids: ID bài hát
+      name_or_composer_contains: Tên hoặc nhạc sĩ chứa
+      by_albums: Theo bộ sưu tập
+      by_genres: Theo thể loại
+      by_media_types: Theo loại phương tiện
+      select_albums: Chọn bộ sưu tập
+      select_genres: Chọn thể loại
+      select_media_types: Chọn loại phương tiện
+      select_tracks: Chọn bài hát
+      milliseconds_between: Thời lượng trong khoảng
+      milliseconds_from: Thời lượng từ
+      milliseconds_to: Thời lượng đến
+      bytes_between: Kích thước trong khoảng
+      bytes_from: Kích thước từ
+      bytes_to: Kích thước đến
+      has_invoices: Có hóa đơn
+      has_composers: Có nhạc sĩ
+
+      template:
+        album_title_contains_rock_test: "Tiêu đề bộ sưu tập chứa: Rock (test)"
+        album_ids_141_2_and_genre_ids_2_test: "Bộ sưu tập: 'Greatest Hits and Balls to the Wall', thể loại: 'Jazz' (test)"
+        top_10_tracks_with_most_orders: Top 10 bài hát có nhiều đơn hàng nhất
+        top_10_tracks_with_fewest_orders: Top 10 bài hát có ít đơn hàng nhất
+        albums_that_have_25_or_more_tracks: Các bộ sưu tập có từ 25 bài hát trở lên
+        albums_that_have_2_or_fewer_tracks: Các bộ sưu tập có từ 2 bài hát trở xuống
+        genres_that_have_25_or_more_tracks: Các thể loại có từ 25 bài hát trở lên
+        genres_that_have_15_or_fewer_tracks: Các thể loại có từ 15 bài hát trở xuống
+        media_type_that_have_250_or_more_tracks: Các loại phương tiện có từ 250 bài hát trở lên
+        media_type_that_have_10_or_fewer_tracks: Các loại phương tiện có từ 10 bài hát trở xuống
+        top_10_tracks_with_longest_duration: Top 10 bài hát có thời lượng dài nhất
+        top_10_tracks_with_shortest_duration: Top 10 bài hát có thời lượng ngắn nhất
+        top_10_tracks_with_most_bytes: Top 10 bài hát có kích thước lớn nhất
+        top_10_tracks_with_fewest_bytes: Top 10 bài hát có kích thước nhỏ nhất
+        tracks_with_no_invoices: Các bài hát không có hóa đơn nào
+        tracks_with_no_composers: Các bài hát không có nhạc sĩ nào
+        tracks_by_composers_steve_harris_or_robert_plant: "Các bài hát bởi nhạc sĩ: Steve Harris hoặc Robert Plant"
+
+    employee:
+      model_fields: Các trường của nhân viên
+      reporting_to_fields: Các trường của người quản lý
+      first_name_or_last_name_contains: Tên hoặc họ có chứa
+      first_name: Tên
+      last_name: Họ
+      title: Chức danh
+      reports_to: Người quản lý
+      birth_date: Ngày sinh
+      hire_date: Ngày tuyển dụng
+      address: Địa chỉ
+      city: Thành phố
+      state: Tiểu bang
+      country: Quốc gia
+      postal_code: Mã bưu điện
+      phone: Số điện thoại
+      fax: Fax
+      email: Địa chỉ email
+      city_or_state_or_country_contains: Thành phố hoặc tiểu bang hoặc quốc gia chứa
+      ids: ID nhân viên
+      select_employees: Chọn nhân viên
+      number_of_customers: Tổng số khách hàng
+      number_of_customers_between: Số khách hàng trong khoảng
+      number_of_customers_from: Số khách hàng từ
+      number_of_customers_to: Số khách hàng đến
+      has_customers: Có khách hàng
+      number_of_subordinates: Tổng số cấp dưới
+      number_of_subordinates_between: Số cấp dưới trong khoảng
+      number_of_subordinates_from: Số cấp dưới từ
+      number_of_subordinates_to: Số cấp dưới đến
+      has_subordinates: Có cấp dưới
+      name_of_report_to: Tên người quản lý
+      ids_of_report_to: ID người quản lý
+
+      template:
+        reporting_to_manager_name_peacok_nancy_test: "Báo cáo cho quản lý: Peacock Nancy (test)"
+        employees_have_more_than_or_equal_to_3_subordinates: Nhân viên có từ 3 cấp dưới trở lên
+        employees_have_fewer_than_or_equal_to_2_subordinates: Nhân viên có từ 2 cấp dưới trở xuống
+        employees_have_more_than_or_equal_to_21_customers: Nhân viên có từ 21 khách hàng trở lên
+        employees_have_fewer_than_or_equal_to_20_customers: Nhân viên có từ 20 khách hàng trở xuống
+        employees_with_no_customers: Nhân viên không có khách hàng nào
+        employees_with_no_subordinates: Nhân viên không có cấp dưới nào
+        employees_in_calgary_city: Nhân viên ở thành phố Calgary
+        employees_in_edmonton_or_lethbridge_city: Nhân viên ở thành phố Edmonton hoặc Lethbridge
+
+    invoice_line:
+      model_fields: Các trường của dòng hóa đơn
+      track_fields: Các trường của bài hát
+      customer_fields: Các trường của khách hàng
+      invoice_fields: Các trường của hóa đơn
+      by_track_name: Tên bài hát
+      track_composer: Nhạc sĩ
+      invoice_ids: ID hóa đơn
+      track_ids: ID bài hát
+      select_invoices: Chọn hóa đơn
+      select_tracks: Chọn bài hát
+      ids: ID dòng hóa đơn
+      select_invoice_lines: Chọn dòng hóa đơn
+      by_customer_name: Bởi tên khách hàng
+      by_customer_ids: Bởi ID khách hàng
+      select_customers: Chọn khách hàng
+      by_track_ids: Bởi bài hát
+      track_bytes_between: Kích thước bài hát trong khoảng
+      track_bytes_from: Kích thước bài hát từ
+      track_bytes_to: Kích thước bài hát đến
+      track_bytes: Kích thước bài hát
+      track_milliseconds_between: Thời lượng bài hát trong khoảng
+      track_milliseconds_from: Thời lượng bài hát từ
+      track_milliseconds_to: Thời lượng bài hát đến
+      track_milliseconds: Thời lượng bài hát
+      by_invoices: Bởi hóa đơn
+      track_unit_price_between: Đơn giá bài hát trong khoảng
+      track_unit_price_from: Đơn giá bài hát từ
+      track_unit_price_to: Đơn giá bài hát đến
+      track_unit_price: Đơn giá bài hát
+
+      template:
+        track_name_contains_nova_test: "Tên bài hát chứa: Nova (test)"
+        by_invoice_id_5_and_12_and_created_at_this_year_test: "Bởi hóa đơn có id: 5 và 12 và được tạo trong năm nay (test)"
+        by_cusomer_kara_nielsen_test: "Bởi khách hàng: Kara Nielsen (test)"
+
+    media_type:
+      model_fields: Các trường của loại phương tiện
+      name: Tên
+      ids: ID loại phương tiện
+      select_media_types: Chọn loại phương tiện
+      number_of_tracks_between: Số bài hát trong khoảng
+      number_of_tracks_from: Số bài hát từ
+      number_of_tracks_to: Số bài hát đến
+      number_of_tracks: Tổng số bài hát
+      has_tracks: Có bài hát
+
+      template:
+        by_name_mpeg_audio_file_test: "Loại phương tiện có tên: MPEG Audio File (test)"
+        media_types_have_more_than_or_equal_to_500_tracks: Loại phương tiện có từ 500 bài hát trở lên
+        media_types_have_fewer_than_or_equal_to_250_tracks: Loại phương tiện có từ 250 bài hát trở xuống
+        media_types_with_no_tracks: Loại phương tiện không có bài hát nào
+
+    playlist_track:
+      model_fields: Bài hát trong danh sách phát
+      playlist_ids: Danh sách phát
+      track_ids: Bài hát
+      track_name: Tên bài hát
+
+    playlist:
+      model_fields: Các trường của danh sách phát
+      name: Tên
+      ids: ID danh sách phát
+      select_playlists: Chọn danh sách phát
+      number_of_tracks_between: Số bài hát trong khoảng
+      number_of_tracks_from: Số bài hát từ
+      number_of_tracks_to: Số bài hát đến
+      number_of_tracks: Tổng số bài hát
+      has_tracks: Có bài hát
+
+      template:
+        name_contains_deep_cuts_test: "Danh sách phát có tên chứa: Deep Cuts (test)"
+        by_playlist_id_3_test: "Bởi danh sách phát có id: 3 - TV Shows (test)"
+        playlists_have_more_than_or_equal_to_200_tracks: Danh sách phát có từ 200 bài hát trở lên
+        playlists_have_fewer_than_or_equal_to_30_tracks: Danh sách phát có từ 30 bài hát trở xuống
+        playlists_with_no_tracks: Danh sách phát không có bài hát nào
+
+    common:
+      timestamp_fields: Các trường thời gian
+
+      created_at_between: Ngày tạo trong khoảng
+      created_at_from: Ngày tạo từ
+      created_at_to: Ngày tạo đến
+      created_at: Ngày tạo
+
+      updated_at_between: Ngày cập nhật trong khoảng
+      updated_at_from: Ngày cập nhật từ
+      updated_at_to: Ngày cập nhật đến
+      updated_at: Ngày cập nhật
+
+      created_at_or_updated_at_between: Ngày tạo hoặc ngày cập nhật trong khoảng
+      created_at_or_updated_at_from: Ngày tạo hoặc ngày cập nhật từ
+      created_at_or_updated_at_to: Ngày tạo hoặc ngày cập nhật đến
+      created_at_or_updated_at: Ngày tạo hoặc ngày cập nhật
+      "yes": Có
+      "no": Không
+      "select": Chọn
+
+      template:
+        created_at_this_year: Được tạo trong năm nay
+        created_at_this_month: Được tạo trong tháng này
+        created_at_this_week: Được tạo trong tuần này
+        created_at_today: Được tạo vào hôm nay
+
+        updated_at_this_year: Được cập nhật trong năm nay
+        updated_at_this_month: Được cập nhật trong tháng này
+        updated_at_this_week: Được cập nhật trong tuần này
+        updated_at_today: Được cập nhật vào hôm nay
+
+        created_at_this_year_and_updated_at_this_month: Được tạo trong năm nay và cập nhật trong tháng này
+        created_at_this_month_and_updated_at_this_week: Được tạo trong tháng này và cập nhật trong tuần này
+        created_at_this_week_and_updated_at_today: Được tạo trong tuần này và cập nhật vào hôm nay
+        created_at_today_and_updated_at_today: Được tạo vào hôm nay và cập nhật vào hôm nay
