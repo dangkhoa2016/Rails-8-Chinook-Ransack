@@ -1,19 +1,11 @@
 class TracksController < ApplicationController
   include Filterable
+  include Sortable
   before_action :set_track, only: %i[ show edit update destroy ]
 
   # GET /tracks or /tracks.json
   def index
-    begin
-      @pagy, @tracks = process_filters(Track.includes(:album, :media_type, :genre))
-    rescue => e
-      if e.is_a?(Pagy::OverflowError)
-        @pagy = Pagy.new(count: 0)
-        @tracks = Track.none
-      else
-        raise e
-      end
-    end
+    @pagy, @tracks = process_filters(model_query)
 
     if @tracks.present?
       invoice_lines_count = Track.count_invoice_lines_by_ids(@tracks.pluck(:id))
@@ -21,6 +13,8 @@ class TracksController < ApplicationController
         track.invoice_lines_count = invoice_lines_count[track.id] || 0
       end
     end
+
+    render_index
   end
 
   def json_list_for_select_element
@@ -93,7 +87,33 @@ class TracksController < ApplicationController
       params.require(:track).permit(:name, :album_id, :media_type_id, :genre_id, :composer, :milliseconds, :bytes, :unit_price)
     end
 
+    def sortable_columns
+      %w[id name composer milliseconds bytes unit_price created_at updated_at invoice_lines_count]
+    end
+
     def default_ransack_params
       :name_or_album_title_or_genre_name_or_media_type_name_cont
+    end
+
+    
+    def model_query
+      query = Track.includes(:album, :media_type, :genre)
+      if is_sort_by_invoice_lines_count?
+        query = query.left_joins(:invoice_lines).group('tracks.id')
+      end
+
+      query
+    end
+
+    def is_sort_by_invoice_lines_count?
+      @is_sort_by_invoice_lines_count ||= (sort_column == 'invoice_lines_count')
+    end
+
+    def sorting_params
+      if is_sort_by_invoice_lines_count?
+        Arel.sql("COUNT(invoice_lines.id) #{sort_direction == 'asc' ? 'ASC' : 'DESC'}")
+      else
+        super
+      end
     end
 end

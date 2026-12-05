@@ -1,19 +1,11 @@
 class ArtistsController < ApplicationController
   include Filterable
+  include Sortable
   before_action :set_artist, only: %i[ show edit update destroy ]
 
   # GET /artists or /artists.json
   def index
-    begin
-      @pagy, @artists = process_filters(Artist)
-    rescue => e
-      if e.is_a?(Pagy::OverflowError)
-        @pagy = Pagy.new(count: 0)
-        @artists = Artist.none
-      else
-        raise e
-      end
-    end
+    @pagy, @artists = process_filters(model_query)
 
     if @artists.present?
       albums_count = Album.count_by_artist_ids(@artists.pluck(:id))
@@ -21,6 +13,8 @@ class ArtistsController < ApplicationController
         artist.albums_count = albums_count[artist.id] || 0
       end
     end
+
+    render_index
   end
 
   def json_list_for_select_element
@@ -93,7 +87,31 @@ class ArtistsController < ApplicationController
       params.require(:artist).permit(:name)
     end
     
+    def sortable_columns
+      %w[id name created_at updated_at albums_count]
+    end
+
     def default_ransack_params
       :name_cont
+    end
+
+    def model_query
+      if is_sort_by_albums_count?
+        Artist.left_joins(:albums).group('artists.id')
+      else
+        Artist.includes(:albums)
+      end
+    end
+
+    def is_sort_by_albums_count?
+      @is_sort_by_albums_count ||= (sort_column == 'albums_count')
+    end
+
+    def sorting_params
+      if is_sort_by_albums_count?
+        Arel.sql("COUNT(albums.id) #{sort_direction == 'asc' ? 'ASC' : 'DESC'}")
+      else
+        super
+      end
     end
 end
