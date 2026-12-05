@@ -14,6 +14,9 @@ class Employee < ApplicationRecord
 
   attr_accessor :customers_count, :subordinates_count
 
+  validate :reports_to_is_not_self
+  validates :first_name, :last_name, :address, presence: true
+
 
   scope :with_customers_count_in_range, -> (min_value, max_value = nil) {
     # use the sub query from Customer model
@@ -26,14 +29,13 @@ class Employee < ApplicationRecord
   }
 
   scope :with_subordinates_count_in_range, -> (min_value, max_value = nil) {
-    # use the sub query from Employee model
-    with_record_count_by_manager_in_range_for_use_as_sub_query(min_value, max_value)
+    where(id: Employee.with_record_count_by_manager_in_range_for_use_as_sub_query(min_value, max_value))
   }
 
   scope :with_record_count_by_manager_in_range_for_use_as_sub_query, ->(min_value, max_value = nil) {
     return Employee.none if min_value.nil? && max_value.nil?
 
-    query = Employee.select(:reports_to).group(:reports_to)
+    query = Employee.where.not(reports_to: nil).select(:reports_to).group(:reports_to)
 
     if min_value.present? && max_value.present?
       if min_value > max_value
@@ -87,6 +89,12 @@ class Employee < ApplicationRecord
     subordinates_count || subordinates.count
   end
 
+  def reports_to_is_not_self
+    if (id && reports_to == id) || association(:reporting_to).target.equal?(self)
+      errors.add(:reports_to, 'cannot be self')
+    end
+  end
+
 
   class << self
 
@@ -95,51 +103,50 @@ class Employee < ApplicationRecord
         'id', 'first_name', 'last_name', 'title',
         'address', 'city', 'state', 'postal_code', 'country', 'phone', 'fax', 'email',
         'display_customers_count', 'display_subordinates_count',
-        'reporting_to', 'birth_date', 'hire_date',
+        {
+          field: 'reporting_to',
+          type: 'association',
+        },
+        'birth_date', 'hire_date',
         'created_at', 'updated_at'
       ]
     end
 
-    def ransackable_attributes(auth_object = nil)
+    def ransackable_attributes(_auth_object = nil)
       ['id', 'first_name', 'last_name', 'title', 'reports_to', 'birth_date', 'hire_date', 'address', 'city', 'state', 'country', 'postal_code', 'phone', 'fax', 'email', 'created_at', 'updated_at']
     end
 
-    def ransackable_associations(auth_object = nil)
+    def ransackable_associations(_auth_object = nil)
       ['customers', 'reporting_to', 'subordinates', 'invoices', 'invoice_lines', 'tracks', 'genres', 'media_types', 'playlist_tracks', 'playlists', 'albums', 'artists']
     end
     
     def count_by_manager_ids(ids)
-      column_name = 'reports_to'
-      if column_names.include?(column_name)
-        Employee.where(column_name => ids).group(column_name).count
-      else
-        {}
-      end
+      Employee.where(reports_to: ids).group(:reports_to).count
     end
 
     def employees_ids_with_most_subordinates(has_more_than_subordinates = 5)
-      Employee.group(:reports_to).having('count_id >= ?', has_more_than_subordinates_count).count('id')
+      Employee.where.not(reports_to: nil).group(:reports_to).having('count_id >= ?', has_more_than_subordinates).count('id')
     end
 
     def first_of_employees_ids_with_most_subordinates
-      employees_ids_with_most_subordinates&.keys.first
+      employees_ids_with_most_subordinates.keys.first
     end
 
     def last_of_employees_ids_with_most_subordinates
-      employees_ids_with_most_subordinates&.keys.last
+      employees_ids_with_most_subordinates.keys.last
     end
 
 
     def employees_ids_with_fewest_subordinates(has_fewer_than_subordinates = 5)
-      Employee.group(:reports_to).having('count_id <= ?', has_fewer_than_subordinates).count('id')
+      Employee.where.not(reports_to: nil).group(:reports_to).having('count_id <= ?', has_fewer_than_subordinates).count('id')
     end
 
     def first_of_employees_ids_with_fewest_subordinates
-      employees_ids_with_fewest_subordinates&.keys.first
+      employees_ids_with_fewest_subordinates.keys.first
     end
 
     def last_of_employees_ids_with_fewest_subordinates
-      employees_ids_with_fewest_subordinates&.keys.last
+      employees_ids_with_fewest_subordinates.keys.last
     end
 
 
@@ -148,11 +155,11 @@ class Employee < ApplicationRecord
     end
 
     def first_of_employees_ids_with_most_customers
-      employees_ids_with_most_customers&.keys.first
+      employees_ids_with_most_customers.keys.first
     end
 
     def last_of_employees_ids_with_most_customers
-      employees_ids_with_most_customers&.keys.last
+      employees_ids_with_most_customers.keys.last
     end
 
 
@@ -161,11 +168,11 @@ class Employee < ApplicationRecord
     end
 
     def first_of_employees_ids_with_fewest_customers
-      employees_ids_with_fewest_customers&.keys.first
+      employees_ids_with_fewest_customers.keys.first
     end
 
     def last_of_employees_ids_with_fewest_customers
-      employees_ids_with_fewest_customers&.keys.last
+      employees_ids_with_fewest_customers.keys.last
     end
   end
 end
