@@ -12,6 +12,8 @@ class Artist < ApplicationRecord
 
   attr_accessor :albums_count
 
+  validates :name, presence: true
+
 
   scope :with_albums_count_in_range, -> (min_value, max_value = nil) {
     # use the sub query from Album model
@@ -42,6 +44,10 @@ class Artist < ApplicationRecord
     def display_columns
       [
         'id',
+        {
+          field: 'name',
+          only_in_form: true
+        },
         'display_albums_count', 'created_at', 'updated_at'
       ]
     end
@@ -55,9 +61,13 @@ class Artist < ApplicationRecord
     end
 
     def artist_ids_with_most_albums(has_more_than_albums = 5)
-      Artist.joins(:albums).group(:artist_id).having("count_id >= #{has_more_than_albums}").order('count_id desc').count('id')
+      Artist.joins(:albums)
+            .group('artists.id')
+            .having('COUNT(albums.id) >= ?', has_more_than_albums.to_i)
+            .order('COUNT(albums.id) DESC')
+            .count('albums.id')
     end
-    
+
     def first_of_artist_ids_with_most_albums(has_more_than_albums = 5)
       artist_ids_with_most_albums(has_more_than_albums)&.keys.first
     end
@@ -67,15 +77,19 @@ class Artist < ApplicationRecord
     end
 
     def artist_ids_with_fewest_albums(has_less_than_albums = 5)
-      Artist.joins(:albums).group(:artist_id).having("count_id <= #{has_less_than_albums}").order('count_id desc').count('id')
+      Artist.joins(:albums)
+            .group('artists.id')
+            .having('COUNT(albums.id) <= ?', has_less_than_albums.to_i)
+            .order('COUNT(albums.id) DESC')
+            .count('albums.id')
     end
 
-    def first_of_artist_ids_with_fewest_albums(has_more_than_albums = 5)
-      artist_ids_with_fewest_albums(has_more_than_albums)&.keys.first
+    def first_of_artist_ids_with_fewest_albums(has_less_than_albums = 5)
+      artist_ids_with_fewest_albums(has_less_than_albums)&.keys.first
     end
 
-    def last_of_artist_ids_with_fewest_albums(has_more_than_albums = 5)
-      artist_ids_with_fewest_albums(has_more_than_albums)&.keys.last
+    def last_of_artist_ids_with_fewest_albums(has_less_than_albums = 5)
+      artist_ids_with_fewest_albums(has_less_than_albums)&.keys.last
     end
   end
 end

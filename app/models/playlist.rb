@@ -12,6 +12,8 @@ class Playlist < ApplicationRecord
 
   attr_accessor :tracks_count
 
+  validates :name, presence: true
+
 
   scope :with_tracks_count_in_range, -> (min_value, max_value = nil) {
     # use the sub query from Track model
@@ -45,6 +47,10 @@ class Playlist < ApplicationRecord
     def display_columns
       [
         'id',
+        {
+          field: 'name',
+          only_in_form: true
+        },
         'display_tracks_count', 'created_at', 'updated_at'
       ]
     end
@@ -59,7 +65,10 @@ class Playlist < ApplicationRecord
 
     
     def playlist_ids_with_most_tracks(has_more_than_tracks = 5)
-      PlaylistTrack.group(:playlist_id).having("count_id >= #{has_more_than_tracks}").order('count_id desc').count('id')
+      PlaylistTrack.group(:playlist_id)
+                   .having('COUNT(id) >= ?', has_more_than_tracks.to_i)
+                   .order('COUNT(id) DESC')
+                   .count('id')
     end
 
     def first_of_playlist_ids_with_most_tracks(has_more_than_tracks = 5)
@@ -72,7 +81,10 @@ class Playlist < ApplicationRecord
 
 
     def playlist_ids_with_fewest_tracks(has_fewer_than_tracks = 5)
-      PlaylistTrack.group(:playlist_id).having("count_id <= #{has_fewer_than_tracks}").order('count_id desc').count('id')
+      PlaylistTrack.group(:playlist_id)
+                   .having('COUNT(id) <= ?', has_fewer_than_tracks.to_i)
+                   .order('COUNT(id) DESC')
+                   .count('id')
     end
 
     def first_of_playlist_ids_with_fewest_tracks(has_more_than_tracks = 5)

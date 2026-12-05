@@ -10,6 +10,8 @@ class InvoiceLine < ApplicationRecord
   has_many :playlist_tracks, through: :track
   has_many :playlists, through: :playlist_tracks
 
+  validates :unit_price, :quantity, presence: true
+
 
   scope :invoice_ids_by_invoice_line_count_range, ->(min_value, max_value = nil) {
     return InvoiceLine.none if min_value.nil? && max_value.nil?

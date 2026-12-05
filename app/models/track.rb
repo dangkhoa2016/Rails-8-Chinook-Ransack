@@ -13,6 +13,8 @@ class Track < ApplicationRecord
   attr_accessor :invoice_lines_count, :invoices_count, :customers_count, :artists_count,
     :support_reps_count, :playlist_tracks_count, :playlists_count
 
+  validates :name, :milliseconds, :unit_price, presence: true
+
 
   scope :album_ids_by_track_count_range, ->(min_value, max_value = nil) {
     related_ids_by_track_count_range(:album, min_value, max_value)
@@ -89,6 +91,10 @@ class Track < ApplicationRecord
     def display_columns
       [
         'id',
+        {
+          field: 'name',
+          only_in_form: true
+        },
         {
           field: 'album',
           type: 'association',
