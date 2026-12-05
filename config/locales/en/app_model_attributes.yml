@@ -31,16 +31,39 @@ en:
 
   activerecord:
     models:
-      album: Album
-      artist: Artist
-      genre: Genre
-      customer: Customer
-      invoice: Invoice
-      invoice_line: Invoice Line
-      employee: Employee
-      track: Track
-      media_type: Media Type
-      playlist: Playlist
+      album:
+        one: Album
+        other: Albums
+      artist:
+        one: Artist
+        other: Artists
+      genre:
+        one: Genre
+        other: Genres
+      customer:
+        one: Customer
+        other: Customers
+      invoice:
+        one: Invoice
+        other: Invoices
+      invoice_line:
+        one: Invoice Line
+        other: Invoice Lines
+      employee:
+        one: Employee
+        other: Employees
+      track:
+        one: Track
+        other: Tracks
+      media_type:
+        one: Media Type
+        other: Media Types
+      playlist:
+        one: Playlist
+        other: Playlists
+      playlist_track:
+        one: Playlist track
+        other: Playlist tracks
 
     attributes:
       album:
@@ -62,6 +85,7 @@ en:
         email: Email address
         title: Position
         reports_to: Managed by
+        reporting_to: Managed by
         manager_id: Manager ID
         birth_date: Birth date
         hire_date: Hire date
