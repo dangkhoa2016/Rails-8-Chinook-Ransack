@@ -1,19 +1,11 @@
 class MediaTypesController < ApplicationController
   include Filterable
+  include Sortable
   before_action :set_media_type, only: %i[ show edit update destroy ]
 
   # GET /media_types or /media_types.json
   def index
-    begin
-      @pagy, @media_types = process_filters(MediaType)
-    rescue => e
-      if e.is_a?(Pagy::OverflowError)
-        @pagy = Pagy.new(count: 0)
-        @media_types = MediaType.none
-      else
-        raise e
-      end
-    end
+    @pagy, @media_types = process_filters(model_query)
 
     if @media_types.present?
       tracks_count = Track.count_by_model_ids(:media_type, @media_types.pluck(:id))
@@ -21,6 +13,8 @@ class MediaTypesController < ApplicationController
         media_type.tracks_count = tracks_count[media_type.id] || 0
       end
     end
+
+    render_index
   end
 
   def json_list_for_select_element
@@ -93,7 +87,32 @@ class MediaTypesController < ApplicationController
       params.require(:media_type).permit(:name)
     end
 
+    def sortable_columns
+      %w[id name created_at updated_at tracks_count]
+    end
+
     def default_ransack_params
       :name_cont
+    end
+
+    def model_query
+      query = MediaType
+      if is_sort_by_tracks_count?
+        query = query.left_joins(:tracks).group('media_types.id')
+      end
+
+      query
+    end
+
+    def is_sort_by_tracks_count?
+      @is_sort_by_tracks_count ||= (sort_column == 'tracks_count')
+    end
+
+    def sorting_params
+      if is_sort_by_tracks_count?
+        Arel.sql("COUNT(tracks.id) #{sort_direction == 'asc' ? 'ASC' : 'DESC'}")
+      else
+        super
+      end
     end
 end

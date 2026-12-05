@@ -1,19 +1,11 @@
 class GenresController < ApplicationController
   include Filterable
+  include Sortable
   before_action :set_genre, only: %i[ show edit update destroy ]
 
   # GET /genres or /genres.json
   def index
-    begin
-      @pagy, @genres = process_filters(Genre)
-    rescue => e
-      if e.is_a?(Pagy::OverflowError)
-        @pagy = Pagy.new(count: 0)
-        @genres = Genre.none
-      else
-        raise e
-      end
-    end
+    @pagy, @genres = process_filters(model_query)
 
     if @genres.present?
       tracks_count = Track.count_by_model_ids(:genre, @genres.pluck(:id))
@@ -21,6 +13,8 @@ class GenresController < ApplicationController
         genre.tracks_count = tracks_count[genre.id] || 0
       end
     end
+
+    render_index
   end
 
   def json_list_for_select_element
@@ -93,7 +87,32 @@ class GenresController < ApplicationController
       params.require(:genre).permit(:name)
     end
 
+    def sortable_columns
+      %w[id name created_at updated_at tracks_count]
+    end
+
     def default_ransack_params
       :name_cont
+    end
+
+    def model_query
+      query = Genre
+      if is_sort_by_tracks_count?
+        query = query.left_joins(:tracks).group('genres.id')
+      end
+
+      query
+    end
+
+    def is_sort_by_tracks_count?
+      @is_sort_by_tracks_count ||= (sort_column == 'tracks_count')
+    end
+
+    def sorting_params
+      if is_sort_by_tracks_count?
+        Arel.sql("COUNT(tracks.id) #{sort_direction == 'asc' ? 'ASC' : 'DESC'}")
+      else
+        super
+      end
     end
 end

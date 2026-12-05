@@ -1,19 +1,11 @@
 class PlaylistsController < ApplicationController
   include Filterable
+  include Sortable
   before_action :set_playlist, only: %i[ show edit update destroy ]
 
   # GET /playlists or /playlists.json
   def index
-    begin
-      @pagy, @playlists = process_filters(Playlist)
-    rescue => e
-      if e.is_a?(Pagy::OverflowError)
-        @pagy = Pagy.new(count: 0)
-        @playlists = Playlist.none
-      else
-        raise e
-      end
-    end
+    @pagy, @playlists = process_filters(model_query)
 
     if @playlists.present?
       tracks_count = Track.count_by_model_ids(:playlist, @playlists.pluck(:id))
@@ -21,6 +13,8 @@ class PlaylistsController < ApplicationController
         playlist.tracks_count = tracks_count[playlist.id] || 0
       end
     end
+
+    render_index
   end
 
   # GET /playlists/1 or /playlists/1.json
@@ -85,7 +79,32 @@ class PlaylistsController < ApplicationController
       params.require(:playlist).permit(:name)
     end
 
+    def sortable_columns
+      %w[id name created_at updated_at tracks_count]
+    end
+
     def default_ransack_params
       :name_cont
+    end
+
+    def model_query
+      query = Playlist
+      if is_sort_by_tracks_count?
+        query = query.left_joins(:tracks).group('playlists.id')
+      end
+
+      query
+    end
+
+    def is_sort_by_tracks_count?
+      @is_sort_by_tracks_count ||= (sort_column == 'tracks_count')
+    end
+
+    def sorting_params
+      if is_sort_by_tracks_count?
+        Arel.sql("COUNT(tracks.id) #{sort_direction == 'asc' ? 'ASC' : 'DESC'}")
+      else
+        super
+      end
     end
 end
