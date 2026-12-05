@@ -4,7 +4,7 @@ module NavMenuHelper
     if menu.is_a?(String)
       if menu.start_with?('language_path_')
         language = menu.split('language_path_').pop
-        return url_for({ locale: language }.merge(request.query_parameters))
+        return url_for({ locale: language }.merge(request.query_parameters.except(:locale)))
       end
     end
     url = send(menu) rescue nil
@@ -28,7 +28,7 @@ module NavMenuHelper
     end
 
     if menu.is_a?(Hash) && menu[:children].present?
-      return menu[:children].find { |key, value| is_menu_active(value) }
+      return menu[:children].find { |_key, value| is_menu_active(value) }
     else
       false
     end
