@@ -1,6 +1,40 @@
 require "active_support/core_ext/integer/time"
 
+# Codespaces may replace the browser Origin with its local upstream origin.
+# Recover the origin only when independent browser metadata confirms same-origin.
+class CodespacesDevelopmentOrigin
+  def initialize(app, external_origin, upstream_origin)
+    @app = app
+    @external_origin = external_origin
+    @upstream_origin = upstream_origin
+  end
+
+  def call(env)
+    request = ActionDispatch::Request.new(env)
+    if request.base_url == @external_origin &&
+        env["HTTP_ORIGIN"] == @upstream_origin &&
+        env["HTTP_SEC_FETCH_SITE"] == "same-origin" &&
+        env["HTTP_REFERER"].to_s.start_with?("#{@external_origin}/")
+      env["HTTP_ORIGIN"] = @external_origin
+    end
+
+    @app.call(env)
+  end
+end
+
 Rails.application.configure do
+  if ENV["CODESPACES"] == "true"
+    name = ENV["CODESPACE_NAME"].to_s
+    domain = ENV["GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN"].to_s
+    port = Integer(ENV.fetch("PORT", "3000"), 10, exception: false)
+    if name.match?(/\A[a-z0-9-]+\z/) && domain.match?(/\A[a-z0-9-]+(?:\.[a-z0-9-]+)+\z/) && port && (1..65535).cover?(port)
+      host = "#{name}-#{port}.#{domain}"
+      config.hosts << host
+      config.middleware.insert_before ActionDispatch::RequestId, CodespacesDevelopmentOrigin,
+        "https://#{host}", "http://localhost:#{port}"
+    end
+  end
+
   # Settings specified here will take precedence over those in config/application.rb.
 
   # In the development environment your application's code is reloaded any time
@@ -38,8 +72,8 @@ Rails.application.configure do
 
   # Don't care if the mailer can't send.
   config.action_mailer.raise_delivery_errors = false
-
   config.action_mailer.perform_caching = false
+  config.action_mailer.default_url_options = { host: 'localhost', port: 3000 }
 
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log
