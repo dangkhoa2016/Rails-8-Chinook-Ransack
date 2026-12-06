@@ -1,0 +1,15 @@
+admin_user:
+  name: Admin
+  email: admin@test.com
+  encrypted_password: <%= Devise::Encryptor.digest(User, 'password123') %>
+  role: admin
+  sign_in_count: 0
+  failed_attempts: 0
+
+regular_user:
+  name: Regular User
+  email: user@test.com
+  encrypted_password: <%= Devise::Encryptor.digest(User, 'password123') %>
+  role: user
+  sign_in_count: 0
+  failed_attempts: 0

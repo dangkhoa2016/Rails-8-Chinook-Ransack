@@ -1,7 +1,10 @@
 require "test_helper"
 
 class ArtistsControllerTest < ActionDispatch::IntegrationTest
+  include Devise::Test::IntegrationHelpers
+
   setup do
+    sign_in users(:admin_user)
     @artist = artists(:one)
   end
 

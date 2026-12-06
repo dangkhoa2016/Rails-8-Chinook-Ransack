@@ -1,7 +1,10 @@
 require "test_helper"
 
 class InvoicesControllerTest < ActionDispatch::IntegrationTest
+  include Devise::Test::IntegrationHelpers
+
   setup do
+    sign_in users(:admin_user)
     @invoice = invoices(:one)
   end
 
