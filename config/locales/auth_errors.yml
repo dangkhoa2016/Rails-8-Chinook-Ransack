@@ -1,0 +1,6 @@
+en:
+  auth_errors:
+    heading: "Please correct the following:"
+vi:
+  auth_errors:
+    heading: "Vui lòng kiểm tra và sửa các thông tin sau:"
