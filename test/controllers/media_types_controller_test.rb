@@ -1,7 +1,10 @@
 require "test_helper"
 
 class MediaTypesControllerTest < ActionDispatch::IntegrationTest
+  include Devise::Test::IntegrationHelpers
+
   setup do
+    sign_in users(:admin_user)
     @media_type = media_types(:one)
   end
 
