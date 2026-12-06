@@ -1,14 +1,18 @@
 require "test_helper"
 
 class EmployeesControllerTest < ActionDispatch::IntegrationTest
-  include Devise::Test::IntegrationHelpers
-
   setup do
-    sign_in users(:admin_user)
     @employee = employees(:one)
+    sign_in_admin
   end
 
-  test "should get index" do
+  test "redirects to login when not signed in" do
+    delete destroy_user_session_path
+    get employees_url
+    assert_redirected_to new_user_session_path
+  end
+
+  test "GET index returns success" do
     get employees_url
     assert_response :success
   end
