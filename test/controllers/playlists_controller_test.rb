@@ -5,7 +5,7 @@ class PlaylistsControllerTest < ActionDispatch::IntegrationTest
 
   setup do
     sign_in users(:admin_user)
-    @playlist = playlists(:one)
+    @playlist = playlists(:rock_classics)
   end
 
   test "should get index" do

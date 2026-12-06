@@ -5,7 +5,7 @@ class MediaTypesControllerTest < ActionDispatch::IntegrationTest
 
   setup do
     sign_in users(:admin_user)
-    @media_type = media_types(:one)
+    @media_type = media_types(:mpeg)
   end
 
   test "should get index" do
