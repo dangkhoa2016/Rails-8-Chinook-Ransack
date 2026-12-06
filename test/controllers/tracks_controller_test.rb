@@ -5,7 +5,7 @@ class TracksControllerTest < ActionDispatch::IntegrationTest
 
   setup do
     sign_in users(:admin_user)
-    @track = tracks(:one)
+    @track = tracks(:enter_sandman)
   end
 
   test "should get index" do

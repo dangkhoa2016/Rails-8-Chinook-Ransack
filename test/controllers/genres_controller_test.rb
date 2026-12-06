@@ -5,7 +5,7 @@ class GenresControllerTest < ActionDispatch::IntegrationTest
 
   setup do
     sign_in users(:admin_user)
-    @genre = genres(:one)
+    @genre = genres(:rock)
   end
 
   test "should get index" do

@@ -5,7 +5,7 @@ class AlbumsControllerTest < ActionDispatch::IntegrationTest
 
   setup do
     sign_in users(:admin_user)
-    @album = albums(:one)
+    @album = albums(:black_album)
   end
 
   test "should get index" do

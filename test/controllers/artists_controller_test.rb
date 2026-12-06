@@ -5,7 +5,7 @@ class ArtistsControllerTest < ActionDispatch::IntegrationTest
 
   setup do
     sign_in users(:admin_user)
-    @artist = artists(:one)
+    @artist = artists(:metallica)
   end
 
   test "should get index" do
