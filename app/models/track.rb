@@ -1,4 +1,5 @@
 class Track < ApplicationRecord
+  include Auditable
   belongs_to :album
   has_one :artist, through: :album
   belongs_to :media_type
@@ -113,11 +114,11 @@ class Track < ApplicationRecord
       ]
     end
 
-    def ransackable_attributes(auth_object = nil)
+    def ransackable_attributes(_auth_object = nil)
       ['id', 'name', 'composer', 'milliseconds', 'bytes', 'unit_price', 'created_at', 'updated_at']
     end
 
-    def ransackable_associations(auth_object = nil)
+    def ransackable_associations(_auth_object = nil)
       ['album', 'media_type', 'genre', 'invoice_lines', 'invoices', 'playlist_tracks', 'playlists', 'customers', 'artists', 'support_reps']
     end
 
@@ -159,11 +160,11 @@ class Track < ApplicationRecord
     end
 
     def first_of_top_tracks_with_most_orders
-      top_tracks_with_most_orders(1)&.keys.first
+      top_tracks_with_most_orders(1).keys.first
     end
 
     def last_of_top_tracks_with_most_orders
-      top_tracks_with_most_orders(1)&.keys.last
+      top_tracks_with_most_orders(1).keys.last
     end
 
 
@@ -177,11 +178,11 @@ class Track < ApplicationRecord
     end
 
     def first_of_top_tracks_with_fewest_orders
-      top_tracks_with_fewest_orders(1)&.keys.first
+      top_tracks_with_fewest_orders(1).keys.first
     end
 
     def last_of_top_tracks_with_fewest_orders
-      top_tracks_with_fewest_orders(1)&.keys.last
+      top_tracks_with_fewest_orders(1).keys.last
     end
 
 
@@ -190,11 +191,11 @@ class Track < ApplicationRecord
     end
 
     def first_of_top_tracks_with_longest_duration
-      top_tracks_with_longest_duration(1)&.keys.first
+      top_tracks_with_longest_duration(1).keys.first
     end
 
     def last_of_top_tracks_with_longest_duration
-      top_tracks_with_longest_duration(1)&.keys.last
+      top_tracks_with_longest_duration(1).keys.last
     end
 
 
@@ -203,11 +204,11 @@ class Track < ApplicationRecord
     end
 
     def first_of_top_tracks_with_shortest_duration
-      top_tracks_with_shortest_duration(1)&.keys.first
+      top_tracks_with_shortest_duration(1).keys.first
     end
 
     def last_of_top_tracks_with_shortest_duration
-      top_tracks_with_shortest_duration(1)&.keys.last
+      top_tracks_with_shortest_duration(1).keys.last
     end
 
 
@@ -216,11 +217,11 @@ class Track < ApplicationRecord
     end
 
     def first_of_top_tracks_with_most_bytes
-      top_tracks_with_most_bytes(1)&.keys.first
+      top_tracks_with_most_bytes(1).keys.first
     end
 
     def last_of_top_tracks_with_most_bytes
-      top_tracks_with_most_bytes(1)&.keys.last
+      top_tracks_with_most_bytes(1).keys.last
     end
 
 
@@ -229,11 +230,11 @@ class Track < ApplicationRecord
     end
     
     def first_of_top_tracks_with_fewest_bytes
-      top_tracks_with_fewest_bytes(1)&.keys.first
+      top_tracks_with_fewest_bytes(1).keys.first
     end
     
     def last_of_top_tracks_with_fewest_bytes
-      top_tracks_with_fewest_bytes(1)&.keys.last
+      top_tracks_with_fewest_bytes(1).keys.last
     end
 
   
@@ -243,11 +244,11 @@ class Track < ApplicationRecord
       end
 
       define_method("first_of_top_#{model}_ids_with_most_tracks") do |has_more_than_tracks = 5|
-        send("top_#{model}_ids_with_most_tracks", has_more_than_tracks)&.keys.first
+        send("top_#{model}_ids_with_most_tracks", has_more_than_tracks).keys.first
       end
 
       define_method("last_of_top_#{model}_ids_with_most_tracks") do |has_more_than_tracks = 5|
-        send("top_#{model}_ids_with_most_tracks", has_more_than_tracks)&.keys.last
+        send("top_#{model}_ids_with_most_tracks", has_more_than_tracks).keys.last
       end
 
   
@@ -256,11 +257,11 @@ class Track < ApplicationRecord
       end
 
       define_method("first_of_top_#{model}_ids_with_fewest_tracks") do |has_less_than_tracks = 5|
-        send("top_#{model}_ids_with_fewest_tracks", has_less_than_tracks)&.keys.first
+        send("top_#{model}_ids_with_fewest_tracks", has_less_than_tracks).keys.first
       end
 
       define_method("last_of_fewest_tracks_by_#{model}") do |has_less_than_tracks = 5|
-        send("top_#{model}_ids_with_fewest_tracks", has_less_than_tracks)&.keys.last
+        send("top_#{model}_ids_with_fewest_tracks", has_less_than_tracks).keys.last
       end
     end
   end

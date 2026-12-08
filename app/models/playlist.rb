@@ -1,4 +1,5 @@
 class Playlist < ApplicationRecord
+  include Auditable
   has_many :playlist_tracks
   has_many :tracks, through: :playlist_tracks
   has_many :albums, through: :tracks, source: :album
@@ -55,11 +56,11 @@ class Playlist < ApplicationRecord
       ]
     end
 
-    def ransackable_attributes(auth_object = nil)
+    def ransackable_attributes(_auth_object = nil)
       ['id', 'name', 'created_at', 'updated_at']
     end
 
-    def ransackable_associations(auth_object = nil)
+    def ransackable_associations(_auth_object = nil)
       ['playlist_tracks', 'tracks', 'albums', 'artists', 'genres', 'media_types', 'invoice_lines', 'invoices', 'customers', 'support_reps']
     end
 
@@ -72,11 +73,11 @@ class Playlist < ApplicationRecord
     end
 
     def first_of_playlist_ids_with_most_tracks(has_more_than_tracks = 5)
-      playlist_ids_with_most_tracks(has_more_than_tracks)&.keys.first
+      playlist_ids_with_most_tracks(has_more_than_tracks).keys.first
     end
 
     def last_of_playlist_ids_with_most_tracks(has_more_than_tracks = 5)
-      playlist_ids_with_most_tracks(has_more_than_tracks)&.keys.last
+      playlist_ids_with_most_tracks(has_more_than_tracks).keys.last
     end
 
 
@@ -88,11 +89,11 @@ class Playlist < ApplicationRecord
     end
 
     def first_of_playlist_ids_with_fewest_tracks(has_more_than_tracks = 5)
-      playlist_ids_with_fewest_tracks(has_more_than_tracks)&.keys.first
+      playlist_ids_with_fewest_tracks(has_more_than_tracks).keys.first
     end
 
     def last_of_playlist_ids_with_fewest_tracks(has_more_than_tracks = 5)
-      playlist_ids_with_fewest_tracks(has_more_than_tracks)&.keys.last
+      playlist_ids_with_fewest_tracks(has_more_than_tracks).keys.last
     end
   end
 end

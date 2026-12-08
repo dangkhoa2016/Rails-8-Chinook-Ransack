@@ -1,4 +1,5 @@
 class Album < ApplicationRecord
+  include Auditable
   include Cacheable
   belongs_to :artist
   has_many :tracks
@@ -96,21 +97,16 @@ class Album < ApplicationRecord
       ]
     end
 
-    def ransackable_attributes(auth_object = nil)
+    def ransackable_attributes(_auth_object = nil)
       ['id', 'title', 'artist_id', 'created_at', 'updated_at']
     end
 
-    def ransackable_associations(auth_object = nil)
+    def ransackable_associations(_auth_object = nil)
       ['artist', 'tracks', 'genres', 'media_types', 'invoice_lines', 'invoices', 'customers', 'playlist_tracks', 'playlists', 'support_reps']
     end
 
     def count_by_artist_ids(ids)
-      column_name = 'artist_id'
-      if column_names.include?(column_name)
-        Album.where(column_name => ids).group(column_name).count('id')
-      else
-        {}
-      end
+      Album.where(artist_id: ids).group(:artist_id).count('id')
     end
 
     def artist_ids_with_most_albums(has_more_than_albums = 5)
@@ -121,11 +117,11 @@ class Album < ApplicationRecord
     end
 
     def first_of_artist_ids_with_most_albums(has_more_than_albums = 5)
-      artist_ids_with_most_albums(has_more_than_albums)&.keys.first
+      artist_ids_with_most_albums(has_more_than_albums).keys.first
     end
 
     def last_of_artist_ids_with_most_albums(has_more_than_albums = 5)
-      artist_ids_with_most_albums(has_more_than_albums)&.keys.last
+      artist_ids_with_most_albums(has_more_than_albums).keys.last
     end
 
     def artist_ids_with_fewest_albums(has_less_than_albums = 5)
@@ -136,11 +132,11 @@ class Album < ApplicationRecord
     end
 
     def first_of_artist_ids_with_fewest_albums(has_more_than_albums = 5)
-      artist_ids_with_fewest_albums(has_more_than_albums)&.keys.first
+      artist_ids_with_fewest_albums(has_more_than_albums).keys.first
     end
 
     def last_of_artist_ids_with_fewest_albums(has_more_than_albums = 5)
-      artist_ids_with_fewest_albums(has_more_than_albums)&.keys.last
+      artist_ids_with_fewest_albums(has_more_than_albums).keys.last
     end
 
 
@@ -153,11 +149,11 @@ class Album < ApplicationRecord
     end
 
     def first_of_album_ids_with_most_tracks(has_more_than_tracks = 5)
-      album_ids_with_most_tracks(has_more_than_tracks)&.keys.first
+      album_ids_with_most_tracks(has_more_than_tracks).keys.first
     end
 
     def last_of_album_ids_with_most_tracks(has_more_than_tracks = 5)
-      album_ids_with_most_tracks(has_more_than_tracks)&.keys.last
+      album_ids_with_most_tracks(has_more_than_tracks).keys.last
     end
 
     def album_ids_with_fewest_tracks(has_less_than_tracks = 5)
@@ -169,11 +165,11 @@ class Album < ApplicationRecord
     end
 
     def first_of_album_ids_with_fewest_tracks(has_less_than_tracks = 5)
-      album_ids_with_fewest_tracks(has_less_than_tracks)&.keys.first
+      album_ids_with_fewest_tracks(has_less_than_tracks).keys.first
     end
 
     def last_of_album_ids_with_fewest_tracks(has_less_than_tracks = 5)
-      album_ids_with_fewest_tracks(has_less_than_tracks)&.keys.last
+      album_ids_with_fewest_tracks(has_less_than_tracks).keys.last
     end
   end
 end
