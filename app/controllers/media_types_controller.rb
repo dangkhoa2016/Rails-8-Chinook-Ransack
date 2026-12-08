@@ -7,6 +7,8 @@ class MediaTypesController < ApplicationController
 
   # GET /media_types or /media_types.json
   def index
+    return export_records(filtered_relation(model_query).order(sorting_params), MediaType) if params[:export] == "csv"
+
     @pagy, @media_types = process_filters(model_query)
 
     if @media_types.present?

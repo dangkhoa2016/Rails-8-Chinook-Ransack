@@ -6,6 +6,8 @@ class CustomersController < ApplicationController
 
   # GET /customers or /customers.json
   def index
+    return export_records(filtered_relation(model_query).order(sorting_params), Customer) if params[:export] == "csv"
+
     @pagy, @customers = process_filters(model_query)
 
     if @customers.present?
@@ -19,7 +21,7 @@ class CustomersController < ApplicationController
   end
 
   def json_list_for_select_element
-    _, customers = pagy(Customer.ransack(first_name_or_last_name_cont_cont: params[:keyword]).result)
+    _, customers = pagy(Customer.ransack(first_name_or_last_name_cont: params[:keyword]).result)
     customers = customers.map do |customer|
       { value: customer.id, label: customer.full_name }
     end

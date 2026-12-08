@@ -1,10 +1,16 @@
 class PlaylistTracksController < ApplicationController
+  include Filterable
+  include Sortable
   before_action :set_playlist_track, only: %i[ show edit update destroy ]
   before_action :authorize_playlist_track
 
   # GET /playlist_tracks or /playlist_tracks.json
   def index
-    @pagy, @playlist_tracks = pagy(PlaylistTrack.includes(:track, :playlist).all)
+    records = PlaylistTrack.includes(:track, :playlist)
+    return export_records(filtered_relation(records).order(sorting_params), PlaylistTrack) if params[:export] == "csv"
+
+    @pagy, @playlist_tracks = process_filters(records)
+    render_index
   end
 
   # GET /playlist_tracks/1 or /playlist_tracks/1.json
@@ -71,6 +77,10 @@ class PlaylistTracksController < ApplicationController
     # Only allow a list of trusted parameters through.
     def playlist_track_params
       params.require(:playlist_track).permit(:playlist_id, :track_id)
+    end
+
+    def default_ransack_params
+      :track_name_or_playlist_name_cont
     end
 
     def sortable_columns

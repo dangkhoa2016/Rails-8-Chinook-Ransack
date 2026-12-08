@@ -6,6 +6,8 @@ class InvoiceLinesController < ApplicationController
 
   # GET /invoice_lines or /invoice_lines.json
   def index
+    return export_records(filtered_relation(model_query).order(sorting_params), InvoiceLine) if params[:export] == "csv"
+
     @pagy, @invoice_lines = process_filters(model_query)
     render_index('table')
   end
@@ -122,9 +124,7 @@ class InvoiceLinesController < ApplicationController
           'tracks.name' => sort_direction,
         }
       elsif is_sort_by_total_price?
-        sort_direction = params[:direction] || 'desc'
-
-        Arel.sql("unit_price * quantity #{sort_direction}")
+        Arel.sql("unit_price * quantity #{sort_direction == 'asc' ? 'ASC' : 'DESC'}")
       else
         super
       end

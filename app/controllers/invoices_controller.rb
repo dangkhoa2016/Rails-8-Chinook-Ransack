@@ -6,6 +6,8 @@ class InvoicesController < ApplicationController
 
   # GET /invoices or /invoices.json
   def index
+    return export_records(filtered_relation(model_query).order(sorting_params), Invoice) if params[:export] == "csv"
+
     @pagy, @invoices = process_filters(model_query)
 
     if @invoices.present?

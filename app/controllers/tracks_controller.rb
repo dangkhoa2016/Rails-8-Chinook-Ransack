@@ -7,6 +7,8 @@ class TracksController < ApplicationController
 
   # GET /tracks or /tracks.json
   def index
+    return export_records(filtered_relation(model_query).order(sorting_params), Track) if params[:export] == "csv"
+
     @pagy, @tracks = process_filters(model_query)
 
     if @tracks.present?
@@ -97,6 +99,13 @@ class TracksController < ApplicationController
 
     def default_ransack_params
       :name_or_album_title_or_genre_name_or_media_type_name_cont
+    end
+
+    def apply_search_predicates(query)
+      filters = @filters || {}
+      query = Search::Track.narrow_by_name(query, filters["name_cont"])
+      query = Search::Track.narrow_by_name(query, filters[default_ransack_params], associations: true)
+      super(query)
     end
 
 

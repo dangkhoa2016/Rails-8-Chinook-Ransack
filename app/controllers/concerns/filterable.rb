@@ -2,6 +2,8 @@ module Filterable
   extend ActiveSupport::Concern
 
   included do
+    include CsvExportable
+    helper_method :filter_service, :sortable_columns
     before_action :load_filters, if: :load_filters_for_action?
     
     def render_index(mode = 'card')
@@ -29,15 +31,13 @@ module Filterable
       return
     end
 
-    if params[:q].present?
-      return unless respond_to?(:default_ransack_params, true)
-
-      @filters = { default_ransack_params => params[:q] }
-      return
+    @filters = {}
+    if params[:q].is_a?(String) && params[:q].present? && respond_to?(:default_ransack_params, true)
+      @filters[default_ransack_params] = params[:q]
     end
 
     service = filter_service
-    if service.nil?
+    if service.nil? || !service.respond_to?(:get_filters_from_query)
       return
     end
 
@@ -46,26 +46,50 @@ module Filterable
       return
     end
 
-    filter_params = {}
-    @filter_list.map do |filter|
+    filter_params = @filters
+    @filter_list.each do |filter|
+      field_value = filter[:field_value]
       if filter[:scope_name].present?
-        filter_params.merge!(scope_name: { filter[:scope_name] => filter[:field_value] })
+        arguments = field_value.is_a?(Hash) ? field_value.values_at(:min_value, :max_value) : [field_value]
+        next if arguments.all?(&:nil?)
+
+        (@filter_scopes ||= []) << [filter[:scope_name], arguments]
         next
       end
 
-      if filter[:ransack_field_name].end_with?('_between')
-        name = filter[:ransack_field_name].gsub('_between', '')
-        values = filter[:field_value]
-        if values.is_a?(String)
-          values = values.split(/[,;]/).map(&:strip).compact
-          if values.size == 2
-            values = { min_value: values[0], max_value: values[1] }
-          else
-            values = { min_value: values[0], max_value: values[0] }
+      predicate = filter[:ransack_field_name]
+      next if predicate.blank?
+
+      case filter[:field_type]
+      when 'range_date_field'
+        start_date, end_date = field_value.values_at(:min_value, :max_value)
+        date_conditions = { gteq: start_date, lt: end_date && Date.iso8601(end_date).next_day.iso8601 }.compact
+        next if date_conditions.empty?
+
+        if predicate == 'created_at_or_updated_at_between'
+          clauses = %w[created_at updated_at].map do |timestamp|
+            date_conditions.to_h { |operator, date| ["#{timestamp}_#{operator}", date] }
           end
-          filter[:field_value] = values
+          filter_params[:g] = [{ m: 'or', g: clauses }]
+        else
+          name = predicate.delete_suffix('_between')
+          filter_params.merge!(date_conditions.to_h { |operator, date| ["#{name}_#{operator}", date] })
         end
-        filter_params.merge!("#{name}_gteq" => values[:min_value], "#{name}_lteq" => values[:max_value])
+        next
+      when 'range_number_field'
+        name = predicate.delete_suffix('_between')
+        min, max = field_value.values_at(:min_value, :max_value)
+        filter_params["#{name}_gteq"] = min unless min.nil?
+        filter_params["#{name}_lteq"] = max unless max.nil?
+        next
+      when 'date_field'
+        next unless field_value
+
+        if predicate.end_with?('_lteq')
+          predicate = "#{predicate.delete_suffix('_lteq')}_lt"
+          field_value = Date.iso8601(field_value).next_day.iso8601
+        end
+        filter_params[predicate] = field_value
         next
       end
 
@@ -89,25 +113,21 @@ module Filterable
   end
 
   def process_filters(query)
-    new_filters = {}
-    if @filters.present?
-      @filters.each do |key, value|
-        if key.to_s == 'scope_name'
-          scope_info = value.to_a.first
-          if scope_info.last.is_a?(Hash)
-            query = query.send(scope_info.first, *scope_info.last.values)
-          else
-            query = query.send(scope_info.first, scope_info.last)
-          end
+    @workspace_filtered_relation = filtered_relation(query).order(sorting_params)
+    pagy(@workspace_filtered_relation, limit: page_size)
+  end
 
-          next
-        end
-
-        new_filters[key] = value
-      end
+  def filtered_relation(query)
+    Array(@filter_scopes).each do |scope, arguments|
+      query = query.public_send(scope, *arguments)
     end
 
-    pagy(query.ransack(new_filters).result.order(sorting_params), limit: page_size)
+    if controller_name == "tracks"
+      playlist_ids = Array(request.query_parameters["playlist_id"]).map(&:to_s).select { |id| id.match?(/\A[0-9]+\z/) }
+      query = query.where(id: PlaylistTrack.where(playlist_id: playlist_ids).select(:track_id)) if playlist_ids.any?
+    end
+
+    apply_search_predicates(query)
   end
 
   def sorting_params
@@ -119,6 +139,10 @@ module Filterable
   end
 
   private
+
+  def apply_search_predicates(query)
+    query.ransack(@filters || {}).result
+  end
 
   def load_filters_for_action?
     return true if action_name == 'index'

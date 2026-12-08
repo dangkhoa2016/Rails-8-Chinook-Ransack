@@ -6,6 +6,8 @@ class EmployeesController < ApplicationController
 
   # GET /employees or /employees.json
   def index
+    return export_records(filtered_relation(model_query).order(sorting_params), Employee) if params[:export] == "csv"
+
     @pagy, @employees = process_filters(model_query)
 
     if @employees.present?
