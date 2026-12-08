@@ -63,13 +63,72 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :filters, only: [:index], controller: 'tools/filters'
-
-  resources :offcanvas, only: [], controller: 'tools/offcanvas' do
-    collection do
-      get :display_settings
-      get :bulk_actions
+  namespace :bulk_actions do
+    namespace :albums do
+      resources :bulk_destroy, only: [:new, :create]
+      resources :bulk_edit, only: [:new, :create]
     end
+
+    namespace :artists do
+      resources :bulk_destroy, only: [:new, :create]
+      resources :bulk_edit, only: [:new, :create]
+    end
+
+    namespace :customers do
+      resources :bulk_destroy, only: [:new, :create]
+      resources :bulk_edit, only: [:new, :create]
+    end
+
+    namespace :employees do
+      resources :bulk_destroy, only: [:new, :create]
+      resources :bulk_edit, only: [:new, :create]
+    end
+
+    namespace :genres do
+      resources :bulk_destroy, only: [:new, :create]
+      resources :bulk_edit, only: [:new, :create]
+    end
+
+    namespace :invoice_lines do
+      resources :bulk_destroy, only: [:new, :create]
+      resources :bulk_edit, only: [:new, :create]
+    end
+
+    namespace :invoices do
+      resources :bulk_destroy, only: [:new, :create]
+      resources :bulk_edit, only: [:new, :create]
+    end
+
+    namespace :media_types do
+      resources :bulk_destroy, only: [:new, :create]
+      resources :bulk_edit, only: [:new, :create]
+    end
+
+    namespace :playlists do
+      resources :bulk_destroy, only: [:new, :create]
+      resources :bulk_edit, only: [:new, :create]
+      # resources :bulk_add_tracks, only: [:new, :create]
+      # resources :bulk_remove_tracks, only: [:new, :create]
+    end
+
+    namespace :tracks do
+      resources :bulk_destroy, only: [:new, :create]
+      resources :bulk_edit, only: [:new, :create]
+    end
+
+  end
+
+  namespace :tools do
+    resources :filters, only: [:index]
+    # resources :bulk_actions, only: [:new, :create], controller: 'tools/bulk_actions'
+    resources :offcanvas, only: [] do
+      collection do
+        get :display_settings
+        get :bulk_actions
+      end
+    end
+
+    resources :bulk_edit, only: [:index]
   end
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
