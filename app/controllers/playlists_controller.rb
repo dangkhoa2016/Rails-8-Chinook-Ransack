@@ -6,6 +6,8 @@ class PlaylistsController < ApplicationController
 
   # GET /playlists or /playlists.json
   def index
+    return export_records(filtered_relation(model_query).order(sorting_params), Playlist) if params[:export] == "csv"
+
     @pagy, @playlists = process_filters(model_query)
 
     if @playlists.present?
@@ -16,6 +18,11 @@ class PlaylistsController < ApplicationController
     end
 
     render_index
+  end
+
+  def json_list_for_select_element
+    _, playlists = pagy(:offset, Playlist.ransack(name_cont: params[:keyword]).result.order(:name, :id))
+    render json: playlists.map { |playlist| { value: playlist.id, label: playlist.name } }
   end
 
   # GET /playlists/1 or /playlists/1.json

@@ -17,13 +17,8 @@ class Customer < ApplicationRecord
 
 
   scope :with_invoices_count_in_range, -> (min_value, max_value = nil) {
-    # use the sub query from Invoice model
-    query = Invoice.customer_ids_by_invoice_count_range(min_value, max_value)
-    if query.exists?
-      where(id: query)
-    else
-      none
-    end
+    with_association_count_in_range(:invoices, min_value, max_value,
+      matching: Invoice.customer_ids_by_invoice_count_range(min_value, max_value))
   }
 
   scope :employee_ids_by_customer_count_range, ->(min_value, max_value = nil) {

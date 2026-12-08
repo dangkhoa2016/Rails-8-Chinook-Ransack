@@ -15,10 +15,10 @@
 <%= render 'shared/filter_card', id: id, name: name, template: template do %>
   <div class=''>
     <%= label_tag "#{name}_from", translate("#{label}_from"), class: 'form-label' %>
-    <%= number_field_tag "#{name}_from", value[:min_value], class: 'form-control' %>
+    <%= number_field_tag "#{name}_from", value[:min_value], class: 'form-control', step: 'any' %>
   </div>
   <div class='mt-2'>
     <%= label_tag "#{name}_to", translate("#{label}_to"), class: 'form-label' %>
-    <%= number_field_tag "#{name}_to", value[:max_value], class: 'form-control' %>
+    <%= number_field_tag "#{name}_to", value[:max_value], class: 'form-control', step: 'any' %>
   </div>
 <% end %>

@@ -19,18 +19,12 @@ class Album < ApplicationRecord
 
 
   scope :with_tracks_count_in_range_via_join, -> (min_value, max_value = nil) {
-    # Create a sub query to get the albums with track count in the specified range
-    sub_query = Album.joins(:tracks)
-                    .select('albums.id').group('albums.id')
-                    .having('COUNT(tracks.id) >= ? AND COUNT(tracks.id) <= ?', min_value, max_value)
-
-    # Use the sub query in the main query
-    where(id: sub_query)
+    with_tracks_count_in_range(min_value, max_value)
   }
 
   scope :with_tracks_count_in_range, -> (min_value, max_value = nil) {
-    # use the sub query from Track model
-    where(id: Track.album_ids_by_track_count_range(min_value, max_value))
+    with_association_count_in_range(:tracks, min_value, max_value,
+      matching: Track.album_ids_by_track_count_range(min_value, max_value))
   }
 
   scope :created_or_updated_within, ->(start_date, end_date) {

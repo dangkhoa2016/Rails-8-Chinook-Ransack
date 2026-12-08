@@ -39,13 +39,8 @@ class Invoice < ApplicationRecord
   }
 
   scope :with_invoice_lines_count_in_range, -> (min_value, max_value = nil) {
-    # use the sub query from InvoiceLine model
-    query = InvoiceLine.invoice_ids_by_invoice_line_count_range(min_value, max_value)
-    if query.exists?
-      where(id: query)
-    else
-      Invoice.none
-    end
+    with_association_count_in_range(:invoice_lines, min_value, max_value,
+      matching: InvoiceLine.invoice_ids_by_invoice_line_count_range(min_value, max_value))
   }
 
 

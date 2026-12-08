@@ -17,11 +17,8 @@ class Playlist < ApplicationRecord
 
 
   scope :with_tracks_count_in_range, -> (min_value, max_value = nil) {
-    # use the sub query from Track model
-    # where(id: Track.playlist_ids_by_track_count_range(min_value, max_value))
-
-    # use the sub query from PlaylistTrack model
-    where(id: PlaylistTrack.related_ids_by_record_count_range(:playlist, min_value, max_value))
+    with_association_count_in_range(:playlist_tracks, min_value, max_value,
+      matching: PlaylistTrack.related_ids_by_record_count_range(:playlist, min_value, max_value))
   }
 
   scope :has_tracks, -> (has_tracks = true) {

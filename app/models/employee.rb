@@ -16,21 +16,18 @@ class Employee < ApplicationRecord
   attr_accessor :customers_count, :subordinates_count
 
   validate :reports_to_is_not_self
+  validate :reports_to_exists
   validates :first_name, :last_name, :address, presence: true
 
 
   scope :with_customers_count_in_range, -> (min_value, max_value = nil) {
-    # use the sub query from Customer model
-    query = Customer.employee_ids_by_customer_count_range(min_value, max_value)
-    if query.exists?
-      where(id: query)
-    else
-      none
-    end
+    with_association_count_in_range(:customers, min_value, max_value,
+      matching: Customer.employee_ids_by_customer_count_range(min_value, max_value))
   }
 
   scope :with_subordinates_count_in_range, -> (min_value, max_value = nil) {
-    where(id: Employee.manager_ids_by_subordinate_count_range(min_value, max_value))
+    with_association_count_in_range(:subordinates, min_value, max_value,
+      matching: Employee.unscoped.manager_ids_by_subordinate_count_range(min_value, max_value))
   }
 
   scope :manager_ids_by_subordinate_count_range, ->(min_value, max_value = nil) {
@@ -88,6 +85,10 @@ class Employee < ApplicationRecord
 
   def display_subordinates_count
     subordinates_count || subordinates.count
+  end
+
+  def reports_to_exists
+    errors.add(:reports_to, :invalid) if reports_to.present? && !Employee.exists?(id: reports_to)
   end
 
   def reports_to_is_not_self

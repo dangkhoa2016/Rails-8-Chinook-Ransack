@@ -45,7 +45,11 @@ module Search
 
       value = cast_boolean_value(filter, value)
       value = resolve_remote_select_value(filter, value, helper) if filter[:field_type] == 'remote_select_field'
-      value = parse_between_value(filter, value)               if filter[:field_name].to_s.end_with?('_between')
+      case filter[:field_type]
+      when 'range_date_field' then value = parse_date_range_between(value)
+      when 'range_number_field' then value = parse_number_range_between(value)
+      when 'date_field' then value = parse_filter_date(value)
+      end
       value = apply_csv_field(filter, value)                   if is_csv_field?(filter[:field_name])
 
       filter.merge(field_value: value)
@@ -86,24 +90,18 @@ module Search
       end
     end
 
-    def resolve_remote_select_value(filter, value, helper)
+    def resolve_remote_select_value(filter, value, _helper)
       value = value.split(',') if value.is_a?(String)
 
       if value.is_a?(Array) && value.first.is_a?(Array)
         filter[:field_props].merge!(collection: value)
         value.map(&:last)
       else
-        model_name = filter[:field_name] == 'ids' ? self.model : filter[:field_name]
+        model_name = filter[:field_name] == 'ids' ? model : filter[:field_name]
         collection = get_collection_by_model_ids(model_name, value)
         filter[:field_props].merge!(collection: collection)
         value
       end
-    end
-
-    def parse_between_value(filter, value)
-      result = parse_date_range_between(value) rescue nil
-      result = parse_number_range_between(value) rescue nil if result.blank?
-      result.presence || {}
     end
 
     def apply_csv_field(filter, value)

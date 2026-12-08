@@ -7,6 +7,8 @@ class AlbumsController < ApplicationController
 
   # GET /albums or /albums.json
   def index
+    return export_records(filtered_relation(model_query).order(sorting_params), Album) if params[:export] == "csv"
+
     @pagy, @albums = process_filters(model_query)
 
     if @albums.present?

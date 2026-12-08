@@ -18,8 +18,8 @@ class Artist < ApplicationRecord
 
 
   scope :with_albums_count_in_range, -> (min_value, max_value = nil) {
-    # use the sub query from Album model
-    where(id: Album.artist_ids_by_album_count_range(min_value, max_value))
+    with_association_count_in_range(:albums, min_value, max_value,
+      matching: Album.artist_ids_by_album_count_range(min_value, max_value))
   }
 
   scope :has_albums, -> (has_albums = true) {

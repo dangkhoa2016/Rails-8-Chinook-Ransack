@@ -7,6 +7,8 @@ class GenresController < ApplicationController
 
   # GET /genres or /genres.json
   def index
+    return export_records(filtered_relation(model_query).order(sorting_params), Genre) if params[:export] == "csv"
+
     @pagy, @genres = process_filters(model_query)
 
     if @genres.present?

@@ -1,7 +1,24 @@
 module Search
   class Track < Search::Base
-
     class << self
+      def narrow_by_name(relation, keyword, associations: false)
+        return relation unless keyword.is_a?(String) && !keyword.include?("\0")
+
+        token = keyword.scan(/[[:alnum:]]{3,}/).max_by(&:length)
+        return relation unless token
+
+        # Ransack still applies the original condition to the indexed candidates.
+        names = ::Track.where("tracks.id IN (SELECT rowid FROM track_names_fts WHERE track_names_fts MATCH ?)", %("#{token}"))
+        return relation.merge(names) unless associations
+
+        candidates = names
+          .or(::Track.where(album_id: ::Album.ransack(title_cont: keyword).result.select(:id)))
+          .or(::Track.where(genre_id: ::Genre.ransack(name_cont: keyword).result.select(:id)))
+          .or(::Track.where(media_type_id: ::MediaType.ransack(name_cont: keyword).result.select(:id)))
+
+        relation.where(id: candidates.select(:id))
+      end
+
       def search_fields
         [
           [
@@ -11,7 +28,7 @@ module Search
                 name: 'ids', type: 'remote_select_field',
                 ransack_field_name: 'id_in',
                 label: get_translate_key('ids'),
-                props: lambda do |helper|
+                props: lambda do |_helper|
                   field_properties_builder = lambda do |helper|
                     {
                       placeholder: get_translate_key('select_tracks'),
@@ -64,7 +81,7 @@ module Search
                 name: 'album_ids', type: 'remote_select_field',
                 ransack_field_name: 'album_id_in',
                 label: get_translate_key('by_albums'),
-                props: lambda do |helper|
+                props: lambda do |_helper|
                   field_properties_builder = lambda do |helper|
                     {
                       placeholder: get_translate_key('select_albums'),
@@ -79,7 +96,7 @@ module Search
                 name: 'genre_ids', type: 'remote_select_field',
                 ransack_field_name: 'genre_id_in',
                 label: get_translate_key('by_genres'),
-                props: lambda do |helper|
+                props: lambda do |_helper|
                   field_properties_builder = lambda do |helper|
                     {
                       placeholder: get_translate_key('select_genres'),
@@ -94,7 +111,7 @@ module Search
                 name: 'media_type_ids', type: 'remote_select_field',
                 ransack_field_name: 'media_type_id_in',
                 label: get_translate_key('by_media_types'),
-                props: lambda do |helper|
+                props: lambda do |_helper|
                   field_properties_builder = lambda do |helper|
                     {
                       placeholder: get_translate_key('select_media_types'),

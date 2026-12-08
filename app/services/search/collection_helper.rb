@@ -6,10 +6,10 @@ module Search
       model_class = get_model_class(model)
       return [] unless model_class
 
-      records = model_class.includes(includes).where(id: ids)
-      ids.map do |id|
-        record = records.find { |r| r.id.to_s == id.to_s }
-        [get_display_name(record, includes), record.id]
+      records = model_class.includes(includes).where(id: ids).index_by { |record| record.id.to_s }
+      ids.filter_map do |id|
+        record = records[id.to_s]
+        [get_display_name(record, includes), record.id] if record
       end
     end
 
@@ -28,56 +28,41 @@ module Search
       record.to_s
     end
 
-    def parse_date_range_between(combined_date)
-      return if combined_date.blank?
-      return { min_value: combined_date[0], max_value: combined_date[1] } if combined_date.is_a?(Array)
-
-      dates = combined_date.split(/[,;]+/).compact
-      return if dates.empty?
-
-      date_hash = {}
-      if dates[0].present? && valid_date_format?(dates[0])
-        date = Date.parse(dates[0]) rescue nil
-        date_hash[:min_value] = format_date(date) if date
-      end
-
-      if dates[1].present? && valid_date_format?(dates[1])
-        date = Date.parse(dates[1]) rescue nil
-        if date
-          date_hash[:min_value] ||= nil
-          date_hash[:max_value] = format_date(date)
-        end
-      end
-
-      date_hash
+    def parse_date_range_between(value)
+      lower, upper = range_bounds(value)
+      { min_value: parse_filter_date(lower), max_value: parse_filter_date(upper) }
     end
 
-    def parse_number_range_between(combined_number)
-      return if combined_number.blank?
-      return { min_value: combined_number[0], max_value: combined_number[1] } if combined_number.is_a?(Array)
+    def parse_number_range_between(value)
+      lower, upper = range_bounds(value, whitespace: true)
+      { min_value: parse_filter_number(lower), max_value: parse_filter_number(upper) }
+    end
 
-      numbers = combined_number.split(/[ ,;]+/).compact
-      return if numbers.empty?
+    def parse_filter_date(value)
+      candidate = value.to_s.strip
+      return unless candidate.match?(/\A(?:\d{4}[-\/]\d{1,2}[-\/]\d{1,2}|\d{1,2}[-\/]\d{1,2}[-\/]\d{4}|\d{1,2}\s+[A-Za-z.]{3,9}\s+\d{4})\z/)
 
-      number_hash = {}
-      number_hash[:min_value] = numbers[0].to_i if numbers[0].present? && valid_number_format?(numbers[0])
+      format_date(Date.parse(candidate))
+    rescue Date::Error
+      nil
+    end
 
-      if numbers[1].present? && valid_number_format?(numbers[1])
-        number_hash[:min_value] ||= nil
-        number_hash[:max_value] = numbers[1].to_i
+    def range_bounds(value, whitespace: false)
+      return value if value.is_a?(Array)
+      return [] unless value.is_a?(String)
+
+      if whitespace && !value.match?(/[,;]/)
+        value.split
+      else
+        value.split(/[,;]/, -1)
       end
-
-      number_hash
     end
 
-    def valid_date_format?(str)
-      str.match?(/^\d{1,2}[-\/]\d{1,2}[-\/]\d{4}$/) ||
-        str.match?(/^\d{4}[-\/]\d{1,2}[-\/]\d{1,2}$/) ||
-        str.match?(/^\d{1,2}\s+[A-Za-z0-9\.]{3,9}\s+\d{4}$/)
-    end
+    def parse_filter_number(value)
+      candidate = value.to_s.strip
+      return unless candidate.match?(/\A-?\d+(?:\.\d+)?\z/)
 
-    def valid_number_format?(str)
-      str.match?(/^\d+([.,]+\d+)?$/) && (str.count('.') <= 1 || str.count(',') <= 1)
+      candidate.include?('.') ? BigDecimal(candidate) : Integer(candidate, 10)
     end
 
     def format_date(date)

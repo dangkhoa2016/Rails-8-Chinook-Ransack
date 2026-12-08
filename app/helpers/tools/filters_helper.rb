@@ -33,12 +33,7 @@ module Tools
         return
       end
 
-      select_options = generate_select_options(service.search_fields, :label, :name)
-      if is_group_options(select_options)
-        grouped_options_for_select(select_options)
-      else
-        options_for_select(select_options)
-      end
+      grouped_options_for_select(generate_select_options(service.search_fields))
     end
 
     def filter_templates_for_select(model)
@@ -51,17 +46,17 @@ module Tools
         return
       end
 
-      select_options = generate_select_options(service.filter_templates, :label, :name)
-      options_for_select(select_options)
+      options_for_select(generate_select_options(service.filter_templates))
     end
 
-    def generate_select_options(data, label_method = :first, value_method = :last)
-      if data.blank?
-        return []
-      end
-
-      data.map do |group|
-        process_group(group, label_method, value_method)
+    def generate_select_options(data)
+      Array(data).map do |option|
+        if option.is_a?(Array)
+          label, fields = option
+          [translate(label), generate_select_options(fields.reject { |field| field[:show] == false })]
+        else
+          [translate(option.fetch(:label)), option.fetch(:name)]
+        end
       end
     end
 
@@ -124,45 +119,6 @@ module Tools
       end
 
       "Search::#{model.to_s.underscore.classify}".constantize rescue nil
-    end
-
-    def process_group(group, label_method = :first, value_method = :last)
-      if group.is_a?(Array)
-        group_name = translate(group.first)
-
-        group_data = group.last.select { |filter| filter[:show] != false }.map do |item|
-          process_group(item, label_method, value_method)
-        end
-        [group_name, group_data]
-      elsif group.is_a?(Hash)
-        label = get_value(group, label_method)
-        value = get_value(group, value_method)
-        [translate(label), value]
-      end
-    end
-
-    def get_value(item, field_method)
-      if item.blank? || field_method.blank?
-        return ''
-      end
-
-      if item.respond_to?(field_method)
-        item.send(field_method)
-      elsif !item.is_a?(Array) && item[field_method]
-        item[field_method]
-      else
-        item.send(:first)
-      end
-    end
-
-    def is_group_options(options)
-      options.all? do |option|
-        if option.is_a?(Array)
-          option.last.is_a?(Array)
-        else
-          false
-        end
-      end
     end
   end
 end

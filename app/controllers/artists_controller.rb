@@ -7,6 +7,8 @@ class ArtistsController < ApplicationController
 
   # GET /artists or /artists.json
   def index
+    return export_records(filtered_relation(model_query).order(sorting_params), Artist) if params[:export] == "csv"
+
     @pagy, @artists = process_filters(model_query)
 
     if @artists.present?
