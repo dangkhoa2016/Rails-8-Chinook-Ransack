@@ -1,4 +1,5 @@
 class Invoice < ApplicationRecord
+  include Auditable
   belongs_to :customer
   has_many :invoice_lines
   has_many :tracks, through: :invoice_lines
@@ -76,11 +77,11 @@ class Invoice < ApplicationRecord
       ]
     end
 
-    def ransackable_attributes(auth_object = nil)
+    def ransackable_attributes(_auth_object = nil)
       ['id', 'customer_id', 'invoice_date', 'billing_address', 'billing_city', 'billing_state', 'billing_country', 'billing_postal_code', 'total', 'created_at', 'updated_at']
     end
 
-    def ransackable_associations(auth_object = nil)
+    def ransackable_associations(_auth_object = nil)
       ['customer', 'invoice_lines', 'tracks', 'playlist_tracks', 'playlists', 'genres', 'media_types', 'albums', 'artists', 'support_rep']
     end
     
@@ -105,11 +106,11 @@ class Invoice < ApplicationRecord
     end
 
     def first_of_most_invoiced_customer_id(has_more_than_invoices_or_equal_to = 7)
-      customers_ids_with_most_invoices(has_more_than_invoices_or_equal_to)&.keys.first
+      customers_ids_with_most_invoices(has_more_than_invoices_or_equal_to).keys.first
     end
 
     def last_of_most_invoiced_customer_id(has_more_than_invoices_or_equal_to = 7)
-      customers_ids_with_most_invoices(has_more_than_invoices_or_equal_to)&.keys.last
+      customers_ids_with_most_invoices(has_more_than_invoices_or_equal_to).keys.last
     end
 
 
@@ -121,11 +122,11 @@ class Invoice < ApplicationRecord
     end
 
     def first_of_fewest_invoiced_customer_id(has_less_than_invoices_or_equal_to = 5)
-      customers_ids_with_fewest_invoices(has_less_than_invoices_or_equal_to)&.keys.first
+      customers_ids_with_fewest_invoices(has_less_than_invoices_or_equal_to).keys.first
     end
 
     def last_of_fewest_invoiced_customer_id(has_less_than_invoices_or_equal_to = 5)
-      customers_ids_with_fewest_invoices(has_less_than_invoices_or_equal_to)&.keys.last
+      customers_ids_with_fewest_invoices(has_less_than_invoices_or_equal_to).keys.last
     end
 
 
@@ -138,11 +139,11 @@ class Invoice < ApplicationRecord
     end
 
     def first_of_most_tracks_invoice_id(has_more_than_tracks_or_equal_to = 5)
-      invoice_ids_with_most_tracks(has_more_than_tracks_or_equal_to)&.keys.first
+      invoice_ids_with_most_tracks(has_more_than_tracks_or_equal_to).keys.first
     end
 
     def last_of_most_tracks_invoice_id(has_more_than_tracks_or_equal_to = 5)
-      invoice_ids_with_most_tracks(has_more_than_tracks_or_equal_to)&.keys.last
+      invoice_ids_with_most_tracks(has_more_than_tracks_or_equal_to).keys.last
     end
 
 
@@ -155,11 +156,11 @@ class Invoice < ApplicationRecord
     end
 
     def first_of_fewest_tracks_invoice_id(has_less_than_tracks_or_equal_to = 5)
-      invoice_ids_with_fewest_tracks(has_less_than_tracks_or_equal_to)&.keys.first
+      invoice_ids_with_fewest_tracks(has_less_than_tracks_or_equal_to).keys.first
     end
 
     def last_of_fewest_tracks_invoice_id(has_less_than_tracks_or_equal_to = 5)
-      invoice_ids_with_fewest_tracks(has_less_than_tracks_or_equal_to)&.keys.last
+      invoice_ids_with_fewest_tracks(has_less_than_tracks_or_equal_to).keys.last
     end
 
 
@@ -171,11 +172,11 @@ class Invoice < ApplicationRecord
     end
 
     def first_of_top_most_expensive_invoice_ids(limit = 5)
-      top_most_expensive_invoice_ids(limit)&.keys.first
+      top_most_expensive_invoice_ids(limit).keys.first
     end
 
     def last_of_top_most_expensive_invoice_ids(limit = 5)
-      top_most_expensive_invoice_ids(limit)&.keys.last
+      top_most_expensive_invoice_ids(limit).keys.last
     end
 
 
@@ -187,11 +188,11 @@ class Invoice < ApplicationRecord
     end
 
     def first_of_top_fewest_expensive_invoice_ids(limit = 5)
-      top_fewest_expensive_invoice_ids(limit)&.keys.first
+      top_fewest_expensive_invoice_ids(limit).keys.first
     end
 
     def last_of_top_fewest_expensive_invoice_ids(limit = 5)
-      top_fewest_expensive_invoice_ids(limit)&.keys.last
+      top_fewest_expensive_invoice_ids(limit).keys.last
     end
 
 

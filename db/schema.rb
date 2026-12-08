@@ -1,16 +1,7 @@
-# This file is auto-generated from the current state of the database. Instead
-# of editing this file, please use the migrations feature of Active Record to
-# incrementally modify your database, and then regenerate this schema definition.
-#
-# This file is the source Rails uses to define your schema when running `bin/rails
-# db:schema:load`. When creating a new database, `bin/rails db:schema:load` tends to
-# be faster and is potentially less error prone than running all of your
-# migrations from scratch. Old migrations may fail to apply correctly if those
-# migrations use external dependencies or application code.
-#
-# It's strongly recommended that you check this file into your version control system.
+# Last Ruby schema before the switch to db/structure.sql, which preserves the
+# SQLite virtual table and its triggers. Rails now loads db/structure.sql.
 
-ActiveRecord::Schema[7.1].define(version: 2026_04_16_092645) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_11_000000) do
   create_table "albums", force: :cascade do |t|
     t.string "title"
     t.integer "artist_id"
@@ -30,6 +21,18 @@ ActiveRecord::Schema[7.1].define(version: 2026_04_16_092645) do
     t.index ["created_at"], name: "index_artists_on_created_at"
     t.index ["name"], name: "index_artists_on_name"
     t.index ["updated_at"], name: "index_artists_on_updated_at"
+  end
+
+  create_table "audit_events", force: :cascade do |t|
+    t.integer "user_id"
+    t.string "action", null: false
+    t.string "resource_type", null: false
+    t.integer "resource_id", null: false
+    t.json "changed_fields", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["resource_type", "resource_id"], name: "index_audit_events_on_resource_type_and_resource_id"
+    t.index ["user_id"], name: "index_audit_events_on_user_id"
   end
 
   create_table "customers", force: :cascade do |t|
@@ -177,6 +180,16 @@ ActiveRecord::Schema[7.1].define(version: 2026_04_16_092645) do
     t.index ["updated_at"], name: "index_playlists_on_updated_at"
   end
 
+  create_table "saved_views", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "name", null: false
+    t.string "resource", null: false
+    t.text "query_string", default: "", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_saved_views_on_user_id"
+  end
+
   create_table "tracks", force: :cascade do |t|
     t.string "name"
     t.integer "album_id"
@@ -227,12 +240,14 @@ ActiveRecord::Schema[7.1].define(version: 2026_04_16_092645) do
   end
 
   add_foreign_key "albums", "artists"
+  add_foreign_key "audit_events", "users", on_delete: :nullify
   add_foreign_key "customers", "employees", column: "support_rep_id"
   add_foreign_key "invoice_lines", "invoices"
   add_foreign_key "invoice_lines", "tracks"
   add_foreign_key "invoices", "customers"
   add_foreign_key "playlist_tracks", "playlists"
   add_foreign_key "playlist_tracks", "tracks"
+  add_foreign_key "saved_views", "users", on_delete: :cascade
   add_foreign_key "tracks", "albums"
   add_foreign_key "tracks", "genres"
   add_foreign_key "tracks", "media_types"

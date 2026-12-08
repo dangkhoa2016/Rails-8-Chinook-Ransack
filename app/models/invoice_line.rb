@@ -1,4 +1,5 @@
 class InvoiceLine < ApplicationRecord
+  include Auditable
   include Countable
 
   belongs_to :invoice
@@ -33,7 +34,7 @@ class InvoiceLine < ApplicationRecord
 
   scope :by_customer_name, ->(name) {
     joins(:customer)
-    .ransack(customer_first_name_or_last_name_cont: name)
+    .ransack(customer_first_name_or_customer_last_name_cont: name)
     .result
   }
 
@@ -65,11 +66,11 @@ class InvoiceLine < ApplicationRecord
       ]
     end
 
-    def ransackable_attributes(auth_object = nil)
+    def ransackable_attributes(_auth_object = nil)
       ['id', 'invoice_id', 'track_id', 'unit_price', 'quantity', 'created_at', 'updated_at']
     end
 
-    def ransackable_associations(auth_object = nil)
+    def ransackable_associations(_auth_object = nil)
       ['invoice', 'track', 'customer', 'support_rep', 'album', 'artist', 'genre', 'media_type', 'playlist_tracks', 'playlists']
     end
 

@@ -1,4 +1,5 @@
 class MediaType < ApplicationRecord
+  include Auditable
   include Cacheable
   has_many :tracks
   has_many :albums, through: :tracks, source: :album
@@ -53,11 +54,11 @@ class MediaType < ApplicationRecord
       ]
     end
 
-    def ransackable_attributes(auth_object = nil)
+    def ransackable_attributes(_auth_object = nil)
       ['id', 'name', 'created_at', 'updated_at']
     end
 
-    def ransackable_associations(auth_object = nil)
+    def ransackable_associations(_auth_object = nil)
       ['tracks', 'albums', 'artists', 'genres', 'invoice_lines', 'invoices', 'customers', 'playlist_tracks', 'playlists', 'support_reps']
     end
 
@@ -69,11 +70,11 @@ class MediaType < ApplicationRecord
     end
 
     def first_of_media_type_ids_with_most_tracks(has_more_than_tracks = 5)
-      media_type_ids_with_most_tracks(has_more_than_tracks)&.keys.first
+      media_type_ids_with_most_tracks(has_more_than_tracks).keys.first
     end
 
     def last_of_media_type_ids_with_most_tracks(has_more_than_tracks = 5)
-      media_type_ids_with_most_tracks(has_more_than_tracks)&.keys.last
+      media_type_ids_with_most_tracks(has_more_than_tracks).keys.last
     end
 
 
@@ -85,11 +86,11 @@ class MediaType < ApplicationRecord
     end
 
     def first_of_media_type_ids_with_fewest_tracks(has_more_than_tracks = 5)
-      media_type_ids_with_fewest_tracks(has_more_than_tracks)&.keys.first
+      media_type_ids_with_fewest_tracks(has_more_than_tracks).keys.first
     end
 
     def last_of_media_type_ids_with_fewest_tracks(has_more_than_tracks = 5)
-      media_type_ids_with_fewest_tracks(has_more_than_tracks)&.keys.last
+      media_type_ids_with_fewest_tracks(has_more_than_tracks).keys.last
     end
   end
 end

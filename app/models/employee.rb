@@ -1,4 +1,5 @@
 class Employee < ApplicationRecord
+  include Auditable
   has_many :customers, foreign_key: 'support_rep_id'
   belongs_to :reporting_to, class_name: 'Employee', optional: true, foreign_key: 'reports_to'
   has_many :subordinates, class_name: 'Employee', foreign_key: 'reports_to'

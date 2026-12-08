@@ -1,4 +1,9 @@
 class PlaylistTrack < ApplicationRecord
+  include Auditable
+
+  def to_s
+    [playlist, track].compact.join(" · ")
+  end
   include Countable
 
   belongs_to :playlist
@@ -14,7 +19,9 @@ class PlaylistTrack < ApplicationRecord
 
   validates :playlist_id, presence: true
   validates :track_id, presence: true
-  validates :track_id, uniqueness: { scope: :playlist_id, message: "already exists in this playlist" }
+  # The unique database index handles conflicts during bulk membership updates.
+  validates :track_id, uniqueness: { scope: :playlist_id, message: "already exists in this playlist" },
+                       unless: -> { validation_context == :bulk_membership_update }
 
   # Keep legacy alias for backward compatibility with existing callers
   scope :related_ids_by_record_count_range, ->(model, min_value, max_value = nil) {
@@ -23,11 +30,11 @@ class PlaylistTrack < ApplicationRecord
 
 
   class << self
-    def ransackable_attributes(auth_object = nil)
+    def ransackable_attributes(_auth_object = nil)
       ['id', 'playlist_id', 'track_id', 'created_at', 'updated_at']
     end
 
-    def ransackable_associations(auth_object = nil)
+    def ransackable_associations(_auth_object = nil)
       ['playlist', 'track', 'genre', 'media_type', 'album', 'artist', 'invoice_lines', 'invoices', 'customers', 'support_reps']
     end
     

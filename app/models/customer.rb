@@ -1,4 +1,5 @@
 class Customer < ApplicationRecord
+  include Auditable
   belongs_to :support_rep, class_name: 'Employee', foreign_key: 'support_rep_id'
   has_many :invoices
   has_many :invoice_lines, through: :invoices
@@ -85,21 +86,16 @@ class Customer < ApplicationRecord
       ]
     end
 
-    def ransackable_attributes(auth_object = nil)
+    def ransackable_attributes(_auth_object = nil)
       ['id', 'first_name', 'last_name', 'company', 'address', 'city', 'state', 'country', 'postal_code', 'phone', 'fax', 'email', 'created_at', 'updated_at']
     end
 
-    def ransackable_associations(auth_object = nil)
+    def ransackable_associations(_auth_object = nil)
       ['support_rep', 'invoices', 'invoice_lines', 'tracks', 'albums', 'artists', 'genres', 'media_types', 'playlist_tracks', 'playlists']
     end
 
     def count_by_employee_ids(ids)
-      column_name = 'support_rep_id'
-      if column_names.include?(column_name)
-        Customer.where(column_name => ids).group(column_name).count
-      else
-        {}
-      end
+      Customer.where(support_rep_id: ids).group(:support_rep_id).count
     end
 
   end

@@ -1,4 +1,6 @@
 class User < ApplicationRecord
+  has_many :saved_views, dependent: :destroy
+
   ROLES = %w[admin user].freeze
 
   devise :database_authenticatable, :registerable,

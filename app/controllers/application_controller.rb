@@ -2,8 +2,10 @@ class ApplicationController < ActionController::Base
   include Pagy::Method
   include Pundit::Authorization
 
-  before_action :set_locale, :set_page_size
+  around_action :use_locale
+  before_action :set_page_size
   before_action :authenticate_user!
+  around_action :set_current_user
   after_action  :verify_authorized, unless: :devise_controller?
 
   rescue_from Pagy::RangeError,        with: :handle_pagy_overflow
@@ -18,6 +20,10 @@ class ApplicationController < ActionController::Base
 
   private
 
+  def set_current_user(&action)
+    Current.set(user: current_user, &action)
+  end
+
   def handle_pagy_overflow(exception)
     redirect_to url_for(only_path: true, params: request.query_parameters.merge("page" => exception.pagy.last)), alert: 'Page not found, redirected to last page.'
   end
@@ -29,30 +35,18 @@ class ApplicationController < ActionController::Base
     end
   end
 
-  def handle_not_authorized(exception)
+  def handle_not_authorized(_exception)
     respond_to do |format|
       format.html { redirect_to root_path, alert: 'You are not authorized to perform this action.' }
       format.json { render json: { error: 'Forbidden' }, status: :forbidden }
     end
   end
 
-  # Cache helper — use in controllers to cache query results
-  def cache_fetch(key, expires_in: 1.hour, &block)
-    Rails.cache.fetch(key, expires_in: expires_in, &block)
-  end
-
-  def set_locale
-    locale = params[:locale]&.strip
-    return unless locale.present?
-
-    locale = if locale && I18n.available_locales.include?(locale.to_sym)
-      locale
-    else
-      cookies[:locale].presence || I18n.default_locale
-    end
-
-    I18n.locale = locale
-    cookies[:locale] = { value: locale, expires: 1.year.from_now }
+  def use_locale(&action)
+    requested = params[:locale].to_s.presence || cookies[:locale]
+    locale = I18n.available_locales.find { |available| available.to_s == requested }
+    cookies[:locale] = { value: locale, expires: 1.year.from_now } if locale && params[:locale].present?
+    I18n.with_locale(locale || I18n.default_locale, &action)
   end
 
   def set_page_size

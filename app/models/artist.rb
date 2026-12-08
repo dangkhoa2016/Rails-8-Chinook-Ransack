@@ -1,4 +1,5 @@
 class Artist < ApplicationRecord
+  include Auditable
   include Cacheable
   has_many :albums
   has_many :tracks, through: :albums
@@ -53,11 +54,11 @@ class Artist < ApplicationRecord
       ]
     end
 
-    def ransackable_attributes(auth_object = nil)
+    def ransackable_attributes(_auth_object = nil)
       ['id', 'name', 'created_at', 'updated_at']
     end
 
-    def ransackable_associations(auth_object = nil)
+    def ransackable_associations(_auth_object = nil)
       ['albums', 'tracks', 'genres', 'media_types', 'invoice_lines', 'invoices', 'customers', 'playlist_tracks', 'playlists', 'support_reps']
     end
 
@@ -70,11 +71,11 @@ class Artist < ApplicationRecord
     end
 
     def first_of_artist_ids_with_most_albums(has_more_than_albums = 5)
-      artist_ids_with_most_albums(has_more_than_albums)&.keys.first
+      artist_ids_with_most_albums(has_more_than_albums).keys.first
     end
 
     def last_of_artist_ids_with_most_albums(has_more_than_albums = 5)
-      artist_ids_with_most_albums(has_more_than_albums)&.keys.last
+      artist_ids_with_most_albums(has_more_than_albums).keys.last
     end
 
     def artist_ids_with_fewest_albums(has_less_than_albums = 5)
@@ -86,11 +87,11 @@ class Artist < ApplicationRecord
     end
 
     def first_of_artist_ids_with_fewest_albums(has_less_than_albums = 5)
-      artist_ids_with_fewest_albums(has_less_than_albums)&.keys.first
+      artist_ids_with_fewest_albums(has_less_than_albums).keys.first
     end
 
     def last_of_artist_ids_with_fewest_albums(has_less_than_albums = 5)
-      artist_ids_with_fewest_albums(has_less_than_albums)&.keys.last
+      artist_ids_with_fewest_albums(has_less_than_albums).keys.last
     end
   end
 end
