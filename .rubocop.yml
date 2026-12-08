@@ -1,0 +1,49 @@
+plugins:
+  - rubocop-rails
+
+AllCops:
+  TargetRubyVersion: 3.4
+  TargetRailsVersion: 7.1
+  DisabledByDefault: true
+  NewCops: disable
+  Exclude:
+    - 'db/schema.rb'
+    - 'coverage/**/*'
+    - 'node_modules/**/*'
+    - 'tmp/**/*'
+    - 'vendor/**/*'
+
+Lint:
+  Enabled: true
+
+# The manual examples are intended to be tried one expression at a time.
+Lint/UselessAssignment:
+  Exclude:
+    - 'manual/**/*.rb'
+
+Security:
+  Enabled: true
+
+Style/RedundantBegin:
+  Enabled: true
+
+Style/RedundantConditional:
+  Enabled: true
+
+Style/RedundantSelf:
+  Enabled: true
+
+Rails/DeprecatedActiveModelErrorsMethods:
+  Enabled: true
+
+Rails/DuplicateAssociation:
+  Enabled: true
+
+Rails/DuplicateScope:
+  Enabled: true
+
+Rails/RelativeDateConstant:
+  Enabled: true
+
+Rails/UniqBeforePluck:
+  Enabled: true
