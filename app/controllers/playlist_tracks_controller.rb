@@ -4,7 +4,7 @@ class PlaylistTracksController < ApplicationController
 
   # GET /playlist_tracks or /playlist_tracks.json
   def index
-    @pagy, @playlist_tracks = pagy(PlaylistTrack.includes(:track, :playlist).all)
+    @pagy, @playlist_tracks = pagy(:offset, PlaylistTrack.includes(:track, :playlist).all)
   end
 
   # GET /playlist_tracks/1 or /playlist_tracks/1.json

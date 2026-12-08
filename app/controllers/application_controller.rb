@@ -1,12 +1,12 @@
 class ApplicationController < ActionController::Base
-  include Pagy::Backend
+  include Pagy::Method
   include Pundit::Authorization
 
   before_action :set_locale, :set_page_size
   before_action :authenticate_user!
   after_action  :verify_authorized, unless: :devise_controller?
 
-  rescue_from Pagy::OverflowError,        with: :handle_pagy_overflow
+  rescue_from Pagy::RangeError,        with: :handle_pagy_overflow
   rescue_from ActiveRecord::RecordNotFound, with: :handle_not_found
   rescue_from Pundit::NotAuthorizedError,  with: :handle_not_authorized
   rescue_from Exception,                   with: :render_500 if Rails.env.production?
@@ -19,7 +19,7 @@ class ApplicationController < ActionController::Base
   private
 
   def handle_pagy_overflow(exception)
-    redirect_to url_for(page: exception.pagy.last), alert: 'Page not found, redirected to last page.'
+    redirect_to url_for(only_path: true, params: request.query_parameters.merge("page" => exception.pagy.last)), alert: 'Page not found, redirected to last page.'
   end
 
   def handle_not_found(exception)
@@ -62,7 +62,7 @@ class ApplicationController < ActionController::Base
 
     # Hard limit: reject anything outside allowed list or above max
     if setting <= 0 || setting > ApplicationHelper::MAX_PER_PAGE || ApplicationHelper::PAGE_SIZES.exclude?(setting)
-      setting = Pagy::DEFAULT[:limit]
+      setting = Pagy::OPTIONS[:limit]
     end
 
     cookies[:per_page] = { value: setting, expires: 1.year.from_now }

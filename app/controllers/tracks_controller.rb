@@ -21,7 +21,7 @@ class TracksController < ApplicationController
 
   def json_list_for_select_element
     cache_json_response(Track, keyword: params[:keyword]) do
-      _, tracks = pagy(Track.ransack(name_or_composer_cont: params[:keyword]).result)
+      _, tracks = pagy(:offset, Track.ransack(name_or_composer_cont: params[:keyword]).result)
       render json: tracks.map { |track| { value: track.id, label: track.name } }
     end
   end

@@ -1,10 +1,24 @@
 ENV["RAILS_ENV"] ||= "test"
+
+if ENV["COVERAGE"] == "1"
+  require "simplecov"
+
+  SimpleCov.start do
+    enable_coverage :branch
+    track_files "app/**/*.rb"
+    add_filter { |source| !source.filename.start_with?("#{SimpleCov.root}/app/") }
+    use_merging false
+    minimum_coverage line: 100 if ENV["CI"].present?
+  end
+end
+
 require_relative "../config/environment"
+Rails.application.eager_load! if ENV["COVERAGE"] == "1"
 require "rails/test_help"
 
 module ActiveSupport
   class TestCase
-    parallelize(workers: :number_of_processors)
+    parallelize(workers: ENV["COVERAGE"] == "1" ? 1 : :number_of_processors)
     fixtures :all
   end
 end

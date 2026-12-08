@@ -107,7 +107,7 @@ module Filterable
       end
     end
 
-    pagy(query.ransack(new_filters).result.order(sorting_params), limit: page_size)
+    pagy(:offset, query.ransack(new_filters).result.order(sorting_params), limit: page_size)
   end
 
   def sorting_params
@@ -115,7 +115,7 @@ module Filterable
   end
 
   def page_size
-    (cookies[:per_page].presence || Pagy::DEFAULT[:limit]).to_i
+    (cookies[:per_page].presence || Pagy::OPTIONS[:limit]).to_i
   end
 
   private

@@ -21,7 +21,7 @@ class ArtistsController < ApplicationController
 
   def json_list_for_select_element
     cache_json_response(Artist, keyword: params[:keyword]) do
-      _, artists = pagy(Artist.ransack(name_cont: params[:keyword]).result)
+      _, artists = pagy(:offset, Artist.ransack(name_cont: params[:keyword]).result)
       render json: artists.map { |artist| { value: artist.id, label: artist.name } }
     end
   end

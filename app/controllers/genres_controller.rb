@@ -21,7 +21,7 @@ class GenresController < ApplicationController
 
   def json_list_for_select_element
     cache_json_response(Genre, keyword: params[:keyword]) do
-      _, genres = pagy(Genre.ransack(name_cont: params[:keyword]).result)
+      _, genres = pagy(:offset, Genre.ransack(name_cont: params[:keyword]).result)
       render json: genres.map { |genre| { value: genre.id, label: genre.name } }
     end
   end

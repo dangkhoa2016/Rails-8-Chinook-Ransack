@@ -21,7 +21,7 @@ class EmployeesController < ApplicationController
   end
 
   def json_list_for_select_element
-    _, employees = pagy(Employee.ransack(first_name_or_last_name_cont: params[:keyword]).result)
+    _, employees = pagy(:offset, Employee.ransack(first_name_or_last_name_cont: params[:keyword]).result)
     employees = employees.map do |employee|
       { value: employee.id, label: employee.full_name }
     end

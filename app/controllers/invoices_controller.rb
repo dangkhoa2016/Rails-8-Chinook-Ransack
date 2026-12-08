@@ -26,7 +26,7 @@ class InvoicesController < ApplicationController
       result = Invoice.includes(:customer).ransack(customer_first_name_or_customer_last_name_cont: query).result
     end
 
-    _, invoices = pagy(result)
+    _, invoices = pagy(:offset, result)
     invoices = invoices.map do |invoice|
       { value: invoice.id, label: "ID: #{invoice.id} - By: #{invoice.customer&.full_name}" }
     end

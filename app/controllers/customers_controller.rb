@@ -19,7 +19,7 @@ class CustomersController < ApplicationController
   end
 
   def json_list_for_select_element
-    _, customers = pagy(Customer.ransack(first_name_or_last_name_cont_cont: params[:keyword]).result)
+    _, customers = pagy(:offset, Customer.ransack(first_name_or_last_name_cont_cont: params[:keyword]).result)
     customers = customers.map do |customer|
       { value: customer.id, label: customer.full_name }
     end

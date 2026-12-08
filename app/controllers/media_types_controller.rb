@@ -21,7 +21,7 @@ class MediaTypesController < ApplicationController
 
   def json_list_for_select_element
     cache_json_response(MediaType, keyword: params[:keyword]) do
-      _, media_types = pagy(MediaType.ransack(name_cont: params[:keyword]).result)
+      _, media_types = pagy(:offset, MediaType.ransack(name_cont: params[:keyword]).result)
       render json: media_types.map { |media_type| { value: media_type.id, label: media_type.name } }
     end
   end
