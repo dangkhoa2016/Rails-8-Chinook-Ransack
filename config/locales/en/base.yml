@@ -50,6 +50,9 @@ en:
 
   base:
     record: record
+    record_count:
+      one: "%{count} record"
+      other: "%{count} records"
     filtered: "filtered: "
     all: "all: "
     switch_display_table: Click to change display mode to table
@@ -81,6 +84,14 @@ en:
     display_checkboxes: Display checkboxes
     hide_checkboxes: Hide checkboxes
     bulk_delete: Bulk delete
+    bulk_edit: Bulk update
+    playlist_bulk_add_tracks: Add tracks to playlists
+    playlist_bulk_remove_tracks: Remove tracks from playlists
+    bulk_destroy_success: Bulk delete successful
+    bulk_edit_success: Bulk update successful
+    records_affected: "Number of affected records: %{count}"
+    bulk_action_no_fields: Select at least one field to update
+    bulk_action_confirm_destroy: "Are you sure you want to delete %{count} records?"
     select_all_checkboxes: Select all
     deselect_all_checkboxes: Deselect all
     do_not_clear_checkboxes_on_page_change: Do not clear checkboxes on page change
