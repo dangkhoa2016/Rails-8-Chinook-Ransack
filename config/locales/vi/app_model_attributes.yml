@@ -49,6 +49,7 @@ vi:
       artist:
         name: Tên
       track:
+        artist: Nghệ sĩ
         album: Bộ sưu tập
         media_type: Loại phương tiện
         genre: Thể loại

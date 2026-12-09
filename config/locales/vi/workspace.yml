@@ -27,8 +27,10 @@ vi:
     top_genres: Thể loại có nhiều bài hát nhất
     no_chart_data: Chưa có dữ liệu để hiển thị.
     result_count:
+      one: "%{count} kết quả"
       other: "%{count} kết quả"
     bulk_scope:
+      one: "Đã chọn %{count} bản ghi"
       other: "Đã chọn %{count} bản ghi"
     no_selection: Hãy chọn ít nhất một bản ghi.
     audit:
@@ -45,6 +47,7 @@ vi:
     fields_failed: "Không tải được các trường. Hãy thử lại."
     add_fields: "Hiện các trường"
     filter_fields:
+      genre_ids: Thể loại
       artist_ids: Nghệ sĩ
       album_ids: Album
       customer_ids: Khách hàng
@@ -59,3 +62,10 @@ vi:
     select_matches: "Chọn tất cả %{count} kết quả"
     selection_limit: "Chọn tối đa %{count} bản ghi cho mỗi lần thao tác."
     clear_bulk_field: "Xóa giá trị trường %{field}"
+    more_actions: Thêm thao tác
+    record_actions: "Thao tác với %{record}"
+    track_count:
+      one: "%{count} bài hát"
+      other: "%{count} bài hát"
+    sample_date_range: "Dữ liệu mẫu Chinook · %{start} – %{finish}"
+    duration: Thời lượng

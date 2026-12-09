@@ -47,6 +47,7 @@ en:
     fields_failed: "Could not load fields. Try again."
     add_fields: "Show fields"
     filter_fields:
+      genre_ids: Genre
       artist_ids: Artist
       album_ids: Album
       customer_ids: Customer
@@ -61,3 +62,10 @@ en:
     select_matches: "Select all %{count} results"
     selection_limit: "Select up to %{count} records per operation."
     clear_bulk_field: "Clear %{field}"
+    more_actions: More actions
+    record_actions: "Actions for %{record}"
+    track_count:
+      one: "%{count} track"
+      other: "%{count} tracks"
+    sample_date_range: "Chinook sample data · %{start} – %{finish}"
+    duration: Duration
