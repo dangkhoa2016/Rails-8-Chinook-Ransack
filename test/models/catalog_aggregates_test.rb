@@ -4,7 +4,7 @@ class CatalogAggregatesTest < ActiveSupport::TestCase
   test "track count filters support both bounds and an upper bound alone" do
     assert_equal [albums(:black_album).id], Album.with_tracks_count_in_range_via_join(2, 2).ids
     assert_equal [genres(:metal).id], Genre.with_tracks_count_in_range(3).ids
-    assert_equal [genres(:rock).id], Genre.with_tracks_count_in_range(nil, 2).ids
+    assert_equal [genres(:rock).id, genres(:jazz).id].sort, Genre.with_tracks_count_in_range(nil, 2).ids.sort
     assert_equal [media_types(:mpeg).id], MediaType.with_tracks_count_in_range(4, 6).ids
     assert_equal [playlists(:metal_hits).id], Playlist.with_tracks_count_in_range(2, 2).ids
     assert_equal [playlists(:rock_classics).id],
@@ -78,7 +78,7 @@ class CatalogAggregatesTest < ActiveSupport::TestCase
     ]
     assert_ranges Employee, :with_customers_count_in_range, [
       [nil, nil, []], [3, 1, []], [2, 2, [representative]], [1, 3, [representative]],
-      [nil, 2, [representative]], [2, nil, [representative]], [3, nil, []]
+      [nil, 2, [representative, manager]], [2, nil, [representative]], [3, nil, []]
     ]
     assert_equal [representative.id], Employee.has_customers.ids
     assert_equal [manager.id], Employee.has_customers(false).ids
@@ -96,8 +96,28 @@ class CatalogAggregatesTest < ActiveSupport::TestCase
     manager = employees(:general_manager)
     assert_ranges Employee, :with_subordinates_count_in_range, [
       [nil, nil, []], [2, 1, []], [1, 1, [manager]], [1, 2, [manager]],
-      [nil, 1, [manager]], [1, nil, [manager]], [2, nil, []]
+      [nil, 1, [manager, employees(:sales_agent)]], [1, nil, [manager]], [2, nil, []]
     ]
+  end
+
+  test "all parent count filters include zero and stay composable" do
+    empty_album = Album.create!(title: "Empty", artist: artists(:metallica))
+    empty_customer = Customer.create!(first_name: "No", last_name: "Purchases", address: "1 St", support_rep: employees(:sales_agent))
+    empty_invoice = Invoice.create!(invoices(:invoice_one).attributes.except("id"))
+    [
+      [Album, :with_tracks_count_in_range, [empty_album]],
+      [Artist, :with_albums_count_in_range, [artists(:no_albums_artist)]],
+      [Genre, :with_tracks_count_in_range, [genres(:jazz)]],
+      [MediaType, :with_tracks_count_in_range, [media_types(:aac), media_types(:flac)]],
+      [Playlist, :with_tracks_count_in_range, [playlists(:empty_playlist)]],
+      [Customer, :with_invoices_count_in_range, [empty_customer]],
+      [Employee, :with_customers_count_in_range, [employees(:general_manager)]],
+      [Employee, :with_subordinates_count_in_range, [employees(:sales_agent)]],
+      [Invoice, :with_invoice_lines_count_in_range, [empty_invoice]]
+    ].each do |model, scope, empty|
+      assert_ranges model, scope, [[0, 0, empty], [nil, 0, empty], [0, nil, model.all.to_a]]
+      assert_equal empty.map(&:id).sort, model.where(id: empty.map(&:id)).public_send(scope, 0, 0).ids.sort
+    end
   end
 
   test "employees cannot report to themselves" do
