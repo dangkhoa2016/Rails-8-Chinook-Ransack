@@ -1,0 +1,106 @@
+<% mode = workspace_mode(default_mode) %>
+<% query = workspace_query %>
+<% bulk = workspace_bulk_available?(model) %>
+<% filter_keys = query.except("q", "sort", "direction", "mode", "page", "per_page", "locale").keys.select { |key| query[key].present? } %>
+<% chip_keys = query["q"].present? ? ["q", *filter_keys] : filter_keys %>
+<section data-controller="workspace-selection" data-workspace-selection-limit-value="<%= BulkActions::BaseController::SELECTION_LIMIT %>">
+  <div class="workspace-title">
+    <div>
+      <h1><%= workspace_model_label(model) %></h1>
+      <p class="text-secondary mb-0"><%= t("workspace.result_count", count: @pagy.count) %></p>
+    </div>
+    <% if policy(model).create? %>
+      <%= link_to new_polymorphic_path(model), class: "btn btn-primary" do %>
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> <%= t("actions.create_new") %>
+      <% end %>
+    <% end %>
+  </div>
+  <div class="workspace-panel workspace-tools">
+    <div class="workspace-toolbar">
+      <%= form_with url: polymorphic_path(model), method: :get, class: "workspace-search", data: { turbo_frame: "_top" } do |form| %>
+        <%= workspace_hidden_inputs(query.except("page", "q")) %>
+        <%= form.label :q, t("workspace.search_resource", model: workspace_model_label(model)), class: "visually-hidden" %>
+        <%= form.search_field :q, value: params[:q], class: "form-control",
+                              placeholder: t("workspace.search_resource", model: workspace_model_label(model)) %>
+        <%= form.submit t("actions.search"), class: "btn btn-primary", name: nil %>
+      <% end %>
+      <% if respond_to?(:filter_service) && filter_service %>
+        <button class="btn btn-outline-primary workspace-filter-toggle" type="button" data-bs-toggle="collapse"
+                data-bs-target="#workspace-advanced" aria-controls="workspace-advanced" aria-expanded="false" aria-label="<%= t('workspace.filters') %>" <%= 'aria-describedby="workspace-filter-status"'.html_safe if filter_keys.any? %>>
+          <i class="bi bi-funnel" aria-hidden="true"></i> <%= t("workspace.filters") %>
+          <% if filter_keys.any? %><span id="workspace-filter-status" class="workspace-filter-count"><%= filter_keys.size %></span><% end %>
+        </button>
+      <% end %>
+    </div>
+    <div class="workspace-secondary-tools">
+      <div class="dropdown">
+        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+          <%= t("base.sort_by") %>
+        </button>
+        <ul class="dropdown-menu">
+          <% sortable_columns.each do |column| %>
+            <% %w[asc desc].each do |direction| %>
+              <% selected = sort_column == column && sort_direction == direction %>
+              <li><%= link_to "#{model.human_attribute_name(column)} #{direction == 'asc' ? '↑' : '↓'}",
+                workspace_path(model, query.except("page").merge("sort" => column, "direction" => direction)),
+                class: ["dropdown-item", ("active" if selected)], aria: { current: ("true" if selected) } %></li>
+            <% end %>
+          <% end %>
+        </ul>
+      </div>
+      <div class="btn-group" role="group" aria-label="<%= t('base.display_settings') %>">
+        <% %w[table card].each do |view_mode| %>
+          <%= link_to t("base.#{view_mode}"), workspace_path(model, query.merge("mode" => view_mode)),
+             class: "btn btn-sm #{mode == view_mode ? 'btn-secondary' : 'btn-outline-secondary'}",
+             aria: { current: ("true" if mode == view_mode) } %>
+        <% end %>
+      </div>
+      <div class="dropdown workspace-more">
+        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+          <i class="bi bi-three-dots" aria-hidden="true"></i> <%= t("workspace.more_actions") %>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end p-3 workspace-more-menu">
+          <%= link_to t("workspace.export_csv"), workspace_path(model, query.except("page").merge("export" => "csv")),
+                      class: "dropdown-item rounded px-2", data: { turbo: false } %>
+          <hr class="dropdown-divider">
+          <%= render "shared/workspace_saved_views", model: model, query: query %>
+        </div>
+      </div>
+    </div>
+    <% if chip_keys.any? %>
+      <div class="workspace-filters" aria-label="<%= t('workspace.filters') %>" <%= 'aria-describedby="workspace-filter-status"'.html_safe if filter_keys.any? %>>
+        <% chip_keys.each do |key| %>
+          <% label = workspace_filter_label(model, key, query[key], @filter_list) %>
+          <%= link_to workspace_path(model, query.except(key, "page")), class: "workspace-filter-chip",
+                      aria: { label: "#{t('actions.remove')}: #{label}" } do %>
+            <%= label.to_s.truncate(60) %> <span aria-hidden="true">×</span>
+          <% end %>
+        <% end %>
+        <%= link_to t("actions.clear_filters"), workspace_path(model, query.except(*chip_keys, "page")) %>
+      </div>
+    <% end %>
+    <% if respond_to?(:filter_service) && filter_service %>
+      <div id="workspace-advanced" class="collapse">
+        <%= render "shared/filter_form", filter_model: model.name %>
+      </div>
+    <% end %>
+  </div>
+  <% if bulk %>
+    <div class="workspace-selection" data-workspace-selection-target="toolbar" hidden>
+      <span aria-live="polite"><%= t("workspace.selected") %> <strong data-workspace-selection-target="count">0</strong></span>
+      <span data-workspace-selection-target="notice" class="text-danger" hidden>
+        <%= t("workspace.selection_limit", count: BulkActions::BaseController::SELECTION_LIMIT) %>
+      </span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-action="workspace-selection#clear"><%= t("workspace.clear_selection") %></button>
+      <% { bulk_edit: "base.bulk_edit", bulk_destroy: "base.bulk_delete" }.each do |action, label| %>
+        <%= form_with url: polymorphic_path([:new, :bulk_actions, model.model_name.plural.to_sym, action]),
+                      method: :get, data: { turbo: false } do %>
+          <%= hidden_field_tag :picked_ids, "", data: { workspace_selection_target: "ids" } %>
+          <%= hidden_field_tag :return_query, query.to_query %>
+          <%= submit_tag t(label), name: nil, data: { workspace_selection_target: "submit" }, class: "btn btn-sm #{action == :bulk_destroy ? 'btn-outline-danger' : 'btn-primary'}" %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+  <%= render "shared/index_records", mode: mode %>
+</section>
