@@ -1,0 +1,13 @@
+<section class="workspace-related" aria-labelledby="related-<%= model.model_name.plural %>">
+  <div class="workspace-title">
+    <h2 class="h4 mb-0" id="related-<%= model.model_name.plural %>"><%= workspace_model_label(model) %></h2>
+    <% if local_assigns[:browse_path] %>
+      <%= link_to t("workspace.view_all"), browse_path, class: "btn btn-outline-primary btn-sm" %>
+    <% end %>
+  </div>
+  <% if records.any? %>
+    <%= render "shared/workspace_table", model: model, records: records, bulk: false %>
+  <% else %>
+    <div class="workspace-panel workspace-empty"><p class="mb-0"><%= t("base.no_records_found", model: workspace_model_label(model)) %></p></div>
+  <% end %>
+</section>

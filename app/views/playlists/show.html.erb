@@ -1,3 +1,4 @@
-<p style='color: green'><%= notice %></p>
-
-<%= render @playlist %>
+<%= render "shared/workspace_detail", record: @playlist %>
+<%= render "shared/workspace_related", model: Track,
+           records: @playlist.tracks.includes(:album, :genre).order(:name).limit(12),
+           browse_path: workspace_path(Track, "playlist_id" => [@playlist.id]) %>

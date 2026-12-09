@@ -1,3 +1,5 @@
-<p style='color: green'><%= notice %></p>
-
-<%= render @invoice %>
+<%= render "shared/workspace_detail", record: @invoice %>
+<p class="fs-5"><strong><%= Invoice.human_attribute_name(:total) %></strong> <%= number_to_currency(@invoice.total, unit: "$") %></p>
+<%= render "shared/workspace_related", model: InvoiceLine,
+           records: @invoice.invoice_lines.includes(:track, :invoice).order(:id).limit(12),
+           browse_path: workspace_path(InvoiceLine, "invoice_ids" => [@invoice.id]) %>
