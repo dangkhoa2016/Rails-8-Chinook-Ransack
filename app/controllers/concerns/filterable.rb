@@ -112,6 +112,19 @@ module Filterable
     @filters = filter_params
   end
 
+  def paginate_related(parent, relation)
+    return unless request.format.html? || request.format.turbo_stream?
+
+    @pagy, @related_records = pagy(:offset, relation, limit: page_size)
+    return unless request.format.turbo_stream?
+    return render :show, formats: [:html] unless request.query_parameters.key?("page")
+
+    render turbo_stream: turbo_stream.update(helpers.dom_id(parent, :related),
+      partial: "shared/workspace_related_records",
+      locals: { model: relation.klass, records: @related_records })
+  end
+  private :paginate_related
+
   def process_filters(query)
     @workspace_filtered_relation = filtered_relation(query).order(sorting_params)
     pagy(:offset, @workspace_filtered_relation, limit: page_size)

@@ -1,0 +1,11 @@
+<section class="workspace-related" aria-labelledby="related-<%= model.model_name.plural %>">
+  <div class="workspace-title">
+    <h2 class="h4 mb-0" id="related-<%= model.model_name.plural %>"><%= workspace_model_label(model) %></h2>
+    <% if local_assigns[:browse_path] %>
+      <%= link_to t("workspace.view_all"), browse_path, class: "btn btn-outline-primary btn-sm" %>
+    <% end %>
+  </div>
+  <div id="<%= dom_id(parent, :related) %>">
+    <%= render "shared/workspace_related_records", model: model, records: records %>
+  </div>
+</section>

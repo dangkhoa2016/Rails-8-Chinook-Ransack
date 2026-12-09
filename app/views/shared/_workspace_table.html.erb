@@ -27,7 +27,7 @@
         <tr>
           <% if bulk %><td><%= render "shared/workspace_checkbox", record: record %></td><% end %>
           <% columns.each_with_index do |column, index| %>
-            <td class="<%= 'text-end text-nowrap' if %w[total unit_price].include?(column) %> <%= 'workspace-table-association' if %w[artist album genre].include?(column) %>">
+            <td data-column="<%= column %>" class="<%= 'text-end text-nowrap' if %w[total unit_price].include?(column) %> <%= 'workspace-table-association' if %w[artist album genre].include?(column) %>">
               <% if index.zero? %>
                 <%= link_to record.public_send(column).presence || record.to_s, workspace_record_path(record), class: "fw-semibold" %>
               <% else %>

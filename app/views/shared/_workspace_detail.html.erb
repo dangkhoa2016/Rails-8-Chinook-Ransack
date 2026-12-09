@@ -1,0 +1,12 @@
+<div class="workspace-title" id="workspace-record-detail">
+  <div>
+    <%= link_to workspace_return_path(record.class), class: "workspace-back" do %>
+      <i class="bi bi-arrow-left" aria-hidden="true"></i> <%= t("workspace.back_to_results") %>
+    <% end %>
+    <h1 class="mt-2"><%= record.to_s.presence || "#{record.class.model_name.human} ##{record.id}" %></h1>
+  </div>
+  <% if policy(record).edit? %>
+    <%= link_to t("actions.edit"), edit_polymorphic_path(record), class: "btn btn-primary" %>
+  <% end %>
+</div>
+<div class="mb-4"><%= render record %></div>

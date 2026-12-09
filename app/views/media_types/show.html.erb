@@ -1,3 +1,3 @@
-<p style='color: green'><%= notice %></p>
-
-<%= render @media_type %>
+<%= render "shared/workspace_detail", record: @media_type %>
+<%= render "shared/workspace_related", parent: @media_type, model: Track, records: @related_records,
+           browse_path: workspace_path(Track, "media_type_ids" => [@media_type.id]) %>

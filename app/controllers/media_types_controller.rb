@@ -30,6 +30,7 @@ class MediaTypesController < ApplicationController
 
   # GET /media_types/1 or /media_types/1.json
   def show
+    paginate_related(@media_type, @media_type.tracks.includes(:album, :genre).order(:name, :id))
   end
 
   # GET /media_types/new

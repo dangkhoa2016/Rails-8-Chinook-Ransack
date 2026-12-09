@@ -30,6 +30,7 @@ class CustomersController < ApplicationController
 
   # GET /customers/1 or /customers/1.json
   def show
+    paginate_related(@customer, @customer.invoices.includes(:customer).order(invoice_date: :desc, id: :desc))
   end
 
   # GET /customers/new

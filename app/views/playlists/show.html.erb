@@ -1,3 +1,4 @@
-<p style='color: green'><%= notice %></p>
-
-<%= render @playlist %>
+<%= render "shared/workspace_detail", record: @playlist %>
+<%= render "shared/workspace_related", parent: @playlist, model: Track,
+           records: @related_records,
+           browse_path: workspace_path(Track, "playlist_id" => [@playlist.id]) %>

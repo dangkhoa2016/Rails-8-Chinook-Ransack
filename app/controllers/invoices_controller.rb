@@ -37,6 +37,7 @@ class InvoicesController < ApplicationController
 
   # GET /invoices/1 or /invoices/1.json
   def show
+    paginate_related(@invoice, @invoice.invoice_lines.includes(:track, :invoice).order(:id))
   end
 
   # GET /invoices/new

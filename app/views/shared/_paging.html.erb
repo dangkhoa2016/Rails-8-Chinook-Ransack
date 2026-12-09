@@ -1,5 +1,5 @@
 <div class='wrap-pagination d-flex justify-content-between align-items-center flex-wrap'>
-  <%== @pagy.series_nav(:bootstrap, classes: 'pagination mb-0') %>
+  <%== @pagy.series_nav(:bootstrap, classes: 'pagination mb-0', anchor_string: ('data-turbo-stream="true"' if local_assigns[:stream_links])) %>
   <div class='d-flex align-items-center'>
     <span class='me-2 d-none change-page-size'><%= translate('base.change') %></span>
     <%= select_tag :per_page, options_for_select(ApplicationHelper::PAGE_SIZES, @pagy.limit),

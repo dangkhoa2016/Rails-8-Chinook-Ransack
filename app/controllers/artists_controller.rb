@@ -30,6 +30,7 @@ class ArtistsController < ApplicationController
 
   # GET /artists/1 or /artists/1.json
   def show
+    paginate_related(@artist, @artist.albums.includes(:artist).order(:title, :id))
   end
 
   # GET /artists/new

@@ -1,0 +1,8 @@
+<% if records.any? %>
+  <%= render "shared/workspace_table", model: model, records: records, bulk: false %>
+  <% if @pagy.last > 1 %>
+    <div class="mt-3"><%= render "shared/paging", stream_links: true %></div>
+  <% end %>
+<% else %>
+  <div class="workspace-panel workspace-empty"><p class="mb-0"><%= t("base.no_records_found", model: workspace_model_label(model)) %></p></div>
+<% end %>

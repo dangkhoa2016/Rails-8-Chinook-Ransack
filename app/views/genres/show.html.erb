@@ -1,3 +1,3 @@
-<p style='color: green'><%= notice %></p>
-
-<%= render @genre %>
+<%= render "shared/workspace_detail", record: @genre %>
+<%= render "shared/workspace_related", parent: @genre, model: Track, records: @related_records,
+           browse_path: workspace_path(Track, "genre_ids" => [@genre.id]) %>
