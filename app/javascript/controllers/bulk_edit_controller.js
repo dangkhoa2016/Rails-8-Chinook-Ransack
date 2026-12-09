@@ -1,56 +1,45 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static values = { model: String }
+  static values = { model: String, loading: String, failure: String }
+  static targets = ["status", "fields", "field", "submit", "load"]
 
-  connect() {
-    
+  prepareSubmission() {
+    for (const group of this.fieldsTarget.querySelectorAll("[data-bulk-field]")) {
+      const input = group.querySelector("input[name], select[name], textarea[name]")
+      if (!input) continue
+
+      if (group.querySelector("[data-clear-bulk-field]")?.checked) {
+        input.value = ""
+      } else if (input.value === "") {
+        input.disabled = true
+      }
+    }
   }
 
-  get fieldsContainer() {
-    return this.element.querySelector('#fields-container');
-  }
+  async addFields() {
+    const selected = this.fieldTargets.filter(field => field.checked).map(field => field.value)
+    this.fieldsTarget.replaceChildren()
+    this.submitTarget.disabled = true
+    this.statusTarget.textContent = ""
+    if (!selected.length) return
 
-  get submitFormButton() {
-    return this.element.querySelector('form [type="submit"]');
-  }
+    const query = new URLSearchParams({ fields: selected.join(","), model: this.modelValue })
+    this.loadTarget.disabled = true
+    this.statusTarget.textContent = this.loadingValue
 
-  toggleButtonState() {
-    if (!this.fieldsContainer)
-      return;
+    try {
+      const response = await fetch(`/tools/bulk_edit?${query}`)
+      if (!response.ok) throw new Error("Field request failed")
 
-    if (this.fieldsContainer.querySelectorAll('.form-control').length > 0)
-      this.submitFormButton.removeAttribute('disabled');
-    else
-      this.submitFormButton.setAttribute('disabled', 'disabled');
-  }
-
-  addFields(event) {
-    event.preventDefault();
-    
-    const fields = this.element.querySelector(`[data-controller='choices'] select`).selectedOptions;
-    fetch('/tools/bulk_edit?fields=' + Array.from(fields).map(option => option.value).join(',') + '&model=' + this.modelValue)
-      .then(response => {
-        if (!response.ok) {
-          console.log('fetch /tools/bulk_edit response', response);
-          throw new Error('Network response was not ok');
-        } else if (response.status !== 200) {
-          console.log('fetch /tools/bulk_edit response', response);
-          throw new Error(response);
-        } else
-          return response.text()
-      })
-      .then(html => {
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(html, 'text/html');
-        html = doc.querySelector('form').innerHTML;
-        this.fieldsContainer.innerHTML = html;
-
-        this.toggleButtonState();
-      })
-      .catch(error => {
-        console.log('Error:', error);
-        this.toggleButtonState();
-      });
+      const document = new DOMParser().parseFromString(await response.text(), "text/html")
+      this.fieldsTarget.replaceChildren(...document.querySelectorAll("[data-bulk-field]"))
+      this.submitTarget.disabled = this.fieldsTarget.childElementCount === 0
+      this.statusTarget.textContent = ""
+    } catch {
+      this.statusTarget.textContent = this.failureValue
+    } finally {
+      this.loadTarget.disabled = false
+    }
   }
 }

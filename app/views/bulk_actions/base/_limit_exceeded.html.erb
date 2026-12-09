@@ -1,3 +1,2 @@
-<h3>You can't <%= @action %> more than <%= pluralize(@limit, @model_name) %> at a time</h3>
-<p>Number of selected records: <%= @records.size %></p>
-<p class='mb-0'>Please select fewer records and try again.</p>
+<h1><%= t("workspace.selection_limit", count: @limit) %></h1>
+<%= link_to t("workspace.back_to_results"), workspace_return_path(model), class: "btn btn-outline-secondary" %>

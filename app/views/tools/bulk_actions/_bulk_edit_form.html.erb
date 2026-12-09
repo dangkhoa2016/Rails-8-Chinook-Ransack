@@ -1,30 +1,20 @@
-<%
-  model_record = defined?(locals) ? locals[:record] : (defined?(record) ? record : nil)
-  klass = model_record&.class
-  columns = display_columns(klass)
-  display_fields = defined?(locals) ? locals[:fields] : (defined?(fields) ? fields : [])
-
-  if display_fields.present?
-    display_fields = display_fields.map do |field|
-      columns.find { |c| c[:field] == field }
-    end.compact
-  end
-
-  if display_fields.empty?
-    display_fields = columns
-  end
-%>
-
-<%= form_with(model: model_record) do |form| %>
-  <% display_fields.each do |column| %>
-    <%
-      is_association = false
-      unless column.is_a?(String)
-        is_association = (column[:type] == 'association')
-        column = column[:field]
-      end
-    %>
-
-    <%= render 'shared/form/form_field', form: form, record: model_record, column: column, is_association: is_association %>
+<%= fields_for record do |form| %>
+  <% fields.each do |field| %>
+    <% association = record.class.reflect_on_association(field) %>
+    <% column = record.class.columns_hash[association&.foreign_key || field] %>
+    <% can_clear = column&.null && (association ? association.options[:optional] : record.class.validators_on(field).none? { |validator| validator.kind == :presence }) %>
+    <div data-bulk-field class="col">
+      <% if association %>
+        <%= render "shared/form/association_field", record: record, column: field %>
+      <% else %>
+        <%= render "shared/form/form_field", form: form, record: record, column: field %>
+      <% end %>
+      <% if can_clear %>
+        <label class="form-check mt-2">
+          <input type="checkbox" class="form-check-input" data-clear-bulk-field>
+          <span class="form-check-label"><%= t("workspace.clear_bulk_field", field: record.class.human_attribute_name(field)) %></span>
+        </label>
+      <% end %>
+    </div>
   <% end %>
 <% end %>

@@ -4,7 +4,7 @@ module Filterable
   included do
     include CsvExportable
     helper_method :filter_service, :sortable_columns
-    before_action :load_filters, if: :load_filters_for_action?
+    before_action :load_filters, only: :index
     
     def render_index(mode = 'card')
       if request.query_parameters['partial_only'] == 'true'
@@ -17,12 +17,7 @@ module Filterable
   end
 
   def filter_service
-    model_name = controller_name
-    if params[:controller].to_s.start_with?('bulk_actions')
-      model_name = params[:controller].to_s.split('/').second
-    end
-
-    "Search::#{model_name.to_s.singularize.classify}".safe_constantize
+    "Search::#{controller_name.classify}".safe_constantize
   end
 
   def load_filters
@@ -37,11 +32,9 @@ module Filterable
     end
 
     service = filter_service
-    if service.nil? || !service.respond_to?(:get_filters_from_query)
-      return
-    end
+    return unless service.respond_to?(:get_filters_from_query)
 
-    @filter_list = service.get_filters_from_query(params, self.view_context)
+    @filter_list = service.get_filters_from_query(params, view_context)
     if @filter_list.blank?
       return
     end
@@ -93,20 +86,7 @@ module Filterable
         next
       end
 
-      if filter_params[filter[:ransack_field_name]].blank?
-        filter_params.merge!(filter[:ransack_field_name] => filter[:field_value])
-      elsif filter_service.is_csv_field?(filter[:field_name])
-        values = filter[:field_value].compact
-        values.each do |value|
-          filter_params[filter[:ransack_field_name]] << value
-        end
-      else
-        if filter_params[filter[:ransack_field_name]].is_a?(Array)
-          # filter_params[filter[:ransack_field_name]] += filter[:field_value]
-          filter_params[filter[:ransack_field_name]] = filter[:field_value]
-          filter_params[filter[:ransack_field_name]].uniq!
-        end
-      end
+      filter_params[predicate] = field_value
     end
 
     @filters = filter_params
@@ -142,11 +122,5 @@ module Filterable
 
   def apply_search_predicates(query)
     query.ransack(@filters || {}).result
-  end
-
-  def load_filters_for_action?
-    return true if action_name == 'index'
-
-    self.class.name.start_with?('BulkActions::') && action_name.in?(%w[new create])
   end
 end

@@ -15,3 +15,5 @@
     <p class='mb-0'><%= translate('base.records_affected', count: @updated_count || 0) %></p>
   </div>
 <% end %>
+
+<%= link_to t("workspace.back_to_results"), workspace_return_path(model), class: "btn btn-outline-secondary mt-3" %>
