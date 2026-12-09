@@ -1,10 +1,10 @@
 <% model_record = defined?(locals) ? locals[:record] : (defined?(record) ? record : nil) %>
 
 <div class='d-flex align-items-center'>
-  <h2 class='mb-0'>
+  <h1 class='h2 mb-0'>
     <%= translate("actions.#{action_name}") %> <%= record.class.model_name.human %>
     (<%= record.class.human_attribute_name('id') %>: <%= model_record.id %>)
-  </h2>
+  </h1>
 
   <div class='btn-group btn-group-sm ms-auto'>
     <% if action_name == 'edit' %>
