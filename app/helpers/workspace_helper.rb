@@ -59,7 +59,7 @@ module WorkspaceHelper
     columns = {
       Album => %w[title artist display_tracks_count],
       Artist => %w[name display_albums_count],
-      Track => %w[name album genre milliseconds unit_price],
+      Track => %w[name artist album genre milliseconds unit_price],
       Customer => %w[full_name company city country],
       Invoice => %w[id invoice_date customer total],
       InvoiceLine => %w[id invoice track unit_price quantity],
@@ -71,6 +71,11 @@ module WorkspaceHelper
     columns.fetch(model, %w[name]).select { |column| model.method_defined?(column) || model.column_names.include?(column) }
   end
 
+  def workspace_sort_key(column)
+    key = column.delete_prefix("display_")
+    key if sortable_columns.include?(key)
+  end
+
   def workspace_value(record, column)
     value = record.public_send(column)
     case value
@@ -80,7 +85,7 @@ module WorkspaceHelper
     when NilClass then "—"
     else
       case column
-      when "total", "unit_price" then number_to_currency(value, unit: "$")
+      when "total", "unit_price" then number_to_currency(value, unit: "$", precision: 2)
       when "milliseconds" then "%d:%02d" % (value.to_i / 1000).divmod(60)
       else value
       end

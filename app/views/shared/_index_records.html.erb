@@ -1,26 +1,75 @@
-<%
-  display_mode = defined?(locals) ? locals[:mode] : (defined?(mode) ? mode : 'card')
-  model_name = controller_name.classify.constantize.model_name.human.pluralize(I18n.locale)
-%>
+<% default_mode = local_assigns.fetch(:mode, "card") %>
+<% mode = workspace_mode(default_mode) %>
+<% model = WorkspaceCatalog.models.fetch(controller_name) %>
+<% records = instance_variable_get("@#{controller_name}") %>
+<% bulk = workspace_bulk_available?(model) %>
 
-<div id='<%= controller_name %>' class='py-4'>
+<div id="<%= controller_name %>" class="workspace-results">
   <% if @pagy.count.zero? %>
-    <div class='alert alert-warning' role='alert'>
-      <%= translate('base.no_records_found', model: model_name.downcase) %>
+    <div class="workspace-panel workspace-empty" role="status">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <h2 class="h5"><%= t("base.no_records_found", model: workspace_model_label(model)) %></h2>
+      <% if workspace_query.except("mode", "locale", "sort", "direction", "page", "per_page").values.any?(&:present?) %>
+        <%= link_to t("actions.clear_filters"), workspace_path(model, workspace_query.slice("mode", "locale")),
+                    class: "btn btn-outline-primary" %>
+      <% elsif policy(model).create? %>
+        <%= link_to t("actions.create_new"), new_polymorphic_path(model), class: "btn btn-outline-primary" %>
+      <% end %>
     </div>
   <% else %>
-    <% if display_mode == 'table' %>
-      <%= render "#{controller_name}/table" %>
-    <% else %>
-      <div class='card-list mb-4 row row-cols-1 row-cols-sm-2 row-cols-xl-5 row-cols-lg-4 row-cols-md-3 g-4'>
-        <% instance_variable_get("@#{controller_name}").each do |record| %>
-          <div class='col'>
-            <%= render record %>
-          </div>
+    <% if bulk %>
+      <div class="workspace-selection-options">
+        <label class="workspace-select-all">
+          <input type="checkbox" class="form-check-input" data-workspace-selection-target="all"
+                 data-action="workspace-selection#toggleAll">
+          <%= t("workspace.select_page") %>
+        </label>
+        <% limit = BulkActions::BaseController::SELECTION_LIMIT %>
+        <% if @workspace_filtered_relation && @pagy.count > @pagy.limit && @pagy.count <= limit %>
+          <% ids = @workspace_filtered_relation.limit(limit).map(&:id).uniq %>
+          <% if ids.size == @pagy.count %>
+            <button type="button" class="btn btn-sm btn-link"
+                    data-action="workspace-selection#selectMatches"
+                    data-workspace-selection-ids-param="<%= ids.to_json %>">
+              <%= t("workspace.select_matches", count: ids.size) %>
+            </button>
+          <% end %>
         <% end %>
       </div>
     <% end %>
-
-    <%= render 'shared/paging' %>
+    <% if mode == "table" %>
+      <%= render "shared/workspace_table", model: model, records: records, bulk: bulk %>
+    <% else %>
+      <div class="workspace-card-grid">
+        <% records.each do |record| %>
+          <article class="workspace-record <%= 'workspace-album' if model == Album %>">
+            <% if bulk %><%= render "shared/workspace_checkbox", record: record %><% end %>
+            <% if model == Album %>
+              <div class="workspace-cover" aria-hidden="true"><i class="bi bi-vinyl"></i></div>
+            <% end %>
+            <div class="workspace-record-heading">
+              <h2 class="h5"><%= link_to record.to_s, workspace_record_path(record) %></h2>
+              <% if policy(record).edit? %>
+                <div class="dropdown workspace-record-actions">
+                  <button type="button" class="btn btn-sm btn-light" data-bs-toggle="dropdown" aria-expanded="false" aria-label="<%= t('workspace.record_actions', record: record.to_s) %>"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
+                  <ul class="dropdown-menu dropdown-menu-end">
+                    <li><%= link_to t("actions.edit"), edit_polymorphic_path(record), class: "dropdown-item" %></li>
+                  </ul>
+                </div>
+              <% end %>
+            </div>
+            <% if model == Album %>
+              <div class="workspace-album-artist"><%= workspace_value(record, "artist") %></div>
+              <div class="workspace-album-count"><i class="bi bi-music-note-list" aria-hidden="true"></i> <%= t("workspace.track_count", count: record.display_tracks_count) %></div>
+            <% else %>
+              <% workspace_table_columns(model).drop(1).first(3).each do |column| %>
+                <div class="small"><span class="text-secondary"><%= model.human_attribute_name(column) %></span> <%= workspace_value(record, column) %></div>
+              <% end %>
+            <% end %>
+          </article>
+        <% end %>
+      </div>
+    <% end %>
+    <div class="mt-3"><%= render "shared/paging" %></div>
   <% end %>
 </div>

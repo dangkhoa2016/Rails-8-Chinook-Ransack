@@ -3,6 +3,7 @@ import Choices from 'choices.js';
 
 export default class extends Controller {
   static targets = ['select'];
+  static values = { closeOnSelect: Boolean };
 
   connect() {
     // console.log('ChoicesController connected', this, this.element);
@@ -16,6 +17,7 @@ export default class extends Controller {
         itemSelectable: ['choices__item--selectable', 'text-secondary'],
       },
       removeItemButton: true,
+      ...(this.hasCloseOnSelectValue ? { closeDropdownOnSelect: this.closeOnSelectValue } : {}),
     });
   }
 

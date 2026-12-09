@@ -1,5 +1,6 @@
 module Tools
 	class FiltersController < ApplicationController
+    before_action :skip_authorization_check
 		def index
 			filter_field = filter_params[:name]
 			filter_template = filter_params[:template]

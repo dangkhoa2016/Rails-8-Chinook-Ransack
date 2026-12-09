@@ -1,10 +1,1 @@
-
-<div style='color: green'><%= notice %></div>
-
-<%= render 'shared/index_header', mode: 'table' %>
-
-<%= render 'shared/filter_form', filter_model: 'Invoice' %>
-
-<%= render 'shared/index_records', mode: 'table' %>
-
-<%= link_to translate('base.new_record', model: Invoice.model_name.human.downcase), new_invoice_path, class: 'btn btn-primary' %>
+<%= render "shared/workspace_index", model: Invoice, default_mode: "table" %>

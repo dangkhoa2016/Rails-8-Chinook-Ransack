@@ -1,10 +1,1 @@
-
-<div style='color: green'><%= notice %></div>
-
-<%= render 'shared/index_header', mode: 'card' %>
-
-<%= render 'shared/filter_form', filter_model: 'Album' %>
-
-<%= render 'shared/index_records', mode: 'card' %>
-
-<%= link_to translate('base.new_record', model: Album.model_name.human.downcase), new_album_path, class: 'btn btn-primary' %>
+<%= render "shared/workspace_index", model: Album, default_mode: "card" %>

@@ -4,7 +4,7 @@
 
 <% if filter_fields.present? %>
 	<% filter_fields.each do |filter| %>
-		<% type = filter.delete(:field_type) %>
+		<% type = filter[:field_type] %>
 		<%= render("shared/filters/#{type}", filter) if type.present? %>
 	<% end %>
 <% end %>

@@ -2,9 +2,11 @@ class BulkActions::BaseController < ApplicationController
   include Filterable
   include Sortable
 
+  SELECTION_LIMIT = 50
+
   LIMIT_BULK_ACTIONS = {
-    bulk_destroy: 50, # controller_name
-    bulk_edit: 50, # controller_name
+    bulk_destroy: SELECTION_LIMIT, # controller_name
+    bulk_edit: SELECTION_LIMIT, # controller_name
   }.freeze
 
   helper_method :bulk_action_create_path, :picked_ids_csv, :model
@@ -52,7 +54,7 @@ class BulkActions::BaseController < ApplicationController
 
   def check_limit
     @action = controller_name.delete_prefix('bulk_')
-    @limit = LIMIT_BULK_ACTIONS[controller_name.to_sym] || 50
+    @limit = LIMIT_BULK_ACTIONS[controller_name.to_sym] || SELECTION_LIMIT
     if @records.size > @limit
       @model_name = model.model_name.human
 
