@@ -1,0 +1,19 @@
+<details class="workspace-saved-views">
+  <summary><%= t("workspace.saved_views") %></summary>
+  <% views = current_user.saved_views.where(resource: model.model_name.plural).order(:name) %>
+  <% views.each do |view| %>
+    <div class="d-flex align-items-center gap-2">
+      <%= link_to view.name, "#{workspace_path(model)}?#{view.query_string}" %>
+      <%= button_to t("actions.remove"), saved_view_path(view), method: :delete, class: "btn btn-sm btn-link" %>
+    </div>
+  <% end %>
+  <%= form_with model: SavedView.new, class: "d-flex gap-2 align-items-end flex-wrap" do |form| %>
+    <%= form.hidden_field :resource, value: model.model_name.plural %>
+    <%= form.hidden_field :query_string, value: query.except("page").to_query %>
+    <div>
+      <%= form.label :name, t("workspace.view_name"), class: "form-label mb-1" %>
+      <%= form.text_field :name, required: true, maxlength: 80, class: "form-control form-control-sm" %>
+    </div>
+    <%= form.submit t("workspace.save_view"), class: "btn btn-sm btn-outline-primary" %>
+  <% end %>
+</details>

@@ -5,13 +5,20 @@ Rails.application.routes.draw do
   }
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
+  resources :saved_views, only: %i[create destroy]
+  resources :audit_events, only: :index
+
   resources :tracks do
     collection do
       get :json_list_for_select_element
     end
   end
 
-  resources :playlists
+  resources :playlists do
+    collection do
+      get :json_list_for_select_element
+    end
+  end
 
   resources :playlist_tracks
 
@@ -109,6 +116,11 @@ Rails.application.routes.draw do
       resources :bulk_edit, only: [:new, :create]
       # resources :bulk_add_tracks, only: [:new, :create]
       # resources :bulk_remove_tracks, only: [:new, :create]
+    end
+
+    namespace :playlist_tracks do
+      resources :bulk_destroy, only: [:new, :create]
+      resources :bulk_edit, only: [:new, :create]
     end
 
     namespace :tracks do

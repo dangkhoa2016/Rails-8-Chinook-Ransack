@@ -1,0 +1,22 @@
+<section class="workspace-panel workspace-chart">
+  <div class="d-flex justify-content-between align-items-start gap-3">
+    <div>
+      <h2 class="h5"><%= title %></h2>
+      <% if caption %><p class="small text-secondary mb-2"><%= caption %></p><% end %>
+    </div>
+    <%= link_to t("workspace.view_all"), destination, class: "small text-nowrap" %>
+  </div>
+  <% max = [data.map(&:last).max.to_f, 1].max %>
+  <% if data.any? %>
+    <ul class="list-unstyled mb-0">
+      <% data.each do |label, value| %>
+        <li>
+          <div class="workspace-chart-label"><span><%= label %></span><strong><%= local_assigns[:currency] ? number_to_currency(value, unit: "$") : number_with_delimiter(value) %></strong></div>
+          <div class="workspace-chart-track" aria-hidden="true"><div style="width: <%= value.fdiv(max) * 100 %>%"></div></div>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="text-secondary mb-0"><%= t("workspace.no_chart_data") %></p>
+  <% end %>
+</section>

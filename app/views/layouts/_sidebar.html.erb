@@ -1,0 +1,32 @@
+<aside class="offcanvas-lg offcanvas-start workspace-sidebar" id="workspace-navigation" aria-labelledby="workspace-navigation-label">
+  <div class="offcanvas-header">
+    <h2 id="workspace-navigation-label" class="offcanvas-title h5"><%= t("workspace.brand") %></h2>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"
+            data-bs-target="#workspace-navigation" aria-label="<%= t('actions.close') %>"></button>
+  </div>
+  <div class="offcanvas-body d-block">
+    <nav aria-label="<%= t('workspace.navigation') %>">
+      <%= link_to root_path, class: ["workspace-nav-link", ("is-active" if controller_name == "home")],
+                  aria: { current: ("page" if controller_name == "home") } do %>
+        <i class="bi bi-grid" aria-hidden="true"></i> <%= t("nav.home") %>
+      <% end %>
+      <% groups = { "nav.music" => %w[artists albums tracks genres media_types playlists playlist_tracks],
+                    "nav.store" => %w[customers invoices invoice_lines employees] } %>
+      <% groups.each do |group, resources| %>
+        <h2 class="workspace-nav-heading"><%= t(group) %></h2>
+        <% resources.each do |resource| %>
+          <% model = WorkspaceCatalog.models.fetch(resource) %>
+          <%= link_to workspace_model_label(model), polymorphic_path(model),
+                      class: ["workspace-nav-link", ("is-active" if controller_name == resource)],
+                      aria: { current: ("page" if controller_name == resource) } %>
+        <% end %>
+      <% end %>
+      <% if current_user.admin? %>
+        <h2 class="workspace-nav-heading"><%= t("workspace.administration") %></h2>
+        <%= link_to t("workspace.activity"), audit_events_path,
+                    class: ["workspace-nav-link", ("is-active" if controller_name == "audit_events")],
+                    aria: { current: ("page" if controller_name == "audit_events") } %>
+      <% end %>
+    </nav>
+  </div>
+</aside>

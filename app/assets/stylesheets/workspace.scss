@@ -52,6 +52,13 @@ a { color: var(--workspace-accent); }
   font-weight: 750;
 }
 
+@media (max-width: 575.98px) {
+  .workspace-header { gap: .5rem; padding-inline: .75rem; }
+  .workspace-header > div:first-child { min-width: 0; gap: .5rem !important; }
+  .workspace-header > div:last-child { flex-shrink: 0; }
+  .workspace-header .workspace-brand { font-size: 1rem; min-width: 0; overflow-wrap: anywhere; }
+}
+
 .workspace-brand-icon {
   display: grid;
   place-items: center;
