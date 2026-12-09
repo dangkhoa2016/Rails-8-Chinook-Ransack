@@ -31,16 +31,39 @@ vi:
 
   activerecord:
     models:
-      album: Bộ sưu tập
-      artist: Nghệ sĩ
-      genre: Thể loại
-      customer: Khách hàng
-      invoice: Hóa đơn
-      invoice_line: Chi tiết hóa đơn
-      employee: Nhân viên
-      track: Bài hát
-      media_type: Loại phương tiện
-      playlist: Danh sách phát
+      album:
+        one: Bộ sưu tập
+        other: Bộ sưu tập
+      artist:
+        one: Nghệ sĩ
+        other: Nghệ sĩ
+      genre:
+        one: Thể loại
+        other: Thể loại
+      customer:
+        one: Khách hàng
+        other: Khách hàng
+      invoice:
+        one: Hóa đơn
+        other: Hóa đơn
+      invoice_line:
+        one: Chi tiết hóa đơn
+        other: Chi tiết hóa đơn
+      employee:
+        one: Nhân viên
+        other: Nhân viên
+      track:
+        one: Bài hát
+        other: Bài hát
+      media_type:
+        one: Loại phương tiện
+        other: Loại phương tiện
+      playlist:
+        one: Danh sách phát
+        other: Danh sách phát
+      playlist_track:
+        one: Bài hát trong danh sách phát
+        other: Bài hát trong danh sách phát
 
     attributes:
       album:
@@ -49,6 +72,7 @@ vi:
       artist:
         name: Tên
       track:
+        artist: Nghệ sĩ
         album: Bộ sưu tập
         media_type: Loại phương tiện
         genre: Thể loại

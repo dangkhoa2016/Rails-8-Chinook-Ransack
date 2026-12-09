@@ -19,9 +19,9 @@
 
 <div class="workspace-insights">
   <%= render "home/chart", title: t("workspace.invoice_months"), data: @invoice_months,
-             caption: t("workspace.sample_period"), destination: invoices_path, currency: true %>
+             caption: @invoice_months.any? ? t("workspace.sample_date_range", start: @invoice_months.first.first, finish: @invoice_months.last.first) : t("workspace.sample_period"), destination: invoices_path, currency: true %>
   <%= render "home/chart", title: t("workspace.top_genres"), data: @top_genres,
-             caption: nil, destination: genres_path %>
+             caption: nil, destination: genres_path, genre_links: true %>
 </div>
 
 <details class="workspace-panel workspace-directory">

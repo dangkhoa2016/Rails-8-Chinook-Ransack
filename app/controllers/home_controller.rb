@@ -10,7 +10,7 @@ class HomeController < ApplicationController
       .limit(8).sum(:total).to_a.reverse
     @top_genres = Genre.left_joins(:tracks).group("genres.id")
       .order(Arel.sql("COUNT(tracks.id) DESC"), :name).limit(6)
-      .pluck("genres.name", Arel.sql("COUNT(tracks.id)"))
+      .pluck("genres.name", Arel.sql("COUNT(tracks.id)"), "genres.id")
   end
 
   private

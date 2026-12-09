@@ -6,12 +6,12 @@
     </div>
     <%= link_to t("workspace.view_all"), destination, class: "small text-nowrap" %>
   </div>
-  <% max = [data.map(&:last).max.to_f, 1].max %>
+  <% max = [data.map { |row| row[1] }.max.to_f, 1].max %>
   <% if data.any? %>
     <ul class="list-unstyled mb-0">
-      <% data.each do |label, value| %>
+      <% data.each do |label, value, id| %>
         <li>
-          <div class="workspace-chart-label"><span><%= label %></span><strong><%= local_assigns[:currency] ? number_to_currency(value, unit: "$") : number_with_delimiter(value) %></strong></div>
+          <div class="workspace-chart-label"><span><%= local_assigns[:genre_links] ? link_to(label, tracks_path(genre_ids: id)) : label %></span><strong><%= local_assigns[:currency] ? number_to_currency(value, unit: "$", precision: 2) : number_with_delimiter(value) %></strong></div>
           <div class="workspace-chart-track" aria-hidden="true"><div style="width: <%= value.fdiv(max) * 100 %>%"></div></div>
         </li>
       <% end %>
