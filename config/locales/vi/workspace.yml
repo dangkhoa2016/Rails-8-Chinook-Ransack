@@ -1,0 +1,61 @@
+vi:
+  workspace:
+    navigation: Điều hướng chính
+    skip_navigation: Đến nội dung chính
+    sign_in: Đăng nhập
+    sign_out: Đăng xuất
+    profile: Chỉnh sửa hồ sơ
+    administration: Quản trị
+    activity: Nhật ký thao tác
+    no_activity: Chưa có thay đổi nào được ghi lại.
+    search_resource: "Tìm %{model}"
+    filters: Bộ lọc
+    export_csv: Xuất CSV
+    saved_views: Góc nhìn đã lưu
+    view_name: Tên góc nhìn
+    save_view: Lưu góc nhìn
+    view_saved: Đã lưu góc nhìn.
+    selected: Đã chọn
+    clear_selection: Bỏ chọn
+    select_page: Chọn trang này
+    select_record: "Chọn %{record}"
+    back_to_results: Quay về kết quả
+    browse_albums: Duyệt album
+    view_all: Xem tất cả
+    invoice_months: Tổng tiền hóa đơn theo tháng
+    sample_period: Các tháng gần nhất trong bộ dữ liệu mẫu Chinook
+    top_genres: Thể loại có nhiều bài hát nhất
+    no_chart_data: Chưa có dữ liệu để hiển thị.
+    result_count:
+      other: "%{count} kết quả"
+    bulk_scope:
+      other: "Đã chọn %{count} bản ghi"
+    no_selection: Hãy chọn ít nhất một bản ghi.
+    audit:
+      when: Thời gian
+      who: Người dùng
+      action: Thao tác
+      record: Bản ghi
+      fields: Trường thay đổi
+      create: Đã tạo
+      update: Đã cập nhật
+      destroy: Đã xóa
+    choose_fields: "Chọn trường"
+    loading_fields: "Đang tải trường…"
+    fields_failed: "Không tải được các trường. Hãy thử lại."
+    add_fields: "Hiện các trường"
+    filter_fields:
+      artist_ids: Nghệ sĩ
+      album_ids: Album
+      customer_ids: Khách hàng
+      invoice_ids: Hóa đơn
+      playlist_id: Danh sách phát
+      playlist_ids: Danh sách phát
+      track_ids: Bài hát
+    all_artists: Tất cả nghệ sĩ
+    apply_filter: Áp dụng bộ lọc
+    remember_me: Ghi nhớ đăng nhập
+    dashboard_description: "Duyệt danh mục nhạc và theo dõi hoạt động bán hàng."
+    select_matches: "Chọn tất cả %{count} kết quả"
+    selection_limit: "Chọn tối đa %{count} bản ghi cho mỗi lần thao tác."
+    clear_bulk_field: "Xóa giá trị trường %{field}"
