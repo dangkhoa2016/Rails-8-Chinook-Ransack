@@ -1,24 +1,35 @@
-<h3 class='h5'><%= translate('base.bulk_edit') %></h3>
+<h1><%= t("base.bulk_edit") %></h1>
+<p><%= t("workspace.bulk_scope", count: @records.size) %></p>
+<ul class="mb-3">
+  <% @records.each do |record| %><li>#<%= record.id %> <%= record %></li><% end %>
+</ul>
 
-<p class='text-muted'><%= @records.pluck(:id).join(', ') %></p>
+<div class="workspace-panel p-3" data-controller="bulk-edit"
+     data-bulk-edit-model-value="<%= model.model_name.plural %>"
+     data-bulk-edit-loading-value="<%= t('workspace.loading_fields') %>"
+     data-bulk-edit-failure-value="<%= t('workspace.fields_failed') %>">
+  <fieldset>
+    <legend class="h6"><%= t("workspace.choose_fields") %></legend>
+    <div class="workspace-bulk-fields">
+      <% @fields.each do |label, field| %>
+        <div class="form-check">
+          <%= check_box_tag "bulk_fields[]", field, false, id: "bulk_field_#{field}",
+                            class: "form-check-input", data: { bulk_edit_target: "field" } %>
+          <%= label_tag "bulk_field_#{field}", label, class: "form-check-label" %>
+        </div>
+      <% end %>
+    </div>
+  </fieldset>
+  <button type="button" class="btn btn-outline-primary mt-2" data-action="bulk-edit#addFields"
+          data-bulk-edit-target="load"><%= t("workspace.add_fields") %></button>
+  <p class="small text-secondary mt-2" role="status" data-bulk-edit-target="status"></p>
 
-<div data-controller='bulk-edit' data-bulk-edit-model-value='<%= model.model_name.plural %>'>
-  <div data-controller='choices'>
-    <%= select_tag 'fields', options_for_select(@fields),
-      class: 'form-control', multiple: true,
-      data: {
-        choices_target: 'select',
-        placeholder: 'Select fields to edit'
-      }, name: '' %>
-  </div>
-
-  <button class='btn btn-primary btn-sm mt-2' data-action='bulk-edit#addFields'>Render selected fields</button>
-  <hr class='border-0 clearfix' />
-
-  <%= form_tag bulk_action_create_path, method: :post do %>
-    <%= hidden_field_tag :picked_ids, picked_ids_csv.presence || @records.pluck(:id).join(',') %>
-    <div id='fields-container' class='row g-3 row-cols-1 row-cols-md-2'></div>
-    <%= submit_tag translate('base.bulk_edit'), class: 'btn btn-primary', disabled: true,
-      data: { disable_with: "#{translate('base.bulk_edit')}..." } %>
+  <%= form_tag bulk_action_create_path, method: :post, data: { turbo: false, action: "submit->bulk-edit#prepareSubmission" } do %>
+    <%= hidden_field_tag :picked_ids, @records.map(&:id).join(",") %>
+    <%= hidden_field_tag :return_query, params[:return_query] %>
+    <div class="row g-3 row-cols-1 row-cols-md-2 mb-3" data-bulk-edit-target="fields"></div>
+    <%= submit_tag t("base.bulk_edit"), class: "btn btn-primary", disabled: true,
+                   data: { bulk_edit_target: "submit" } %>
   <% end %>
 </div>
+<%= link_to t("workspace.back_to_results"), workspace_return_path(model), class: "btn btn-outline-secondary mt-3" %>

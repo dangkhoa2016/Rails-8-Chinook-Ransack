@@ -33,6 +33,7 @@ vi:
       one: "Đã chọn %{count} bản ghi"
       other: "Đã chọn %{count} bản ghi"
     no_selection: Hãy chọn ít nhất một bản ghi.
+    bulk_selection_changed: "Danh sách đã chọn hoặc bản ghi liên quan đã thay đổi. Hãy chọn lại các bản ghi."
     audit:
       when: Thời gian
       who: Người dùng

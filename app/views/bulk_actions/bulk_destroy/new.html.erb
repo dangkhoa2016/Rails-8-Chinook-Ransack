@@ -1,11 +1,14 @@
 <h3 class='h5'><%= translate('base.bulk_delete') %></h3>
 
 <p><%= translate('base.bulk_action_confirm_destroy', count: @records.size) %></p>
-<p class='text-muted'><%= @records.pluck(:id).join(', ') %></p>
+<p class='text-muted'><%= @records.map { |record| "##{record.id} #{record}" }.join(", ") %></p>
 
-<%= form_tag bulk_action_create_path, method: :post do %>
-  <%= hidden_field_tag :picked_ids, picked_ids_csv.presence || @records.pluck(:id).join(',') %>
+<%= form_tag bulk_action_create_path, method: :post, data: { turbo: false } do %>
+  <%= hidden_field_tag :picked_ids, @records.map(&:id).join(",") %>
+    <%= hidden_field_tag :return_query, params[:return_query] %>
   <%= submit_tag translate('base.bulk_delete'),
     class: 'btn btn-danger',
     data: { disable_with: "#{translate('base.bulk_delete')}..." } %>
 <% end %>
+
+<%= link_to t("workspace.back_to_results"), workspace_return_path(model), class: "btn btn-outline-secondary mt-3" %>

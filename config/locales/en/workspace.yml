@@ -33,6 +33,7 @@ en:
       one: "%{count} selected record"
       other: "%{count} selected records"
     no_selection: Select at least one record.
+    bulk_selection_changed: "The selection or related records have changed. Select the records again."
     audit:
       when: Time
       who: User
