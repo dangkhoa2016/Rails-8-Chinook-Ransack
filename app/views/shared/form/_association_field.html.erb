@@ -1,25 +1,28 @@
-<%
-  model_record = defined?(locals) ? locals[:record] : (defined?(record) ? record : nil)
-  model_column = defined?(locals) ? locals[:column] : (defined?(column) ? column : nil)
-  if model_record
-    value = model_record.send(model_column)
-    klass = model_record.class
-    select_name = "#{klass.model_name.element}[#{model_column}_id]"
-    association_klass = klass.reflect_on_association(model_column).klass
-  end
-%>
+<% field_record = local_assigns[:record] || local_assigns.dig(:locals, :record) %>
+<% association_name = local_assigns[:column] || local_assigns.dig(:locals, :column) %>
+<% association = field_record.class.reflect_on_association(association_name) %>
+<% current_value = field_record.public_send(association_name) %>
+<% key = association.foreign_key %>
+<% field_name = "#{field_record.model_name.param_key}[#{key}]" %>
+<% field_id = "#{field_record.model_name.param_key}_#{key}" %>
+<% label = field_record.class.human_attribute_name(association_name) %>
+<% errors = field_record.errors.full_messages_for(association_name) + field_record.errors.full_messages_for(key) %>
+<% endpoint = get_index_url_for_model(association_name, format: :json) %>
+<% small_catalog = [Artist, Genre, MediaType, Employee, Playlist].include?(association.klass) %>
+<%= label_tag field_id, label, class: "form-label" %>
 
-<% if association_klass.present? && model_column.present? %>
-<div class=''
-  data-controller='choices-remote-data'
-  data-choices-remote-data-load-data-on-start-value='false'
-  data-choices-remote-data-fetch-url-value='<%= get_index_url_for_model(model_column, format: :json) %>'>
-  <%= select_tag select_name, options_for_select([[value.to_s, value]], value),
-    class: 'form-control', multiple: false,
-    data: {
-      choices_remote_data_target: 'select',
-      placeholder: translate('placeholders.select', model: association_klass.model_name.human.downcase)
-    }
-  %>
-</div>
+<% if small_catalog || endpoint == "#" %>
+  <% options = association.klass.order(:id).map { |item| [item.to_s, item.id] }.sort_by(&:first) %>
+  <%= select_tag field_name, options_for_select(options, current_value&.id),
+                 id: field_id, include_blank: true, class: "form-select #{'is-invalid' if errors.any?}" %>
+<% else %>
+  <% selected_option = current_value ? [[current_value.to_s, current_value.id]] : [] %>
+  <div data-controller="choices-remote-data"
+       data-choices-remote-data-load-data-on-start-value="false"
+       data-choices-remote-data-fetch-url-value="<%= endpoint %>">
+    <%= select_tag field_name, options_for_select(selected_option, current_value&.id),
+                   id: field_id, include_blank: true, class: "form-select",
+                   data: { choices_remote_data_target: "select", placeholder: t("placeholders.select", model: label.downcase) } %>
+  </div>
 <% end %>
+<% errors.uniq.each do |error| %><div class="invalid-feedback d-block"><%= error %></div><% end %>

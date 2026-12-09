@@ -12,18 +12,22 @@
 <% if klass.present? && model_column.present? && model_form.present? %>
   <%= model_form.label model_column, class: 'form-label' %>
 
+  <% field_class = model_record.errors[model_column].present? ? "form-control is-invalid" : "form-control" %>
   <% case column_type %>
     <% when :datetime %>
-      <%= model_form.datetime_field model_column, class: 'form-control' %>
+      <%= model_form.datetime_field model_column, class: field_class %>
     <% when :date %>
-      <%= model_form.date_field model_column, class: 'form-control' %>
+      <%= model_form.date_field model_column, class: field_class %>
     <% when :string %>
-      <%= model_form.text_field model_column, class: 'form-control' %>
+      <%= model_form.text_field model_column, class: field_class %>
     <% when :text %>
-      <%= model_form.text_area model_column, class: 'form-control' %>
+      <%= model_form.text_area model_column, class: field_class %>
     <% when :integer %>
-      <%= model_form.number_field model_column, class: 'form-control' %>
+      <%= model_form.number_field model_column, class: field_class %>
     <% when :decimal %>
-      <%= model_form.number_field model_column, class: 'form-control', as: :decimal %>
+      <%= model_form.number_field model_column, class: field_class, step: "any" %>
+  <% end %>
+  <% model_record.errors.full_messages_for(model_column).each do |error| %>
+    <div class="invalid-feedback"><%= error %></div>
   <% end %>
 <% end %>
