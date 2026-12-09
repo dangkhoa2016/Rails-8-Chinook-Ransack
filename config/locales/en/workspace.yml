@@ -1,0 +1,63 @@
+en:
+  workspace:
+    navigation: Main navigation
+    skip_navigation: Skip to content
+    sign_in: Sign in
+    sign_out: Sign out
+    profile: Edit profile
+    administration: Administration
+    activity: Activity log
+    no_activity: No changes have been recorded yet.
+    search_resource: "Search %{model}"
+    filters: Filters
+    export_csv: Export CSV
+    saved_views: Saved views
+    view_name: View name
+    save_view: Save this view
+    view_saved: View saved.
+    selected: Selected
+    clear_selection: Clear selection
+    select_page: Select this page
+    select_record: "Select %{record}"
+    back_to_results: Back to results
+    browse_albums: Browse albums
+    view_all: View all
+    invoice_months: Invoice totals by month
+    sample_period: Most recent months in the Chinook sample dataset
+    top_genres: Genres with the most tracks
+    no_chart_data: No data to display.
+    result_count:
+      one: "%{count} result"
+      other: "%{count} results"
+    bulk_scope:
+      one: "%{count} selected record"
+      other: "%{count} selected records"
+    no_selection: Select at least one record.
+    audit:
+      when: Time
+      who: User
+      action: Action
+      record: Record
+      fields: Changed fields
+      create: Created
+      update: Updated
+      destroy: Deleted
+    choose_fields: "Choose fields"
+    loading_fields: "Loading fields…"
+    fields_failed: "Could not load fields. Try again."
+    add_fields: "Show fields"
+    filter_fields:
+      artist_ids: Artist
+      album_ids: Album
+      customer_ids: Customer
+      invoice_ids: Invoice
+      playlist_id: Playlist
+      playlist_ids: Playlist
+      track_ids: Track
+    all_artists: All artists
+    apply_filter: Apply filter
+    remember_me: Remember me
+    dashboard_description: "Browse the music catalog and review store activity."
+    select_matches: "Select all %{count} results"
+    selection_limit: "Select up to %{count} records per operation."
+    clear_bulk_field: "Clear %{field}"
