@@ -1,10 +1,1 @@
-
-<div style='color: green'><%= notice %></div>
-
-<%= render 'shared/index_header', mode: 'card' %>
-
-<%= render 'shared/filter_form', filter_model: 'Track' %>
-
-<%= render 'shared/index_records', mode: 'card' %>
-
-<%= link_to translate('base.new_record', model: Track.model_name.human.downcase), new_track_path, class: 'btn btn-primary' %>
+<%= render "shared/workspace_index", model: Track, default_mode: "table" %>

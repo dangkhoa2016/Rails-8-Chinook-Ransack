@@ -27,14 +27,6 @@ export default class extends Controller {
     return this.element.querySelector('#advanced-filter');
   }
 
-  get simpleFilterCollapse() {
-    return this.element.querySelector('#simple-filter');
-  }
-
-  get toggleFilterCardsCollapse() {
-    return this.advancedFilterCollapse.querySelector('#toggle-filter-cards');
-  }
-
   get loadingDiv() {
     if (this.formTarget)
       return this.formTarget.querySelector('.filter-holder > .loading');
@@ -107,13 +99,12 @@ export default class extends Controller {
     this.waitForTemplateControllerConnected(() => {
       this.addTemplateChangeEvent();
     });
-    this.addEventHanleForCollapse();
     this.addFormSubmitEvent();
     this.initializeChoices();
+    this.noFiltersSelected?.classList.toggle("d-none", this.selectedFilters.length > 0);
     this.registerButtonEventHandlers();
+    this.element.addEventListener('btn-remove:removed', this.handleFilterRemoved);
 
-    this.toggleFilterCardsVisible();
-    this.toggleAdvancedFilterVisible();
 
     document.addEventListener('turbo:before-fetch-response', this.handleTurboBeforeFetchResponse);
     document.addEventListener('turbo:fetch-request-error', this.handleTurboRequestError);
@@ -121,6 +112,7 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.element.removeEventListener('btn-remove:removed', this.handleFilterRemoved);
     document.removeEventListener('turbo:before-fetch-response', this.handleTurboBeforeFetchResponse);
     document.removeEventListener('turbo:fetch-request-error', this.handleTurboRequestError);
     document.removeEventListener('turbo:before-stream-render', this.handleBeforeStreamRender);
@@ -135,12 +127,6 @@ export default class extends Controller {
     const elements = event.target.templateContent.querySelectorAll('[data-field-name]');
     if (elements.length === 0)
       return;
-
-    if (this.toggleFilterCardsCollapse && !this.toggleFilterCardsCollapse.classList.contains('show')) {
-      const button = this.advancedFilterCollapse.querySelector(`[data-bs-target='#toggle-filter-cards']`);
-      if (button)
-        button.click();
-    }
 
     elements.forEach(element => {
       const filter_name = element.getAttribute('data-field-name');
@@ -189,40 +175,27 @@ export default class extends Controller {
     }
   }
 
-  hasBetweenKey(key, field) {
-    return key.includes('_between_') && key.includes(field);
-  }
-
   modifySearchBetweenParams(searchParams) {
-    let entries = Array.from(searchParams.entries());
+    const ranges = new Map()
+    const result = new URLSearchParams()
 
-    const keys = ['created_at_or_updated_at_between', 'created_at_between', 'updated_at_between',
-      'number_of_tracks_between', 'number_of_invoices_between', 'number_of_invoice_lines_between',
-      'track_bytes_between', 'track_milliseconds_between', 'track_unit_price_between',
-      'bytes_between', 'milliseconds_between', 'unit_price_between',
-      'number_of_albums_between',
-    ];
-
-    keys.forEach(field => {
-      const indx = entries.findIndex(([key, value]) => this.hasBetweenKey(key, field));
-      if (indx !== -1) {
-        const arrDates = [];
-        const newEntries = [];
-        entries.forEach(([key, value]) => {
-          if (this.hasBetweenKey(key, field))
-            arrDates.push(value);
-          else
-            newEntries.push([key, value]);
-        });
-
-        if (arrDates.length > 0)
-          newEntries.splice(indx, 0, [field, arrDates.join(',')]);
-
-        entries = newEntries;
+    for (const [key, value] of searchParams) {
+      const match = key.match(/^(.+_between)_(from|to)$/)
+      if (!match) {
+        result.append(key, value)
+        continue
       }
-    });
 
-    return new URLSearchParams(entries);
+      const [, field, side] = match
+      const range = ranges.get(field) || { from: "", to: "" }
+      range[side] = value
+      ranges.set(field, range)
+    }
+
+    for (const [field, { from, to }] of ranges) {
+      if (from || to) result.set(field, [from, to].join(","))
+    }
+    return result
   }
 
   modifySearchIDArrayParams(searchParams) {
@@ -312,70 +285,7 @@ export default class extends Controller {
     this.clearInputs = this.clearInputs.bind(this);
     this.handleSelectedChange = this.handleSelectedChange.bind(this);
     this.handleBeforeStreamRender = this.handleBeforeStreamRender.bind(this);
-  }
-
-  toggleFilterCardsVisible(forceVisible = false) {
-    if (this.toggleFilterCardsCollapse) {
-      forceVisible = forceVisible || (this.application.filterCardsShow === true || this.application.filterCardsShow === undefined);
-      if (forceVisible)
-        this.toggleFilterCardsCollapse.classList.add('show');
-      else
-        this.toggleFilterCardsCollapse.classList.remove('show');
-    }
-  }
-
-  toggleAdvancedFilterVisible(forceHidden = null) {
-    if (!this.advancedFilterCollapse)
-      return;
-  
-    if (typeof forceHidden === 'undefined' || forceHidden === null) {
-      if (typeof this.application.advancedFilterShow === 'undefined' || this.application.advancedFilterShow === null)
-        forceHidden = this.selectedFilters.length === 0;
-      else
-        forceHidden = this.application.advancedFilterShow === false;
-    }
-
-    if (forceHidden) {
-      this.advancedFilterCollapse.classList.remove('show');
-      this.simpleFilterCollapse.classList.add('show');
-    } else {
-      this.advancedFilterCollapse.classList.add('show');
-      this.simpleFilterCollapse.classList.remove('show');
-
-      if (this.noFiltersSelected && this.selectedFilters.length === 0)
-        this.noFiltersSelected.classList.remove('d-none');
-    }
-  }
-
-  addEventHanleForCollapse() {
-    if (this.toggleFilterCardsCollapse) {
-      this.toggleFilterCardsCollapse.addEventListener('show.bs.collapse', (event) => {
-        this.application.filterCardsShow = true;
-      });
-
-      this.toggleFilterCardsCollapse.addEventListener('hide.bs.collapse', (event) => {
-        this.application.filterCardsShow = false;
-      });
-    }
-
-    if (this.advancedFilterCollapse) {
-      this.advancedFilterCollapse.addEventListener('show.bs.collapse', (event) => {
-        if (event.target !== this.advancedFilterCollapse)
-          return;
-
-        if (this.noFiltersSelected && this.selectedFilters.length === 0)
-          this.noFiltersSelected.classList.remove('d-none');
-
-        this.application.advancedFilterShow = true;
-      });
-
-      this.advancedFilterCollapse.addEventListener('hide.bs.collapse', (event) => {
-        if (event.target !== this.advancedFilterCollapse)
-          return;
-
-        this.application.advancedFilterShow = false;
-      });
-    }
+    this.handleFilterRemoved = this.handleFilterRemoved.bind(this);
   }
 
   registerButtonEventHandlers() {
@@ -386,17 +296,12 @@ export default class extends Controller {
       });
     }
 
-    if (this.btnRemoveOutlets.length > 0) {
-      this.btnRemoveOutlets.forEach(controller => {
-        controller.element.addEventListener('btn-remove:removed', (event) => {
-          this.toggleFilterStatus(event.detail.value, false);
-          this.choices.refresh();
+  }
 
-          if (this.noFiltersSelected && this.selectedFilters.length === 0)
-            this.noFiltersSelected.classList.remove('d-none');
-        });
-      });
-    }
+  handleFilterRemoved(event) {
+    this.toggleFilterStatus(event.detail.value, false);
+    this.choices?.refresh();
+    this.noFiltersSelected?.classList.toggle("d-none", this.selectedFilters.length > 0);
   }
 
   handleTurboRequestError(event) {
@@ -471,9 +376,7 @@ export default class extends Controller {
     if (!this.selectTarget)
       return;
 
-    const selectOption = this.selectTarget.selectedOptions[0];
-    if (selectOption)
-      selectOption.disabled = true;
+    Array.from(this.selectTarget.selectedOptions).forEach(option => { option.disabled = true; });
 
     this.choices.refresh();
   }

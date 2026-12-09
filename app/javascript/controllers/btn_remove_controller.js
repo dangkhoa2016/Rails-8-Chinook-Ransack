@@ -12,7 +12,12 @@ export default class extends Controller {
   connect() {
     // console.log('BtnRemoveController connected', this, this.element);
     this.element.classList.add('btn-remove-filter', 'position-absolute');
-    this.element.addEventListener('click', this.removeElement.bind(this));
+    this.removeElement = this.removeElement.bind(this);
+    this.element.addEventListener('click', this.removeElement);
+  }
+
+  disconnect() {
+    this.element.removeEventListener('click', this.removeElement);
   }
 
   removeElement(event) {
@@ -21,13 +26,13 @@ export default class extends Controller {
       return;
     }
 
-    if (this.rootElement) {
-      this.rootElement.remove();
-
-      this.element.dispatchEvent(new CustomEvent('btn-remove:removed', {
-        detail: { value: this.rootElement },
-        bubbles: false,
-        composed: true
+    const root = this.rootElement;
+    if (root) {
+      const parent = root.parentElement;
+      root.remove();
+      parent?.dispatchEvent(new CustomEvent('btn-remove:removed', {
+        detail: { value: root },
+        bubbles: true
       }));
     }
   }

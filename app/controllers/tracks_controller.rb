@@ -18,7 +18,7 @@ class TracksController < ApplicationController
       end
     end
 
-    render_index
+    render_index("table")
   end
 
   def json_list_for_select_element
@@ -110,7 +110,7 @@ class TracksController < ApplicationController
 
 
     def model_query
-      query = Track.includes(:album, :media_type, :genre)
+      query = Track.includes(:artist, :album, :media_type, :genre)
       if is_sort_by_invoice_lines_count?
         query = query.left_joins(:invoice_lines).group('tracks.id')
       end

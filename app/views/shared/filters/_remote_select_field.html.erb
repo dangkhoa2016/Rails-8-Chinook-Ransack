@@ -13,6 +13,13 @@
 %>
 
 <%= render 'shared/filter_card', id: id, name: name, template: template do %>
+  <% if controller_name == 'albums' && name == 'artist_ids' %>
+    <div data-controller="choices" data-choices-close-on-select-value="true">
+      <%= label_tag name, t('workspace.filter_fields.artist_ids'), class: 'form-label' %>
+      <%= select_tag name, options_for_select(Artist.order(:name).pluck(:name, :id), Array(value).map(&:to_s)),
+            multiple: true, class: 'form-select', data: { choices_target: 'select', placeholder: t('workspace.all_artists') } %>
+    </div>
+  <% else %>
   <div class=''
     data-controller='choices-remote-data'
     data-choices-remote-data-load-data-on-start-value='false'
@@ -26,4 +33,5 @@
       }
     %>
   </div>
+  <% end %>
 <% end %>
