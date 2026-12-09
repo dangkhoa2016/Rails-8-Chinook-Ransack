@@ -1,37 +1,30 @@
 <!DOCTYPE html>
-<html>
+<html lang="<%= I18n.locale %>">
   <head>
-    <title>Rails Chinook Ransack</title>
-    <meta name='viewport' content='width=device-width,initial-scale=1'>
-    <meta name='turbo-prefetch' content='false'>
-
+    <title><%= t("workspace.brand") %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="turbo-prefetch" content="false">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-
-    <%= stylesheet_link_tag 'application', 'data-turbo-track': 'reload' unless Rails.env.test? %>
-    <%= javascript_importmap_tags unless Rails.env.test? %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" if !Rails.env.test? || ENV["CHINOOK_SYSTEM_TEST"] == "1" %>
+    <%= javascript_importmap_tags if !Rails.env.test? || ENV["CHINOOK_SYSTEM_TEST"] == "1" %>
   </head>
-
   <body>
-    <%= render 'layouts/header' %>
-    <div class='container-fluid my-3'>
-      <% if notice.present? %>
-        <div class="alert alert-success alert-dismissible fade show mx-3" role="alert">
-          <%= notice %>
-          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-      <% end %>
-      <% if alert.present? %>
-        <div class="alert alert-warning alert-dismissible fade show mx-3" role="alert">
-          <%= alert %>
-          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-      <% end %>
-      <div class='row px-3' data-rails-controller='<%= controller_name %>'>
+    <a class="visually-hidden-focusable workspace-skip" href="#main-content"><%= t("workspace.skip_navigation") %></a>
+    <%= render "layouts/header" %>
+    <div class="<%= user_signed_in? ? 'workspace-shell' : 'workspace-guest' %>">
+      <%= render "layouts/sidebar" if user_signed_in? %>
+      <main id="main-content" class="workspace-main" data-rails-controller="<%= controller_name %>">
+        <% flash.each do |type, message| %>
+          <div class="alert <%= type == 'notice' ? 'alert-success' : 'alert-warning' %> alert-dismissible fade show"
+               role="<%= type == 'notice' ? 'status' : 'alert' %>">
+            <%= message %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<%= t('actions.close') %>"></button>
+          </div>
+        <% end %>
         <%= yield %>
-      </div>
+      </main>
     </div>
-
-    <%= render 'layouts/modals' %>
+    <%= render "layouts/modals" if user_signed_in? %>
   </body>
 </html>

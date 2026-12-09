@@ -1,3 +1,37 @@
+<div class="workspace-title">
+  <div>
+    <h1><%= t("home.index.title") %></h1>
+    <p class="text-secondary mb-0"><%= t("workspace.dashboard_description") %></p>
+  </div>
+  <%= link_to t("workspace.browse_albums"), albums_path, class: "btn btn-primary" %>
+</div>
 
-<h1>Home#index</h1>
+<div class="workspace-metrics">
+  <% { Album => albums_path, Track => tracks_path, Customer => customers_path, Invoice => invoices_path }.each do |model, path| %>
+    <% stat = @table_stats.find { |item| item[:model] == model } %>
+    <%= link_to path, class: "workspace-panel workspace-metric" do %>
+      <span><%= workspace_model_label(model) %></span>
+      <strong><%= number_with_delimiter(stat[:count]) %></strong>
+      <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+    <% end %>
+  <% end %>
+</div>
 
+<div class="workspace-insights">
+  <%= render "home/chart", title: t("workspace.invoice_months"), data: @invoice_months,
+             caption: t("workspace.sample_period"), destination: invoices_path, currency: true %>
+  <%= render "home/chart", title: t("workspace.top_genres"), data: @top_genres,
+             caption: nil, destination: genres_path %>
+</div>
+
+<details class="workspace-panel workspace-directory">
+  <summary><%= t("home.index.stats.title") %></summary>
+  <ul class="list-group list-group-flush">
+    <% @table_stats.each do |stat| %>
+      <li class="list-group-item d-flex justify-content-between gap-3">
+        <%= link_to stat[:label], polymorphic_path(stat[:model]) %>
+        <%= number_with_delimiter(stat[:count]) %>
+      </li>
+    <% end %>
+  </ul>
+</details>
