@@ -1,0 +1,144 @@
+require "test_helper"
+
+class WorkspaceTest < ActionDispatch::IntegrationTest
+  test "album results and export use the same filter and sort" do
+    sign_in_regular_user
+    artist = artists(:metallica)
+    query = { q: "Album", artist_ids: [artist.id], sort: "title", direction: "asc" }
+
+    get albums_path, params: query
+    assert_response :success
+    assert_select ".workspace-record h2", text: "Black Album", count: 1
+    assert_select ".workspace-record h2", text: "Back in Black", count: 0
+
+    get albums_path, params: query.merge(export: "csv")
+    assert_response :success
+    assert_equal "text/csv", response.media_type
+    assert_equal(["Black Album"], CSV.parse(response.body, headers: true).map { |row| row["title"] })
+  end
+
+  test "CSV keeps sorted rows and escapes spreadsheet formulas across batches" do
+    sign_in_regular_user
+    album = albums(:black_album)
+    titles = Array.new(501, "Zebra Batch") + ["=Batch", "Alpha Batch"]
+    Album.insert_all!(titles.reverse.map { |title| { title: title, artist_id: album.artist_id } })
+
+    get albums_path, params: {
+      export: "csv", q: "Batch", sort: "title", direction: "desc"
+    }
+
+    assert_response :success
+    assert_match "attachment", response.headers["Content-Disposition"]
+    assert_match "albums.csv", response.headers["Content-Disposition"]
+    rows = CSV.parse(response.body, headers: true)
+    assert_equal titles[0...501] + ["Alpha Batch", "'=Batch"], rows.pluck("title")
+    assert_equal rows[0...501].pluck("id").map(&:to_i).sort, rows[0...501].pluck("id").map(&:to_i)
+  end
+
+  test "saved views belong to the signed in user" do
+    sign_in_regular_user
+    post saved_views_path, params: { saved_view: { resource: "albums", name: "My albums", query_string: "q=Black&sort=title" } }
+    assert_redirected_to "/albums?q=Black&sort=title"
+    view = users(:regular_user).saved_views.find_by!(name: "My albums")
+
+    sign_in_admin
+    get albums_path
+
+    assert_select ".workspace-saved-views a", text: "My albums", count: 0
+    assert_no_difference("SavedView.count") { delete saved_view_path(view) }
+  end
+
+  test "regular users can browse but bulk changes require an admin" do
+    sign_in_regular_user
+    album = albums(:black_album)
+
+    get albums_path
+    assert_response :success
+    assert_select "[data-workspace-selection-target='toolbar']", count: 0
+
+    assert_no_difference("AuditEvent.count") do
+      post bulk_actions_albums_bulk_edit_index_path, params: { picked_ids: album.id, album: { title: "Other title" } }
+    end
+
+    assert_redirected_to root_path
+    assert_equal "Black Album", album.reload.title
+  end
+
+  test "admin bulk edits are atomic and recorded in the activity log" do
+    sign_in_admin
+
+    album = albums(:black_album)
+    assert_difference("AuditEvent.count", 1) do
+      post bulk_actions_albums_bulk_edit_index_path, params: { picked_ids: album.id, album: { title: "New title" } }
+    end
+
+    assert_response :success
+    assert_equal "New title", album.reload.title
+    assert_equal ["title"], AuditEvent.last.changed_fields
+    assert_equal users(:admin_user), AuditEvent.last.user
+
+    get audit_events_path
+    assert_response :success
+    assert_select "td", /Album #/
+  end
+  test "track table is default and sortable headers retain the current filters" do
+    sign_in_regular_user
+    genre = genres(:metal)
+    get tracks_path, params: { genre_ids: genre.id, sort: "name", direction: "asc" }
+    assert_response :success
+    assert_select ".workspace-table tbody tr", count: Track.where(genre: genre).count
+    assert_select "th[aria-sort='ascending'] a" do |links|
+      query = Rack::Utils.parse_nested_query(URI.parse(links.first["href"]).query)
+      assert_equal genre.id.to_s, query["genre_ids"]
+      assert_equal "desc", query["direction"]
+    end
+    assert_select ".workspace-filter-count", text: "1"
+    assert_select ".workspace-more-menu a", text: "Export CSV"
+    assert_select "#workspace-advanced .advanced-form"
+    get tracks_path, params: { mode: "card" }
+    assert_select ".workspace-card-grid"
+  end
+
+  test "dashboard genre links open the corresponding filtered track list" do
+    sign_in_regular_user
+    get root_path
+    assert_response :success
+    links = assert_select ".workspace-chart a", text: "Metal"
+    get links.first["href"]
+    assert_response :success
+    assert_select ".workspace-table tbody tr", count: Track.where(genre: genres(:metal)).count
+  end
+
+  test "album cards expose metadata and admin actions without repeated edit links" do
+    sign_in_admin
+    get albums_path, params: { q: "Black Album" }
+    assert_response :success
+    assert_select ".workspace-album h2", text: "Black Album"
+    assert_select ".workspace-album-artist", text: "Metallica"
+    assert_select ".workspace-album-count", text: /2 tracks/
+    assert_select ".workspace-record-actions .dropdown-item", text: "Edit"
+  end
+
+  test "Vietnamese album results support singular counts" do
+    sign_in_regular_user
+    album = albums(:master_of_puppets)
+    assert_equal 1, album.tracks.count
+    get albums_path, params: { locale: "vi", q: album.title }
+    assert_response :success
+    assert_select ".workspace-album-count", text: /1 bài hát/
+    assert_select ".workspace-title p", text: /1 kết quả/
+  end
+
+  test "Vietnamese track headers and dollar amounts retain their meaning" do
+    sign_in_regular_user
+    get tracks_path, params: { locale: "vi" }
+    assert_response :success
+    assert_select "th", text: "Nghệ sĩ"
+    assert_select "th", text: /Thời lượng/
+    assert_select ".workspace-table td", text: /0,99 \$/
+    get root_path, params: { locale: "vi" }
+    assert_response :success
+    assert_select ".workspace-chart-label strong", text: /\d,\d{2} \$/
+  end
+
+end
