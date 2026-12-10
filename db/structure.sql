@@ -32,11 +32,6 @@ CREATE TABLE IF NOT EXISTS "playlists" ("id" integer PRIMARY KEY AUTOINCREMENT N
 CREATE INDEX "index_playlists_on_created_at" ON "playlists" ("created_at");
 CREATE INDEX "index_playlists_on_name" ON "playlists" ("name");
 CREATE INDEX "index_playlists_on_updated_at" ON "playlists" ("updated_at");
-CREATE TABLE IF NOT EXISTS "users" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "email" varchar DEFAULT '' NOT NULL, "encrypted_password" varchar DEFAULT '' NOT NULL, "reset_password_token" varchar, "reset_password_sent_at" datetime(6), "remember_created_at" datetime(6), "sign_in_count" integer DEFAULT 0 NOT NULL, "current_sign_in_at" datetime(6), "last_sign_in_at" datetime(6), "current_sign_in_ip" varchar, "last_sign_in_ip" varchar, "failed_attempts" integer DEFAULT 0 NOT NULL, "unlock_token" varchar, "locked_at" datetime(6), "role" varchar DEFAULT 'user' NOT NULL, "name" varchar, "created_at" datetime(6) NOT NULL, "updated_at" datetime(6) NOT NULL);
-CREATE UNIQUE INDEX "index_users_on_email" ON "users" ("email");
-CREATE UNIQUE INDEX "index_users_on_reset_password_token" ON "users" ("reset_password_token");
-CREATE INDEX "index_users_on_role" ON "users" ("role");
-CREATE UNIQUE INDEX "index_users_on_unlock_token" ON "users" ("unlock_token");
 CREATE TABLE IF NOT EXISTS "albums" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "title" varchar DEFAULT NULL, "artist_id" integer DEFAULT NULL, "created_at" datetime(6) NOT NULL, "updated_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_124a79559a"
 FOREIGN KEY ("artist_id")
   REFERENCES "artists" ("id")
@@ -153,7 +148,31 @@ CREATE TRIGGER index_track_name_after_update AFTER UPDATE OF id, name ON tracks 
   INSERT INTO track_names_fts(track_names_fts, rowid, name) VALUES ('delete', old.id, old.name);
   INSERT INTO track_names_fts(rowid, name) VALUES (new.id, new.name);
 END;
+CREATE TABLE IF NOT EXISTS "roles" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "key" varchar NOT NULL, "name" varchar NOT NULL, "description" varchar, "created_at" datetime(6) NOT NULL, "updated_at" datetime(6) NOT NULL);
+CREATE UNIQUE INDEX "index_roles_on_key" ON "roles" ("key");
+CREATE TABLE IF NOT EXISTS "permissions" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "key" varchar NOT NULL, "created_at" datetime(6) NOT NULL, "updated_at" datetime(6) NOT NULL);
+CREATE UNIQUE INDEX "index_permissions_on_key" ON "permissions" ("key");
+CREATE TABLE IF NOT EXISTS "role_permissions" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "role_id" integer NOT NULL, "permission_id" integer NOT NULL, "created_at" datetime(6) NOT NULL, "updated_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_60126080bd"
+FOREIGN KEY ("role_id")
+  REFERENCES "roles" ("id")
+, CONSTRAINT "fk_rails_439e640a3f"
+FOREIGN KEY ("permission_id")
+  REFERENCES "permissions" ("id")
+);
+CREATE INDEX "index_role_permissions_on_role_id" ON "role_permissions" ("role_id");
+CREATE INDEX "index_role_permissions_on_permission_id" ON "role_permissions" ("permission_id");
+CREATE UNIQUE INDEX "index_role_permissions_on_role_id_and_permission_id" ON "role_permissions" ("role_id", "permission_id");
+CREATE TABLE IF NOT EXISTS "users" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "email" varchar DEFAULT '' NOT NULL, "encrypted_password" varchar DEFAULT '' NOT NULL, "reset_password_token" varchar, "reset_password_sent_at" datetime(6), "remember_created_at" datetime(6), "sign_in_count" integer DEFAULT 0 NOT NULL, "current_sign_in_at" datetime(6), "last_sign_in_at" datetime(6), "current_sign_in_ip" varchar, "last_sign_in_ip" varchar, "failed_attempts" integer DEFAULT 0 NOT NULL, "unlock_token" varchar, "locked_at" datetime(6), "role" varchar DEFAULT 'user' NOT NULL, "name" varchar, "created_at" datetime(6) NOT NULL, "updated_at" datetime(6) NOT NULL, "session_revision" varchar DEFAULT '' NOT NULL, CONSTRAINT "fk_rails_b75cce3e9e"
+FOREIGN KEY ("role")
+  REFERENCES "roles" ("key")
+);
+CREATE UNIQUE INDEX "index_users_on_email" ON "users" ("email");
+CREATE UNIQUE INDEX "index_users_on_reset_password_token" ON "users" ("reset_password_token");
+CREATE INDEX "index_users_on_role" ON "users" ("role");
+CREATE UNIQUE INDEX "index_users_on_unlock_token" ON "users" ("unlock_token");
 INSERT INTO "schema_migrations" (version) VALUES
+('20261212000001'),
+('20261212000000'),
 ('20261211000200'),
 ('20261211000100'),
 ('20261211000000'),

@@ -24,7 +24,7 @@ Devise.setup do |config|
   # Configure the e-mail address which will be shown in Devise::Mailer,
   # note that it will be overwritten if you use your own mailer class
   # with default "from" parameter.
-  config.mailer_sender = 'please-change-me-at-config-initializers-devise@example.com'
+  config.mailer_sender = ENV.fetch("CHINOOK_MAILER_SENDER", "please-change-me-at-config-initializers-devise@example.com")
 
   # Configure the class responsible to send e-mails.
   # config.mailer = 'Devise::Mailer'
@@ -178,7 +178,7 @@ Devise.setup do |config|
 
   # ==> Configuration for :validatable
   # Range for password length.
-  config.password_length = 6..128
+  config.password_length = Rails.env.production? ? (12..128) : (6..128)
 
   # Email regex used to validate email formats. It simply asserts that
   # one (and only one) @ exists in the given string. This is mainly
@@ -193,7 +193,8 @@ Devise.setup do |config|
   # ==> Configuration for :lockable
   config.lock_strategy = :failed_attempts
   config.unlock_keys = [:email]
-  config.unlock_strategy = :both
+  # An unconfigured production mailer must not break the timed lockout recovery.
+  config.unlock_strategy = Rails.env.production? && ENV["CHINOOK_MAILER_HOST"].blank? ? :time : :both
   config.maximum_attempts = 5
   config.unlock_in = 1.hour
   config.last_attempt_warning = true

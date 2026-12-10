@@ -93,6 +93,7 @@
       </span>
       <button type="button" class="btn btn-sm btn-outline-secondary" data-action="workspace-selection#clear"><%= t("workspace.clear_selection") %></button>
       <% { bulk_edit: "base.bulk_edit", bulk_destroy: "base.bulk_delete" }.each do |action, label| %>
+        <% next unless action == :bulk_edit ? policy(model).bulk_update? : policy(model).bulk_destroy? %>
         <%= form_with url: polymorphic_path([:new, :bulk_actions, model.model_name.plural.to_sym, action]),
                       method: :get, data: { turbo: false } do %>
           <%= hidden_field_tag :picked_ids, "", data: { workspace_selection_target: "ids" } %>

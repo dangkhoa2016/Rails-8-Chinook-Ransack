@@ -1,0 +1,66 @@
+vi:
+  administration:
+    users: Người dùng
+    roles: Vai trò
+    permissions: Quyền hạn
+    demo_data: Khôi phục dữ liệu mẫu
+    users_description: Quản lý tài khoản và gán vai trò.
+    roles_description: Cấu hình quyền thao tác danh mục và cửa hàng.
+    permissions_description: Xem quyền có hiệu lực. Chỉnh sửa vai trò để thay đổi các quyền có thể cấp.
+    role: Vai trò
+    status: Trạng thái
+    active: Hoạt động
+    locked: Đã khóa
+    last_sign_in: Đăng nhập gần nhất
+    no_users: Không tìm thấy người dùng.
+    new_user: Người dùng mới
+    new_role: Vai trò mới
+    name: Tên
+    key: Mã
+    description: Mô tả
+    save: Lưu
+    saved: Đã lưu thay đổi.
+    removed: Đã xóa bản ghi.
+    lock: Khóa tài khoản
+    unlock: Mở khóa tài khoản
+    lock_confirm: "Khóa tài khoản “%{name}”?"
+    remove_confirm: "Xóa vĩnh viễn “%{name}”?"
+    user_details: Chi tiết người dùng
+    all_activity: Toàn bộ nhật ký
+    account_activity_hint: Các thao tác do người dùng thực hiện và các thay đổi quản trị đối với tài khoản này.
+    account_actions: Thao tác tài khoản
+    effective_permissions: Quyền có hiệu lực
+    last_admin: Phải duy trì ít nhất một quản trị viên hoạt động. Bạn không thể xóa hoặc khóa tài khoản của mình tại đây.
+    protected_role: Vai trò này được bảo vệ hoặc đang được gán cho người dùng.
+    fixed_access_hint: Mọi vai trò đăng nhập đều có quyền đọc, xuất CSV và lưu góc nhìn cá nhân. Viewer mặc định không có quyền ghi; quản trị viên có thể cấu hình quyền ghi. Quyền Administrator được bảo vệ. Chọn tất cả chỉ áp dụng cho quyền có thể chỉnh sửa.
+    user_count: "%{count} người dùng"
+    permission_count: "%{count} quyền"
+    allowed: Cho phép
+    denied: Không cho phép
+    check_all: Chọn tất cả quyền có thể chỉnh sửa
+    check_entity: Chọn tất cả trong nhóm
+    permission_groups:
+      workspace: Không gian làm việc
+      users: Người dùng
+      roles: Vai trò
+      permissions: Quyền hạn
+      audit_events: Nhật ký thao tác
+      demo_data: Dữ liệu mẫu
+    operations:
+      read: Đọc / xem
+      export: Xuất CSV
+      saved_views: Góc nhìn đã lưu
+      manage: Quản lý
+      reset: Khôi phục
+      create: Tạo
+      update: Sửa
+      destroy: Xóa
+      bulk_update: Sửa hàng loạt
+      bulk_destroy: Xóa hàng loạt
+    demo_description: Khôi phục danh mục và cửa hàng Chinook về dữ liệu gốc.
+    current_counts: Số bản ghi hiện tại
+    preserve_hint: Giữ nguyên tài khoản, vai trò, quyền hạn, góc nhìn đã lưu và nhật ký thao tác.
+    reset_warning: Mọi thay đổi và bản ghi mới trong danh mục và cửa hàng sẽ bị mất.
+    reset_confirm: "Khôi phục toàn bộ dữ liệu danh mục và cửa hàng về dữ liệu mẫu gốc? Không thể hoàn tác."
+    reset_done: Đã khôi phục dữ liệu mẫu.
+    reset_failed: Không thể khôi phục dữ liệu mẫu.

@@ -1,0 +1,4 @@
+<% Permission::KEYS.each do |key| %>
+<%= key.tr(".", "_") %>:
+  key: <%= key %>
+<% end %>

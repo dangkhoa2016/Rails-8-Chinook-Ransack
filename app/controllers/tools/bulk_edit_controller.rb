@@ -9,7 +9,7 @@ module Tools
 
       model_class = model_name.safe_constantize
       return invalid_request("Invalid model") unless WorkspaceCatalog.models.value?(model_class)
-      authorize model_class, :update?
+      authorize model_class, :bulk_update?
       fields &= model_class.column_names + model_class.reflect_on_all_associations(:belongs_to).map { |association| association.name.to_s }
       fields -= %w[id]
 

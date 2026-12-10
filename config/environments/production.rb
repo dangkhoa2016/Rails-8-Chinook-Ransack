@@ -73,6 +73,9 @@ Rails.application.configure do
   # config.active_job.queue_name_prefix = "rails_chinook_ransack_production"
 
   config.action_mailer.perform_caching = false
+  if ENV["CHINOOK_MAILER_HOST"].present?
+    config.action_mailer.default_url_options = { host: ENV.fetch("CHINOOK_MAILER_HOST"), protocol: "https" }
+  end
 
   # Ignore bad email addresses and do not raise email delivery errors.
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.
@@ -89,10 +92,8 @@ Rails.application.configure do
   config.active_record.dump_schema_after_migration = false
 
   # Enable DNS rebinding protection and other `Host` header attacks.
-  # config.hosts = [
-  #   "example.com",     # Allow requests from example.com
-  #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`
-  # ]
+  config.hosts = ["localhost", "127.0.0.1", "[::1]"] +
+    ENV.fetch("CHINOOK_ALLOWED_HOSTS", "").split(",").map(&:strip).reject(&:empty?)
   # Skip DNS rebinding protection for the default health check endpoint.
   # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 end

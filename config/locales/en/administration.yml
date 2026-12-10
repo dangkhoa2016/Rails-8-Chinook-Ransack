@@ -1,0 +1,66 @@
+en:
+  administration:
+    users: Users
+    roles: Roles
+    permissions: Permissions
+    demo_data: Reset demo data
+    users_description: Manage accounts and assign access roles.
+    roles_description: Configure access to catalog and store operations.
+    permissions_description: Review effective permissions. Edit a role to change its assignable permissions.
+    role: Role
+    status: Status
+    active: Active
+    locked: Locked
+    last_sign_in: Last sign-in
+    no_users: No users found.
+    new_user: New user
+    new_role: New role
+    name: Name
+    key: Key
+    description: Description
+    save: Save
+    saved: Changes saved.
+    removed: Record removed.
+    lock: Lock account
+    unlock: Unlock account
+    lock_confirm: "Lock the account “%{name}”?"
+    remove_confirm: "Permanently remove “%{name}”?"
+    user_details: User details
+    all_activity: All activity
+    account_activity_hint: Actions performed by this user and administrative changes to this account.
+    account_actions: Account actions
+    effective_permissions: Effective permissions
+    last_admin: At least one active administrator must remain. You cannot remove or lock your own account here.
+    protected_role: This role is protected or assigned to users.
+    fixed_access_hint: All signed-in roles retain read access, CSV exports and personal saved views. Viewer has no write grants by default; administrators can configure its write grants. Administrator permissions are protected. Check all controls affect editable permissions only.
+    user_count: "%{count} users"
+    permission_count: "%{count} permissions"
+    allowed: Allowed
+    denied: Denied
+    check_all: Check all editable permissions
+    check_entity: Check all in this group
+    permission_groups:
+      workspace: Workspace
+      users: Users
+      roles: Roles
+      permissions: Permissions
+      audit_events: Activity log
+      demo_data: Demo data
+    operations:
+      read: Read / view
+      export: Export CSV
+      saved_views: Saved views
+      manage: Manage
+      reset: Reset
+      create: Create
+      update: Update
+      destroy: Delete
+      bulk_update: Bulk update
+      bulk_destroy: Bulk delete
+    demo_description: Restore the original Chinook catalog and store data.
+    current_counts: Current record counts
+    preserve_hint: User accounts, roles, permissions, saved views and activity history are preserved.
+    reset_warning: All changes and newly created catalog and store records will be lost.
+    reset_confirm: "Reset all catalog and store data to the original sample dataset? This cannot be undone."
+    reset_done: Demo data restored.
+    reset_failed: Demo data could not be restored.

@@ -4,6 +4,17 @@ class Users::RegistrationsController < Devise::RegistrationsController
   before_action :configure_sign_up_params, only: [:create]
   before_action :configure_account_update_params, only: [:update]
 
+  def destroy
+    User.transaction do
+      resource.reload
+      if resource.last_active_administrator?
+        redirect_to edit_user_registration_path, alert: t("administration.last_admin"), status: :see_other
+      else
+        super
+      end
+    end
+  end
+
   private
 
   def configure_sign_up_params

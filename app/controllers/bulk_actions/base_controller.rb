@@ -30,7 +30,7 @@ class BulkActions::BaseController < ApplicationController
   private
 
   def authorize_bulk_action
-    authorize model, controller_name == "bulk_destroy" ? :destroy? : :update?
+    authorize model, controller_name == "bulk_destroy" ? :bulk_destroy? : :bulk_update?
   end
 
   def bulk_action_create_path
