@@ -8,7 +8,9 @@ Bundler.require(*Rails.groups)
 module RailsChinookRansack
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
-    config.load_defaults 7.1
+    config.load_defaults 8.1
+    # This catalog does not use image attachments or generated variants.
+    config.active_storage.variant_processor = :disabled
     config.active_record.schema_format = :sql
 
     # Please, add to the `ignore` list any other `lib` subdirectories that do

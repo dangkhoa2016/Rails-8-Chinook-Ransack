@@ -14,7 +14,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
     devise_parameter_sanitizer.permit(:account_update, keys: [:name])
   end
 
-  # Only admin can create new users (turn off self-registration)
+  # Self-registration accepts profile fields only; role is not user-controlled.
   def sign_up_params
     params.require(:user).permit(:name, :email, :password, :password_confirmation)
   end
