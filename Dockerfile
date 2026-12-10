@@ -2,7 +2,12 @@
 
 # Make sure RUBY_VERSION matches the Ruby version in .ruby-version and Gemfile
 ARG RUBY_VERSION=3.4.13
-FROM registry.docker.com/library/ruby:$RUBY_VERSION-slim as base
+FROM registry.docker.com/library/ruby:$RUBY_VERSION-slim AS base
+
+# Apply available distribution security updates to both build and runtime stages.
+RUN apt-get update -qq && \
+    apt-get upgrade --no-install-recommends -y && \
+    rm -rf /var/lib/apt/lists/* /var/cache/apt/archives
 
 # Rails app lives here
 WORKDIR /rails
@@ -11,20 +16,20 @@ WORKDIR /rails
 ENV RAILS_ENV="production" \
     BUNDLE_DEPLOYMENT="1" \
     BUNDLE_PATH="/usr/local/bundle" \
-    BUNDLE_WITHOUT="development"
+    BUNDLE_WITHOUT="development:test"
 
 
 # Throw-away build stage to reduce size of final image
 FROM node:22-bookworm-slim AS frontend
 
-FROM base as build
+FROM base AS build
 COPY --from=frontend /usr/local/bin/node /usr/local/bin/node
 COPY --from=frontend /opt/ /opt/
 RUN ln -s /opt/yarn-v1.22.22/bin/yarn /usr/local/bin/yarn
 
 # Install packages needed to build gems
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y build-essential git libvips libyaml-dev pkg-config
+    apt-get install --no-install-recommends -y build-essential git libyaml-dev pkg-config
 
 # Install application gems
 COPY Gemfile Gemfile.lock ./
@@ -39,7 +44,7 @@ COPY . .
 RUN bundle exec bootsnap precompile app/ lib/
 
 # Precompiling assets for production without requiring secret RAILS_MASTER_KEY
-RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
+RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile && rm -rf node_modules
 
 
 # Final stage for app image
@@ -47,7 +52,7 @@ FROM base
 
 # Install packages needed for deployment
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y curl sqlite3 libvips && \
+    apt-get install --no-install-recommends -y curl sqlite3 && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
 # Copy built artifacts: gems, application

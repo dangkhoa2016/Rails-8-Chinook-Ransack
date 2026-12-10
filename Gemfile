@@ -3,7 +3,7 @@ source "https://rubygems.org"
 ruby "3.4.13"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
-gem "rails", "~> 7.1.5"
+gem "rails", "~> 8.1.4", ">= 8.1.4.1"
 
 # The original asset pipeline for Rails [https://github.com/rails/sprockets-rails]
 gem "sprockets-rails"
@@ -36,7 +36,7 @@ gem 'pagy', '~> 9.3'
 gem "ransack", "~> 4.2"
 
 # Authentication [https://github.com/heartcombo/devise]
-gem "devise", "~> 4.9"
+gem "devise", "~> 5.0"
 
 # Authorization [https://github.com/varvet/pundit]
 gem "pundit", "~> 2.4"
@@ -83,7 +83,8 @@ end
 
 group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
-  gem "capybara"
+  # Upstream Chrome 158 session-reset fix (PR #2868); use the next fixed RubyGems release when available.
+  gem "capybara", git: "https://github.com/teamcapybara/capybara.git", ref: "2171fc39b83c8711bd7d9db84785e729f4c5f466"
   gem "selenium-webdriver"
   gem "simplecov", "~> 0.22", require: false
 end
@@ -91,5 +92,5 @@ end
 # CSV exports
 gem "csv", "~> 3.3"
 
-# Keep the JSON API compatible with Rails 7.1 and include security fixes.
+# Keep the JSON runtime within the supported 2.x API.
 gem "json", "~> 2.21", ">= 2.21.2"

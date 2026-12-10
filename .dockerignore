@@ -36,3 +36,12 @@
 /app/assets/builds/*
 !/app/assets/builds/.keep
 /public/assets
+
+# Exclude development-only files and documentation from the image context.
+/.github/
+/.vscode/
+/test/
+/manual/
+/screenshots/
+/README*.md
+/SCREENSHOTS*.md
