@@ -1,0 +1,5 @@
+<% Permission.editor_keys.each do |key| %>
+<%= key.tr(".", "_") %>:
+  role: editor
+  permission: <%= key.tr(".", "_") %>
+<% end %>

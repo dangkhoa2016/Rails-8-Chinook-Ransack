@@ -46,7 +46,7 @@ module WorkspaceHelper
   end
 
   def workspace_bulk_available?(model)
-    policy(model).update?
+    policy(model).bulk_update? || policy(model).bulk_destroy?
   end
 
   def workspace_record_path(record)

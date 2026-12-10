@@ -1,0 +1,9 @@
+admin:
+  key: admin
+  name: Administrator
+user:
+  key: user
+  name: Viewer
+editor:
+  key: editor
+  name: Editor

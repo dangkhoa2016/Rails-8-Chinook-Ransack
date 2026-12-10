@@ -73,6 +73,9 @@ Rails.application.configure do
   # config.active_job.queue_name_prefix = "rails_chinook_ransack_production"
 
   config.action_mailer.perform_caching = false
+  if ENV["CHINOOK_MAILER_HOST"].present?
+    config.action_mailer.default_url_options = { host: ENV.fetch("CHINOOK_MAILER_HOST"), protocol: "https" }
+  end
 
   # Ignore bad email addresses and do not raise email delivery errors.
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.

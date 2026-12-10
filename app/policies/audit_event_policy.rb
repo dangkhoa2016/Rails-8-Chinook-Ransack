@@ -1,3 +1,3 @@
 class AuditEventPolicy < ApplicationPolicy
-  def index? = user.admin?
+  def index? = user.has_permission?("audit_events.read")
 end
