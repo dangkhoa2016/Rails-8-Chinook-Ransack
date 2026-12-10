@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      RAILS_ENV: test
+      PARALLEL_WORKERS: 1
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - name: Lint Ruby and Rails code
+        run: bundle exec rubocop
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Install SQLite CLI
+        run: sudo apt-get install -y sqlite3
+      - name: Install frontend dependencies
+        run: |
+          npm install --global yarn@1.22.22
+          yarn install --frozen-lockfile
+      - name: Build frontend assets
+        run: yarn build:css
+      - name: Run Rails and browser tests with coverage
+        env:
+          COVERAGE: '1'
+          CHINOOK_SYSTEM_TEST: '1'
+          SKIP_CSS_BUILD: '1'
+        run: |
+          export CHROME_BIN="$(command -v google-chrome)"
+          bin/rails test "test/**/*_test.rb"
