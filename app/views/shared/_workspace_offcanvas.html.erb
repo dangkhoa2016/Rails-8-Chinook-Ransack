@@ -1,0 +1,9 @@
+<div class="offcanvas offcanvas-end workspace-offcanvas" tabindex="-1" id="<%= panel_id %>"
+     aria-labelledby="<%= panel_id %>-title" data-controller="workspace-offcanvas"
+     data-action="turbo:before-cache@document->workspace-offcanvas#close turbo:before-render@document->workspace-offcanvas#close">
+  <div class="offcanvas-header">
+    <h2 class="offcanvas-title h5 mb-0" id="<%= panel_id %>-title"><%= title %></h2>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="<%= t('actions.close') %>"></button>
+  </div>
+  <div class="offcanvas-body"><%= yield %></div>
+</div>

@@ -1,11 +1,18 @@
-<div class='col' id='<%= id %>' data-field-name='<%= name %>'<%= template.present? ? " data-template-name='#{template}'".html_safe : '' %>>
-  <div class='card'>
-    <div class='card-body px-2 pt-4 pb-3'>
-      <button type='button' data-controller='btn-remove'
-        data-btn-remove-element-to-remove-value='#<%= id %>'
-        class='btn-close' aria-label='<%= translate("actions.remove") %>'></button>
-
-      <%= yield %>
-    </div>
+<div class="col" id="<%= id %>" data-field-name="<%= name %>" data-template-name="<%= template %>">
+  <div class="card workspace-filter-card">
+    <details <%= "open" if template.blank? && !local_assigns[:collapsed] %> data-controller="filter-card"
+             data-filter-card-selected-label-value="<%= t("workspace.selected") %>"
+             data-action="change->filter-card#refresh input->filter-card#refresh">
+      <summary class="workspace-filter-summary">
+        <span><%= t(label) %></span>
+        <span class="text-secondary small workspace-filter-summary-value" data-filter-card-target="summary"></span>
+      </summary>
+      <div class="card-body">
+        <%= yield %>
+      </div>
+    </details>
+    <button type="button" data-controller="btn-remove"
+            data-btn-remove-element-to-remove-value="#<%= id %>"
+            class="btn-close" aria-label="<%= t("actions.remove") %>: <%= t(label) %>"></button>
   </div>
 </div>
