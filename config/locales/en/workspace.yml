@@ -1,5 +1,17 @@
 en:
   workspace:
+    matching_pages: "%{count} matching results across %{pages} page(s)"
+    selection_scope: "Selection scope"
+    select_none: "No selection"
+    select_page_count: "Select this page (%{count} records)"
+    select_matches_limit: "Selecting all matching results is available only for up to %{count} records. Refine your filters or select individual records."
+    custom_selection: "Custom selection — individual records selected."
+    edit_filter: "Edit filter: %{filter}"
+    filter_conditions: Conditions
+    expand_all: Expand all
+    collapse_all: Collapse all
+    language: Language
+    language_name: English
     navigation: Main navigation
     skip_navigation: Skip to content
     sign_in: Sign in
@@ -10,11 +22,16 @@ en:
     no_activity: No changes have been recorded yet.
     search_resource: "Search %{model}"
     filters: Filters
+    advanced_filters: Advanced filters
+    view_settings: View settings
+    sort_direction: Sort direction
+    apply_settings: Apply settings
     export_csv: Export CSV
     saved_views: Saved views
     view_name: View name
     save_view: Save this view
     view_saved: View saved.
+    remove_view_confirm: "Are you sure you want to remove the saved view “%{name}”?"
     selected: Selected
     clear_selection: Clear selection
     select_page: Select this page
@@ -34,14 +51,19 @@ en:
       other: "%{count} selected records"
     no_selection: Select at least one record.
     audit:
+      description: "Filter and export activity, plus create, update, delete and reset events."
+      empty_hint: "Filtered searches, exports and authorized changes will appear here. Plain browsing and imported sample data do not generate events."
       when: Time
       who: User
       action: Action
       record: Record
-      fields: Changed fields
+      fields: "Fields / filters"
       create: Created
+      reset: Reset
       update: Updated
       destroy: Deleted
+      filter: Filtered
+      export: Exported CSV
     choose_fields: "Choose fields"
     loading_fields: "Loading fields…"
     fields_failed: "Could not load fields. Try again."
@@ -59,7 +81,7 @@ en:
     apply_filter: Apply filter
     remember_me: Remember me
     dashboard_description: "Browse the music catalog and review store activity."
-    select_matches: "Select all %{count} results"
+    select_matches: "Select all matching results (%{count} records)"
     selection_limit: "Select up to %{count} records per operation."
     clear_bulk_field: "Clear %{field}"
     more_actions: More actions
@@ -69,3 +91,35 @@ en:
       other: "%{count} tracks"
     sample_date_range: "Chinook sample data · %{start} – %{finish}"
     duration: Duration
+    dark_mode: "Dark mode"
+    auth_description: "Manage the music catalog and store records in one workspace."
+    create_account: "Create Account"
+    sign_up: "Sign up"
+    forgot_password: "Forgot your password?"
+    log_in: "Log in"
+    full_name_hint: "Your full name"
+    choose_password: "Choose a password"
+    confirm_password: "Confirm your password"
+    password_minimum: "%{count} characters minimum"
+    edit_profile: "Edit Profile"
+    password_optional: "Leave blank if you do not want to change your password"
+    new_password: "New password"
+    password_required: "required to save changes"
+    save_changes: "Save changes"
+    danger_zone: "Danger Zone"
+    delete_account_description: "Permanently delete your account and all associated data."
+    delete_account: "Delete my account"
+    delete_account_confirm: "Are you sure you want to delete your account? This cannot be undone."
+    catalog_directory: "Catalog & store directory"
+    catalog_directory_description: "Explore each resource in the Chinook dataset."
+    reset_password: "Forgot Password"
+    reset_password_description: "Enter your email and we will send you reset instructions."
+    send_reset_instructions: "Send reset instructions"
+    change_password: "Change your password"
+    password_label: "Password"
+    password_confirmation_label: "Password confirmation"
+    current_password_label: "Current password"
+    unlock_instructions_link: "Didn't receive unlock instructions?"
+    confirmation_instructions_link: "Didn't receive confirmation instructions?"
+    resend_unlock: "Resend unlock instructions"
+    resend_confirmation: "Resend confirmation instructions"

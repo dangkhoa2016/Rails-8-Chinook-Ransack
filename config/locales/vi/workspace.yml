@@ -1,5 +1,17 @@
 vi:
   workspace:
+    matching_pages: "%{count} kết quả phù hợp trên %{pages} trang"
+    selection_scope: "Phạm vi lựa chọn"
+    select_none: "Không chọn bản ghi"
+    select_page_count: "Chọn trang này (%{count} bản ghi)"
+    select_matches_limit: "Chỉ có thể chọn tất cả kết quả khi có tối đa %{count} bản ghi. Hãy thu hẹp bộ lọc hoặc chọn từng bản ghi."
+    custom_selection: "Lựa chọn tùy chỉnh — đã chọn từng bản ghi."
+    edit_filter: "Chỉnh sửa bộ lọc: %{filter}"
+    filter_conditions: Điều kiện lọc
+    expand_all: Mở rộng tất cả
+    collapse_all: Thu gọn tất cả
+    language: Ngôn ngữ
+    language_name: Tiếng Việt
     navigation: Điều hướng chính
     skip_navigation: Đến nội dung chính
     sign_in: Đăng nhập
@@ -10,11 +22,16 @@ vi:
     no_activity: Chưa có thay đổi nào được ghi lại.
     search_resource: "Tìm %{model}"
     filters: Bộ lọc
+    advanced_filters: Bộ lọc nâng cao
+    view_settings: Cài đặt hiển thị
+    sort_direction: Hướng sắp xếp
+    apply_settings: Áp dụng cài đặt
     export_csv: Xuất CSV
     saved_views: Góc nhìn đã lưu
     view_name: Tên góc nhìn
     save_view: Lưu góc nhìn
     view_saved: Đã lưu góc nhìn.
+    remove_view_confirm: "Bạn có chắc muốn xóa góc nhìn đã lưu “%{name}”?"
     selected: Đã chọn
     clear_selection: Bỏ chọn
     select_page: Chọn trang này
@@ -34,14 +51,19 @@ vi:
       other: "Đã chọn %{count} bản ghi"
     no_selection: Hãy chọn ít nhất một bản ghi.
     audit:
+      description: "Nhật ký lọc, xuất dữ liệu, tạo, sửa, xóa và khôi phục."
+      empty_hint: "Các lần lọc, xuất dữ liệu và thay đổi có quyền thực hiện sẽ hiển thị tại đây. Việc xem thông thường và nhập dữ liệu mẫu không tạo nhật ký."
       when: Thời gian
       who: Người dùng
       action: Thao tác
       record: Bản ghi
-      fields: Trường thay đổi
+      fields: "Trường / bộ lọc"
       create: Đã tạo
+      reset: Khôi phục
       update: Đã cập nhật
       destroy: Đã xóa
+      filter: Đã lọc
+      export: Đã xuất CSV
     choose_fields: "Chọn trường"
     loading_fields: "Đang tải trường…"
     fields_failed: "Không tải được các trường. Hãy thử lại."
@@ -59,7 +81,7 @@ vi:
     apply_filter: Áp dụng bộ lọc
     remember_me: Ghi nhớ đăng nhập
     dashboard_description: "Duyệt danh mục nhạc và theo dõi hoạt động bán hàng."
-    select_matches: "Chọn tất cả %{count} kết quả"
+    select_matches: "Chọn tất cả kết quả phù hợp (%{count} bản ghi)"
     selection_limit: "Chọn tối đa %{count} bản ghi cho mỗi lần thao tác."
     clear_bulk_field: "Xóa giá trị trường %{field}"
     more_actions: Thêm thao tác
@@ -69,3 +91,35 @@ vi:
       other: "%{count} bài hát"
     sample_date_range: "Dữ liệu mẫu Chinook · %{start} – %{finish}"
     duration: Thời lượng
+    dark_mode: "Chế độ tối"
+    auth_description: "Quản lý danh mục nhạc và dữ liệu bán hàng trong cùng một không gian làm việc."
+    create_account: "Tạo tài khoản"
+    sign_up: "Đăng ký"
+    forgot_password: "Quên mật khẩu?"
+    log_in: "Đăng nhập"
+    full_name_hint: "Họ và tên"
+    choose_password: "Chọn mật khẩu"
+    confirm_password: "Xác nhận mật khẩu"
+    password_minimum: "Tối thiểu %{count} ký tự"
+    edit_profile: "Chỉnh sửa hồ sơ"
+    password_optional: "Để trống nếu không muốn đổi mật khẩu"
+    new_password: "Mật khẩu mới"
+    password_required: "bắt buộc để lưu thay đổi"
+    save_changes: "Lưu thay đổi"
+    danger_zone: "Thao tác nguy hiểm"
+    delete_account_description: "Xóa vĩnh viễn tài khoản và dữ liệu liên quan."
+    delete_account: "Xóa tài khoản của tôi"
+    delete_account_confirm: "Bạn có chắc muốn xóa tài khoản? Không thể hoàn tác."
+    catalog_directory: "Danh mục nhạc và dữ liệu bán hàng"
+    catalog_directory_description: "Truy cập từng nhóm dữ liệu trong bộ dữ liệu Chinook."
+    reset_password: "Quên mật khẩu"
+    reset_password_description: "Nhập email để nhận hướng dẫn đặt lại mật khẩu."
+    send_reset_instructions: "Gửi hướng dẫn đặt lại mật khẩu"
+    change_password: "Đổi mật khẩu"
+    password_label: "Mật khẩu"
+    password_confirmation_label: "Xác nhận mật khẩu"
+    current_password_label: "Mật khẩu hiện tại"
+    unlock_instructions_link: "Chưa nhận được hướng dẫn mở khóa?"
+    confirmation_instructions_link: "Chưa nhận được hướng dẫn xác nhận?"
+    resend_unlock: "Gửi lại hướng dẫn mở khóa"
+    resend_confirmation: "Gửi lại hướng dẫn xác nhận"
