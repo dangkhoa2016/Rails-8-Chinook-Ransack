@@ -38,6 +38,87 @@ class WorkspaceCatalogTest < ApplicationSystemTestCase
     assert_equal [artists(:metallica).id.to_s], find("select#artist_ids", visible: :all).value
   end
 
+  test "mobile header moves controls to a second row without wrapping the brand" do
+    window = current_window
+    original_size = window.size
+    login_as users(:admin_user), scope: :user
+    [320, 338, 360, 390, 414, 479, 480, 575, 768, 1400].each do |width|
+      window.resize_to(width, 900)
+      %w[en vi].each do |locale|
+        %w[light dark].each do |theme|
+          visit root_path(locale: locale)
+          page.execute_script("document.documentElement.dataset.bsTheme = arguments[0]", theme)
+          assert_selector ".workspace-brand", text: "Chinook Management"
+          assert_selector ".workspace-language-menu button[aria-label]"
+          assert_selector ".workspace-user-menu button[aria-label]"
+          assert page.evaluate_script(<<~JS), "#{width}px / #{locale} / #{theme}"
+            (() => {
+              const header = document.querySelector('.workspace-header')
+              const label = header.querySelector('.workspace-brand .lh-sm')
+              const range = document.createRange()
+              range.selectNodeContents(label)
+              const text = range.getBoundingClientRect()
+              const tools = header.lastElementChild.getBoundingClientRect()
+              const brand = header.firstElementChild.getBoundingClientRect()
+              const narrow = matchMedia("(max-width: 479.98px)").matches
+              const placement = narrow ? tools.top >= brand.bottom && text.right <= brand.right : text.right <= tools.left
+              return range.getClientRects().length === 1 &&
+                text.width > 0 && text.left >= 0 && placement &&
+                tools.right <= innerWidth &&
+                document.documentElement.scrollWidth <= innerWidth
+            })()
+          JS
+        end
+      end
+    end
+    window.resize_to(360, 844)
+    visit root_path(locale: "vi")
+    find("button[aria-controls='workspace-navigation']").click
+    assert_selector "#workspace-navigation.show"
+    find("#workspace-navigation .btn-close").click
+    find(".workspace-language-menu button").click
+    assert_selector ".workspace-language-menu .dropdown-menu.show"
+    click_link "English"
+    assert_selector "html[lang='en']", visible: :all
+    find(".workspace-user-menu > button").click
+    assert_selector ".workspace-user-menu .dropdown-menu.show"
+    find(".workspace-user-menu > button").click
+    visit tracks_path(locale: "en", mode: "table")
+    first("[data-workspace-selection-target='record']").check
+    assert_selector ".workspace-selection"
+    assert page.evaluate_script(<<~JS)
+      (() => {
+        const header = document.querySelector('.workspace-header')
+        const selection = document.querySelector('.workspace-selection')
+        return parseFloat(getComputedStyle(selection).top) >= header.getBoundingClientRect().height
+      })()
+    JS
+    logout(:user)
+    [320, 338, 360, 390, 414, 480].each do |width|
+      window.resize_to(width, 900)
+      %w[en vi].each do |locale|
+        visit new_user_session_path(locale: locale)
+        assert_selector ".workspace-sign-in[aria-label]"
+        assert page.evaluate_script(<<~JS), "guest #{width}px / #{locale}"
+          (() => {
+            const header = document.querySelector('.workspace-header')
+            const range = document.createRange()
+            range.selectNodeContents(header.querySelector('.workspace-brand .lh-sm'))
+            const brand = header.firstElementChild.getBoundingClientRect()
+            const tools = header.lastElementChild.getBoundingClientRect()
+            const text = range.getBoundingClientRect()
+            const narrow = matchMedia("(max-width: 479.98px)").matches
+            const placement = narrow ? tools.top >= brand.bottom && text.right <= brand.right : text.right <= tools.left
+            return range.getClientRects().length === 1 && placement &&
+              document.documentElement.scrollWidth <= innerWidth
+          })()
+        JS
+      end
+    end
+  ensure
+    window&.resize_to(*original_size) if original_size
+  end
+
   test "mobile navigation opens the catalog and retains the table preference in the URL" do
     login_as users(:regular_user), scope: :user
     window = current_window

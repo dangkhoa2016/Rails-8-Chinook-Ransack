@@ -491,10 +491,41 @@ button.workspace-filter-chip-label:hover, .workspace-filter-chip-remove:hover {
 
 .workspace-language-menu > button { white-space: nowrap; }
 @media (max-width: 575.98px) {
-  .workspace-header .workspace-user-name { display: none; }
+  .workspace-header .workspace-user-name,
+  .workspace-header .workspace-brand-icon { display: none; }
+  .workspace-header .workspace-brand {
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
   .workspace-header .workspace-user-menu > button,
   .workspace-header .workspace-language-menu > button { padding-inline: .45rem; }
-  .workspace-header .workspace-brand-icon { display: none; }
+}
+@media (max-width: 479.98px) {
+  .workspace-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: .375rem;
+    min-height: 6.25rem;
+    padding: .5rem .75rem;
+  }
+  .workspace-header > div:first-child { gap: .5rem !important; }
+  .workspace-header > div:last-child {
+    justify-content: flex-end;
+    gap: .5rem !important;
+  }
+  .workspace-header .workspace-brand { font-size: 1.1rem; }
+  .workspace-header button[aria-controls="workspace-navigation"],
+  .workspace-header .workspace-theme-toggle,
+  .workspace-header .workspace-user-menu > button,
+  .workspace-header .workspace-language-menu > button,
+  .workspace-header .workspace-sign-in {
+    min-height: 2.25rem;
+    flex-shrink: 0;
+  }
+  .workspace-header .workspace-theme-toggle { width: 2.25rem; }
+  .workspace-selection { top: 6.25rem; }
 }
 
 /* Advanced filters need more space than the other resource tools. */
