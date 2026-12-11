@@ -106,11 +106,21 @@ class WorkspaceCatalogTest < ApplicationSystemTestCase
     first("[data-workspace-selection-target='record']").check
     within ".workspace-selection" do
       assert_text "Selected 1"
-      click_button "Bulk delete"
+      click_button "Bulk actions"
     end
-    assert_text "Black Album"
-    assert_button "Bulk delete"
-    click_link "Back to results"
+    within("#workspace-bulk-actions") { click_button "Bulk delete" }
+    assert_selector "#workspace-bulk-modal.show"
+    assert_current_path albums_path(q: "Black Album")
+    within "#workspace-bulk-modal" do
+      assert_text "Black Album"
+      assert_text "Related records detected"
+      assert_selector "input[type=submit][disabled]", count: 1
+      assert_match(/\ADelete \d+ records\z/, find("input[type=submit][disabled]").value)
+      within(".modal-body") { click_button "Close", exact: true }
+    end
+    assert_no_selector "#workspace-bulk-modal.show"
+    assert_current_path albums_path(q: "Black Album")
+    assert Album.exists?(albums(:black_album).id)
     assert_field "Search Albums", with: "Black Album"
   end
 
@@ -119,13 +129,18 @@ class WorkspaceCatalogTest < ApplicationSystemTestCase
     visit albums_path(q: "Black Album")
     first("[data-workspace-selection-target='record']").check
     within ".workspace-selection" do
+      click_button "Bulk actions"
+    end
+    within("#workspace-bulk-actions") { click_button "Bulk update" }
+
+    assert_selector "#workspace-bulk-modal.show"
+    assert_current_path albums_path(q: "Black Album")
+    within "#workspace-bulk-modal" do
+      check "Title"
+      click_button "Show fields"
+      fill_in "Title", with: "Black Album Remastered"
       click_button "Bulk update"
     end
-
-    check "Title"
-    click_button "Show fields"
-    fill_in "Title", with: "Black Album Remastered"
-    click_button "Bulk update"
     assert_selector("[role='alert']", text: /success/i)
     assert_equal "Black Album Remastered", albums(:black_album).reload.title
   end

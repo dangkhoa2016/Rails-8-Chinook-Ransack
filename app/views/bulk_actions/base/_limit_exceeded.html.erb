@@ -1,2 +1,4 @@
+<%= turbo_frame_tag "workspace-bulk-frame" do %>
 <h1><%= t("workspace.selection_limit", count: @limit) %></h1>
-<%= link_to t("workspace.back_to_results"), workspace_return_path(model), class: "btn btn-outline-secondary" %>
+<%= render "bulk_actions/base/close_or_return" %>
+<% end %>

@@ -1,0 +1,51 @@
+<% limit = BulkActions::BaseController::SELECTION_LIMIT %>
+<% page_count = @pagy.to - @pagy.from + 1 %>
+<% ids = @workspace_filtered_relation.limit(limit).map(&:id).uniq if @workspace_filtered_relation && @pagy.count > page_count && @pagy.count <= limit %>
+<p class="text-secondary small mb-3"><%= t("workspace.matching_pages", count: @pagy.count, pages: @pagy.last) %></p>
+<fieldset class="workspace-selection-options mb-3">
+  <legend class="h6"><%= t("workspace.selection_scope") %></legend>
+  <label class="workspace-selection-option">
+    <input type="radio" name="workspace-selection-scope" value="none" class="form-check-input"
+           data-workspace-selection-target="scope" data-action="workspace-selection#selectScope" checked>
+    <span><%= t("workspace.select_none") %></span>
+  </label>
+  <label class="workspace-selection-option">
+    <input type="radio" name="workspace-selection-scope" value="page" class="form-check-input"
+           data-workspace-selection-target="scope" data-action="workspace-selection#selectScope">
+    <span><%= t("workspace.select_page_count", count: page_count) %></span>
+  </label>
+  <% if ids && ids.size == @pagy.count %>
+    <label class="workspace-selection-option">
+      <input type="radio" name="workspace-selection-scope" value="matches" class="form-check-input"
+             data-workspace-selection-target="scope" data-action="workspace-selection#selectScope"
+             data-workspace-selection-ids-param="<%= ids.to_json %>">
+      <span><%= t("workspace.select_matches", count: ids.size) %></span>
+    </label>
+  <% elsif @pagy.count > limit %>
+    <p class="small text-secondary mb-0"><%= t("workspace.select_matches_limit", count: limit) %></p>
+  <% end %>
+  <p class="small text-secondary mb-0" data-workspace-selection-target="custom" hidden><%= t("workspace.custom_selection") %></p>
+</fieldset>
+<div class="workspace-selection-summary">
+  <p class="fw-semibold mb-0" aria-live="polite">
+    <%= t("workspace.selected") %> <strong data-workspace-selection-target="count">0</strong> / <%= limit %>
+  </p>
+  <button type="button" class="btn btn-sm btn-outline-secondary" data-action="workspace-selection#clear"><%= t("workspace.clear_selection") %></button>
+</div>
+<p class="small text-secondary mt-2 mb-0"><%= t("workspace.selection_limit", count: limit) %></p>
+<p data-workspace-selection-target="notice" class="text-danger small mt-2 mb-0" hidden>
+  <%= t("workspace.selection_limit", count: limit) %>
+</p>
+<hr>
+<p data-workspace-selection-target="empty" class="text-secondary"><%= t("workspace.no_selection") %></p>
+<div class="d-grid gap-2 workspace-bulk-forms">
+  <% { bulk_edit: "base.bulk_edit", bulk_destroy: "base.bulk_delete" }.each do |action, label| %>
+    <% next unless action == :bulk_edit ? policy(model).bulk_update? : policy(model).bulk_destroy? %>
+    <%= form_with url: polymorphic_path([:new, :bulk_actions, model.model_name.plural.to_sym, action]),
+                  method: :get, data: { turbo_frame: "workspace-bulk-frame" } do %>
+      <%= hidden_field_tag :picked_ids, "", id: nil, data: { workspace_selection_target: "ids" } %>
+      <%= hidden_field_tag :return_query, query.to_query, id: nil %>
+      <%= submit_tag t(label), name: nil, data: { workspace_selection_target: "submit" }, class: "btn w-100 #{action == :bulk_destroy ? 'btn-outline-danger' : 'btn-primary'}" %>
+    <% end %>
+  <% end %>
+</div>

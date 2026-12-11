@@ -1,3 +1,4 @@
+<%= turbo_frame_tag "workspace-bulk-frame" do %>
 <% if @error_message.present? %>
   <div class='alert alert-danger mb-0' role='alert'>
     <h3 class='alert-heading'>
@@ -7,7 +8,7 @@
     <p class='mb-0'><%= @error_message %></p>
   </div>
 <% else %>
-  <div class='alert alert-success mb-0' role='alert'>
+  <div class='alert alert-success mb-0' role='alert' data-bulk-result-success>
     <h3 class='alert-heading'>
       <i class='bi bi-check-circle-fill me-2'></i> <%= translate('base.bulk_edit_success') %>
     </h3>
@@ -16,4 +17,5 @@
   </div>
 <% end %>
 
-<%= link_to t("workspace.back_to_results"), workspace_return_path(model), class: "btn btn-outline-secondary mt-3" %>
+<%= render "bulk_actions/base/close_or_return" %>
+<% end %>

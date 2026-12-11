@@ -49,6 +49,9 @@
              aria: { current: ("true" if mode == view_mode) } %>
         <% end %>
       </div>
+      <% if bulk && @pagy.count.positive? %>
+        <%= render "shared/workspace_bulk_trigger", idle: true %>
+      <% end %>
       <%= link_to workspace_path(model, query.except("page").merge("export" => "csv")),
                   class: "btn btn-sm btn-outline-secondary workspace-export", data: { turbo: false } do %>
         <i class="bi bi-download" aria-hidden="true"></i> <%= t("workspace.export_csv") %>
@@ -81,22 +84,14 @@
       </div>
     <% end %>
   </div>
-  <% if bulk %>
+  <% if bulk && @pagy.count.positive? %>
     <div class="workspace-selection" data-workspace-selection-target="toolbar" hidden>
       <span aria-live="polite"><%= t("workspace.selected") %> <strong data-workspace-selection-target="count">0</strong></span>
       <span data-workspace-selection-target="notice" class="text-danger" hidden>
         <%= t("workspace.selection_limit", count: BulkActions::BaseController::SELECTION_LIMIT) %>
       </span>
       <button type="button" class="btn btn-sm btn-outline-secondary" data-action="workspace-selection#clear"><%= t("workspace.clear_selection") %></button>
-      <% { bulk_edit: "base.bulk_edit", bulk_destroy: "base.bulk_delete" }.each do |action, label| %>
-        <% next unless action == :bulk_edit ? policy(model).bulk_update? : policy(model).bulk_destroy? %>
-        <%= form_with url: polymorphic_path([:new, :bulk_actions, model.model_name.plural.to_sym, action]),
-                      method: :get, data: { turbo: false } do %>
-          <%= hidden_field_tag :picked_ids, "", data: { workspace_selection_target: "ids" } %>
-          <%= hidden_field_tag :return_query, query.to_query %>
-          <%= submit_tag t(label), name: nil, data: { workspace_selection_target: "submit" }, class: "btn btn-sm #{action == :bulk_destroy ? 'btn-outline-danger' : 'btn-primary'}" %>
-        <% end %>
-      <% end %>
+      <%= render "shared/workspace_bulk_trigger" %>
     </div>
   <% end %>
   <% if respond_to?(:filter_service) && filter_service %>
@@ -106,6 +101,12 @@
   <% end %>
   <%= render layout: "shared/workspace_offcanvas", locals: { panel_id: "workspace-view-settings", title: t("workspace.view_settings") } do %>
     <%= render "shared/workspace_view_settings", model: model, mode: mode, query: query %>
+  <% end %>
+  <% if bulk && @pagy.count.positive? %>
+    <%= render layout: "shared/workspace_offcanvas", locals: { panel_id: "workspace-bulk-actions", title: t("base.bulk_actions") } do %>
+      <%= render "shared/workspace_bulk_panel", model: model, query: query %>
+    <% end %>
+    <%= render "shared/workspace_bulk_modal" %>
   <% end %>
   <%= render "shared/index_records", mode: mode %>
 </section>
