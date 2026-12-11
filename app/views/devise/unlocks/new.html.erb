@@ -1,16 +1,17 @@
-<h2>Resend unlock instructions</h2>
+<section class="workspace-panel workspace-auth">
+  <span class="workspace-auth-mark"><i class="bi bi-unlock" aria-hidden="true"></i></span>
+  <h1 class="h3 mb-4"><%= t("workspace.resend_unlock") %></h1>
 
-<%= form_for(resource, as: resource_name, url: unlock_path(resource_name), html: { method: :post }) do |f| %>
-  <%= render "devise/shared/error_messages", resource: resource %>
+  <%= form_for(resource, as: resource_name, url: unlock_path(resource_name), html: { method: :post }) do |f| %>
+    <%= render "devise/shared/error_messages", resource: resource %>
+    <div class="mb-3">
+      <%= f.label :email, class: "form-label" %>
+      <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-control" %>
+    </div>
+    <div class="d-grid mt-4">
+      <%= f.submit t("workspace.resend_unlock"), class: "btn btn-primary" %>
+    </div>
+  <% end %>
 
-  <div class="field">
-    <%= f.label :email %><br />
-    <%= f.email_field :email, autofocus: true, autocomplete: "email" %>
-  </div>
-
-  <div class="actions">
-    <%= f.submit "Resend unlock instructions" %>
-  </div>
-<% end %>
-
-<%= render "devise/shared/links" %>
+  <div class="mt-3 small"><%= render "devise/shared/links" %></div>
+</section>
