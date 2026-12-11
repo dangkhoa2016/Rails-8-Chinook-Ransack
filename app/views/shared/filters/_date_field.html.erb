@@ -12,7 +12,7 @@
   template = defined?(locals) ? locals[:template_name] : (defined?(template_name) ? template_name : nil)
 %>
 
-<%= render 'shared/filter_card', id: id, name: name, template: template do %>
+<%= render 'shared/filter_card', id: id, name: name, template: template, label: label do %>
   <div class=''>
     <%= label_tag name, translate(label), class: 'form-label' %>
     <%= date_field_tag name, value, class: 'form-control' %>

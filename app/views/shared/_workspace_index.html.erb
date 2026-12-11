@@ -1,9 +1,10 @@
 <% mode = workspace_mode(default_mode) %>
 <% query = workspace_query %>
 <% bulk = workspace_bulk_available?(model) %>
-<% filter_keys = query.except("q", "sort", "direction", "mode", "page", "per_page", "locale").keys.select { |key| query[key].present? } %>
+<% filter_keys = query.keys.intersection(Array(@filter_list).pluck(:field_name) + Array(@workspace_context_filter_keys)).select { |key| query[key].present? } %>
 <% chip_keys = query["q"].present? ? ["q", *filter_keys] : filter_keys %>
-<section data-controller="workspace-selection" data-workspace-selection-limit-value="<%= BulkActions::BaseController::SELECTION_LIMIT %>">
+<section data-controller="workspace-selection workspace-filter-chips"
+         data-action="shown.bs.offcanvas->workspace-filter-chips#focusFilter" data-workspace-selection-limit-value="<%= BulkActions::BaseController::SELECTION_LIMIT %>">
   <div class="workspace-title">
     <div>
       <h1><%= workspace_model_label(model) %></h1>
@@ -20,34 +21,27 @@
       <%= form_with url: polymorphic_path(model), method: :get, class: "workspace-search", data: { turbo_frame: "_top" } do |form| %>
         <%= workspace_hidden_inputs(query.except("page", "q")) %>
         <%= form.label :q, t("workspace.search_resource", model: workspace_model_label(model)), class: "visually-hidden" %>
-        <%= form.search_field :q, value: params[:q], class: "form-control",
-                              placeholder: t("workspace.search_resource", model: workspace_model_label(model)) %>
+        <div class="workspace-search-field">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <%= form.search_field :q, value: params[:q], class: "form-control",
+                                placeholder: t("workspace.search_resource", model: workspace_model_label(model)),
+                                data: { workspace_filter_chips_target: "search" } %>
+        </div>
         <%= form.submit t("actions.search"), class: "btn btn-primary", name: nil %>
       <% end %>
       <% if respond_to?(:filter_service) && filter_service %>
-        <button class="btn btn-outline-primary workspace-filter-toggle" type="button" data-bs-toggle="collapse"
-                data-bs-target="#workspace-advanced" aria-controls="workspace-advanced" aria-expanded="false" aria-label="<%= t('workspace.filters') %>" <%= 'aria-describedby="workspace-filter-status"'.html_safe if filter_keys.any? %>>
+        <button class="btn btn-outline-primary workspace-filter-toggle" type="button" data-bs-toggle="offcanvas"
+                data-bs-target="#workspace-advanced" aria-controls="workspace-advanced" aria-haspopup="dialog" aria-label="<%= t('workspace.filters') %>" <%= 'aria-describedby="workspace-filter-status"'.html_safe if filter_keys.any? %>>
           <i class="bi bi-funnel" aria-hidden="true"></i> <%= t("workspace.filters") %>
           <% if filter_keys.any? %><span id="workspace-filter-status" class="workspace-filter-count"><%= filter_keys.size %></span><% end %>
         </button>
       <% end %>
     </div>
     <div class="workspace-secondary-tools">
-      <div class="dropdown">
-        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-          <%= t("base.sort_by") %>
-        </button>
-        <ul class="dropdown-menu">
-          <% sortable_columns.each do |column| %>
-            <% %w[asc desc].each do |direction| %>
-              <% selected = sort_column == column && sort_direction == direction %>
-              <li><%= link_to "#{model.human_attribute_name(column)} #{direction == 'asc' ? '↑' : '↓'}",
-                workspace_path(model, query.except("page").merge("sort" => column, "direction" => direction)),
-                class: ["dropdown-item", ("active" if selected)], aria: { current: ("true" if selected) } %></li>
-            <% end %>
-          <% end %>
-        </ul>
-      </div>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="offcanvas"
+              data-bs-target="#workspace-view-settings" aria-controls="workspace-view-settings" aria-haspopup="dialog">
+        <i class="bi bi-sliders" aria-hidden="true"></i> <%= t("workspace.view_settings") %>
+      </button>
       <div class="btn-group" role="group" aria-label="<%= t('base.display_settings') %>">
         <% %w[table card].each do |view_mode| %>
           <%= link_to t("base.#{view_mode}"), workspace_path(model, query.merge("mode" => view_mode)),
@@ -55,33 +49,35 @@
              aria: { current: ("true" if mode == view_mode) } %>
         <% end %>
       </div>
-      <div class="dropdown workspace-more">
-        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
-          <i class="bi bi-three-dots" aria-hidden="true"></i> <%= t("workspace.more_actions") %>
-        </button>
-        <div class="dropdown-menu dropdown-menu-end p-3 workspace-more-menu">
-          <%= link_to t("workspace.export_csv"), workspace_path(model, query.except("page").merge("export" => "csv")),
-                      class: "dropdown-item rounded px-2", data: { turbo: false } %>
-          <hr class="dropdown-divider">
-          <%= render "shared/workspace_saved_views", model: model, query: query %>
-        </div>
-      </div>
+      <%= link_to workspace_path(model, query.except("page").merge("export" => "csv")),
+                  class: "btn btn-sm btn-outline-secondary workspace-export", data: { turbo: false } do %>
+        <i class="bi bi-download" aria-hidden="true"></i> <%= t("workspace.export_csv") %>
+      <% end %>
     </div>
     <% if chip_keys.any? %>
       <div class="workspace-filters" aria-label="<%= t('workspace.filters') %>" <%= 'aria-describedby="workspace-filter-status"'.html_safe if filter_keys.any? %>>
         <% chip_keys.each do |key| %>
           <% label = workspace_filter_label(model, key, query[key], @filter_list) %>
-          <%= link_to workspace_path(model, query.except(key, "page")), class: "workspace-filter-chip",
-                      aria: { label: "#{t('actions.remove')}: #{label}" } do %>
-            <%= label.to_s.truncate(60) %> <span aria-hidden="true">×</span>
-          <% end %>
+          <div class="workspace-filter-chip" role="group" aria-label="<%= label %>">
+            <% if key == "q" %>
+              <button type="button" class="workspace-filter-chip-label"
+                      data-action="workspace-filter-chips#focusSearch"
+                      aria-label="<%= t("workspace.edit_filter", filter: label) %>"><%= label.to_s.truncate(60) %></button>
+            <% elsif Array(@filter_list).any? { |filter| filter[:field_name] == key } %>
+              <button type="button" class="workspace-filter-chip-label" data-filter-key="<%= key %>"
+                      data-bs-toggle="offcanvas" data-bs-target="#workspace-advanced"
+                      aria-controls="workspace-advanced" aria-haspopup="dialog"
+                      aria-label="<%= t("workspace.edit_filter", filter: label) %>"><%= label.to_s.truncate(60) %></button>
+            <% else %>
+              <span class="workspace-filter-chip-label"><%= label.to_s.truncate(60) %></span>
+            <% end %>
+            <%= link_to workspace_path(model, query.except(key, "page")), class: "workspace-filter-chip-remove",
+                        aria: { label: "#{t('actions.remove')}: #{label}" } do %>
+              <span aria-hidden="true">×</span>
+            <% end %>
+          </div>
         <% end %>
         <%= link_to t("actions.clear_filters"), workspace_path(model, query.except(*chip_keys, "page")) %>
-      </div>
-    <% end %>
-    <% if respond_to?(:filter_service) && filter_service %>
-      <div id="workspace-advanced" class="collapse">
-        <%= render "shared/filter_form", filter_model: model.name %>
       </div>
     <% end %>
   </div>
@@ -102,6 +98,14 @@
         <% end %>
       <% end %>
     </div>
+  <% end %>
+  <% if respond_to?(:filter_service) && filter_service %>
+    <%= render layout: "shared/workspace_offcanvas", locals: { panel_id: "workspace-advanced", title: t("workspace.advanced_filters") } do %>
+      <%= render "shared/filter_form", filter_model: model.name %>
+    <% end %>
+  <% end %>
+  <%= render layout: "shared/workspace_offcanvas", locals: { panel_id: "workspace-view-settings", title: t("workspace.view_settings") } do %>
+    <%= render "shared/workspace_view_settings", model: model, mode: mode, query: query %>
   <% end %>
   <%= render "shared/index_records", mode: mode %>
 </section>

@@ -1,10 +1,10 @@
 module WorkspaceHelper
   def workspace_model_label(model)
-    model.model_name.human.pluralize(I18n.locale)
+    model.model_name.human(count: 2)
   end
 
   def workspace_query
-    request.query_parameters.except("partial_only", "export", "return_query", "utf8", "commit")
+    request.query_parameters.except("partial_only", "export", "return_query", "utf8", "commit", "apply")
   end
 
   def workspace_filter_label(model, key, value, filters)

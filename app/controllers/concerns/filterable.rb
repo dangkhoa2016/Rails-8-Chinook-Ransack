@@ -5,8 +5,14 @@ module Filterable
     include CsvExportable
     helper_method :filter_service, :sortable_columns
     before_action :load_filters, only: :index
+    after_action :audit_filtered_results, only: :index
     
     def render_index(mode = 'card')
+      if params[:apply] == '1' && !@audit_partial_request && request.format.html?
+        record_filter_event('filter')
+        return redirect_to url_for(only_path: true, params: request.query_parameters.except('apply')), status: :see_other
+      end
+
       if request.query_parameters['partial_only'] == 'true'
         request.query_parameters.delete('partial_only')
         render partial: 'shared/index_records', locals: { mode: mode }
@@ -22,6 +28,7 @@ module Filterable
 
   def load_filters
     params = request.query_parameters
+    @audit_partial_request = params["partial_only"] == "true"
     if params.blank?
       return
     end
@@ -117,7 +124,10 @@ module Filterable
 
     if controller_name == "tracks"
       playlist_ids = Array(request.query_parameters["playlist_id"]).map(&:to_s).select { |id| id.match?(/\A[0-9]+\z/) }
-      query = query.where(id: PlaylistTrack.where(playlist_id: playlist_ids).select(:track_id)) if playlist_ids.any?
+      if playlist_ids.any?
+        @workspace_context_filter_keys = %w[playlist_id]
+        query = query.where(id: PlaylistTrack.where(playlist_id: playlist_ids).select(:track_id))
+      end
     end
 
     apply_search_predicates(query)
@@ -132,6 +142,24 @@ module Filterable
   end
 
   private
+
+  def audit_filtered_results
+    return unless current_user && response.successful?
+    return if @audit_partial_request || params[:export] != "csv"
+
+    record_filter_event("export")
+  end
+
+  def record_filter_event(action)
+    fields = (@filters || {}).keys.map(&:to_s) +
+      Array(@filter_scopes).map { |scope, _| scope.to_s } +
+      Array(@workspace_context_filter_keys)
+    fields.uniq!
+    return if action == "filter" && fields.empty?
+
+    AuditEvent.create!(user: current_user, action: action,
+      resource_type: WorkspaceCatalog.models.fetch(controller_name).name, resource_id: 0, changed_fields: fields)
+  end
 
   def apply_search_predicates(query)
     query.ransack(@filters || {}).result

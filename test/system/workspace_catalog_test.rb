@@ -16,7 +16,7 @@ class WorkspaceCatalogTest < ApplicationSystemTestCase
     assert_selector ".workspace-filter-chip", text: "Black Album"
     assert_no_selector "html[data-turbo-preview]", visible: :all
     find(".workspace-filter-toggle").click
-    assert_selector "#workspace-advanced.collapse.show"
+    assert_selector "#workspace-advanced.offcanvas.show"
     within "[data-field-name='artist_ids']" do
       find(".choices__input--cloned").set("Metallica")
       find(".choices__item--choice", text: "Metallica", exact_text: true).click
@@ -34,7 +34,7 @@ class WorkspaceCatalogTest < ApplicationSystemTestCase
     assert_selector ".workspace-filter-chip", text: "Black Album"
     assert_no_selector "html[data-turbo-preview]", visible: :all
     find(".workspace-filter-toggle").click
-    assert_selector "#workspace-advanced.collapse.show"
+    assert_selector "#workspace-advanced.offcanvas.show"
     assert_equal [artists(:metallica).id.to_s], find("select#artist_ids", visible: :all).value
   end
 
@@ -158,6 +158,29 @@ class WorkspaceCatalogTest < ApplicationSystemTestCase
     assert_selector("[role='status']", text: /successfully destroyed/)
   end
 
+  test "removing a saved view requires confirmation in both locales" do
+    user = users(:regular_user)
+    login_as user, scope: :user
+
+    %w[en vi].each do |locale|
+      view = user.saved_views.create!(name: "My albums", resource: "albums", query_string: "q=Black")
+      visit albums_path(locale: locale)
+      find("button[aria-controls='workspace-view-settings']").click
+      assert_selector "#workspace-view-settings.show"
+      message = I18n.t("workspace.remove_view_confirm", locale: locale, name: view.name)
+      button = I18n.t("actions.remove", locale: locale)
+
+      within ".workspace-saved-views" do
+        dismiss_confirm(message) { click_button button }
+        assert_link view.name
+        assert SavedView.exists?(view.id)
+        accept_confirm(message) { click_button button }
+      end
+      assert_no_selector "#workspace-view-settings.show"
+      assert_not SavedView.exists?(view.id)
+    end
+  end
+
   test "admin selects records and previews deletion without changing the list" do
     login_as users(:admin_user), scope: :user
     visit albums_path(q: "Black Album")
@@ -200,10 +223,87 @@ class WorkspaceCatalogTest < ApplicationSystemTestCase
     visit tracks_path(locale: "vi", sort: "name", direction: "asc")
     assert_selector ".workspace-table"
     assert_selector "th[aria-sort='ascending']"
+    assert_selector ".workspace-table td[data-column='album'][data-label]", visible: true
+    assert_equal "grid", page.evaluate_script("getComputedStyle(document.querySelector('.workspace-table tbody tr')).display")
     assert_equal true, page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
     first("[data-workspace-selection-target='record']").check
     assert_selector ".workspace-selection", text: /Đã chọn/
     assert_equal "sticky", page.evaluate_script("getComputedStyle(document.querySelector('.workspace-selection')).position")
+  ensure
+    window&.resize_to(*original_size) if original_size
+  end
+
+  test "theme preference persists across navigation and reload" do
+    login_as users(:regular_user), scope: :user
+    visit root_path(locale: "en")
+    assert_selector "html[data-bs-theme='light']", visible: :all
+    find(".workspace-theme-toggle").click
+    assert_selector "html[data-bs-theme='dark']", visible: :all
+    assert_selector ".workspace-theme-toggle[aria-pressed='true']"
+
+    within "#workspace-navigation" do
+      click_link "Albums"
+    end
+    assert_selector "html[data-bs-theme='dark']", visible: :all
+    assert_selector ".workspace-record"
+    refresh
+    assert_selector "html[data-bs-theme='dark']", visible: :all
+    find(".workspace-theme-toggle").click
+    assert_selector "html[data-bs-theme='light']", visible: :all
+    assert_selector ".workspace-theme-toggle[aria-pressed='false']"
+  ensure
+    page.execute_script("localStorage.removeItem('chinook-theme')") if page
+  end
+
+  test "view settings retain filters and close cleanly on Turbo navigation" do
+    login_as users(:regular_user), scope: :user
+    visit albums_path(q: "Black Album")
+    assert_no_selector "#workspace-bulk-actions", visible: :all
+    find("[aria-controls='workspace-view-settings']").click
+    assert_selector "#workspace-view-settings.show"
+    within "#workspace-view-settings" do
+      select "Table", from: "Display mode"
+      select "Title", from: "Sort by"
+      select "Sort ascending", from: "Sort direction"
+      select "10", from: "Items per page"
+      click_button "Apply settings"
+    end
+    assert_selector ".workspace-table"
+    assert_field "Search Albums", with: "Black Album"
+    assert_selector "th[aria-sort='ascending']"
+    assert_no_selector ".offcanvas-backdrop", visible: :all
+    assert_equal "", page.evaluate_script("document.body.style.overflow")
+    find("[aria-controls='workspace-view-settings']").click
+    assert_selector "#workspace-view-settings.show"
+    find("#workspace-view-settings").send_keys(:escape)
+    assert_no_selector "#workspace-view-settings.show"
+    assert_no_selector ".offcanvas-backdrop", visible: :all
+    assert_equal true, page.evaluate_script("document.activeElement.matches('[aria-controls=workspace-view-settings]')")
+  end
+
+  test "language menu preserves the current query on a narrow viewport" do
+    login_as users(:regular_user), scope: :user
+    window = current_window
+    original_size = window.size
+    window.resize_to(360, 844)
+    visit albums_path(locale: "en", q: "Black Album", mode: "table")
+    find(".workspace-language-menu button").click
+    within ".workspace-language-menu" do
+      assert_selector "a.dropdown-item", count: 2
+      assert_selector "a[aria-current='true']", text: "English"
+      click_link "Tiếng Việt"
+    end
+    assert_selector "html[lang='vi']", visible: :all
+    assert_selector ".workspace-filter-chip", text: "Black Album"
+    assert_selector ".workspace-table"
+    assert_equal true, page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
+    find(".workspace-language-menu button").click
+    within ".workspace-language-menu" do
+      assert_selector "a[aria-current='true']", text: "Tiếng Việt"
+      click_link "English"
+    end
+    assert_selector "html[lang='en']", visible: :all
+    assert_field "Search Albums", with: "Black Album"
   ensure
     window&.resize_to(*original_size) if original_size
   end

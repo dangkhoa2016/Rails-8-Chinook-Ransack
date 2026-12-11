@@ -1,10 +1,12 @@
-<details class="workspace-saved-views">
+<details class="workspace-saved-views" open>
   <summary><%= t("workspace.saved_views") %></summary>
   <% views = current_user.saved_views.where(resource: model.model_name.plural).order(:name) %>
   <% views.each do |view| %>
     <div class="d-flex align-items-center gap-2">
       <%= link_to view.name, "#{workspace_path(model)}?#{view.query_string}" %>
-      <%= button_to t("actions.remove"), saved_view_path(view), method: :delete, class: "btn btn-sm btn-link" %>
+      <%= button_to t("actions.remove"), saved_view_path(view), method: :delete,
+          form: { data: { turbo_confirm: t("workspace.remove_view_confirm", name: view.name) } },
+          class: "btn btn-sm btn-link" %>
     </div>
   <% end %>
   <%= form_with model: SavedView.new, class: "d-flex gap-2 align-items-end flex-wrap" do |form| %>
