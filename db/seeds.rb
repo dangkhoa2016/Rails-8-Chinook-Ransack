@@ -1,16 +1,11 @@
-require "csv"
+# Install authorization defaults even when production demo seeding is disabled.
+Role.install_defaults!
+return unless Rails.env.development? || ENV["CHINOOK_DEMO_SEED"] == "1"
 
-# Chinook relationships refer to the original row IDs.
-return unless Rails.env.development? || ENV['CHINOOK_DEMO_SEED'] == '1'
+require_relative "chinook_data"
 
 ApplicationRecord.transaction do
-%w[Artist Album Employee Customer Genre Invoice MediaType Playlist Track PlaylistTrack InvoiceLine].each do |name|
-  model = name.constantize
-  path = File.join(__dir__, "data", "#{model.table_name}.csv")
-  CSV.foreach(path, headers: true).each_slice(400) do |batch|
-    model.insert_all(batch.map(&:to_h), unique_by: :id, returning: false)
-  end
-end
+  ChinookData.load!
 
 # ============================================================
 # Seed Users
