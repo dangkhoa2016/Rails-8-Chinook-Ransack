@@ -17,26 +17,6 @@
       <% end %>
     </div>
   <% else %>
-    <% if bulk %>
-      <div class="workspace-selection-options">
-        <label class="workspace-select-all">
-          <input type="checkbox" class="form-check-input" data-workspace-selection-target="all"
-                 data-action="workspace-selection#toggleAll">
-          <%= t("workspace.select_page") %>
-        </label>
-        <% limit = BulkActions::BaseController::SELECTION_LIMIT %>
-        <% if @workspace_filtered_relation && @pagy.count > @pagy.limit && @pagy.count <= limit %>
-          <% ids = @workspace_filtered_relation.limit(limit).map(&:id).uniq %>
-          <% if ids.size == @pagy.count %>
-            <button type="button" class="btn btn-sm btn-link"
-                    data-action="workspace-selection#selectMatches"
-                    data-workspace-selection-ids-param="<%= ids.to_json %>">
-              <%= t("workspace.select_matches", count: ids.size) %>
-            </button>
-          <% end %>
-        <% end %>
-      </div>
-    <% end %>
     <% if mode == "table" %>
       <%= render "shared/workspace_table", model: model, records: records, bulk: bulk %>
     <% else %>

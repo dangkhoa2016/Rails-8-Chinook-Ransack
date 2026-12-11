@@ -4,6 +4,21 @@ export default class extends Controller {
   static values = { model: String, loading: String, failure: String }
   static targets = ["status", "fields", "field", "submit", "load"]
 
+  connect() {
+    this.refreshLoadButton()
+  }
+
+  selectionChanged() {
+    this.fieldsTarget.replaceChildren()
+    this.submitTarget.disabled = true
+    this.statusTarget.textContent = ""
+    this.refreshLoadButton()
+  }
+
+  refreshLoadButton() {
+    this.loadTarget.disabled = !!this.loading || !this.fieldTargets.some(field => field.checked)
+  }
+
   prepareSubmission() {
     for (const group of this.fieldsTarget.querySelectorAll("[data-bulk-field]")) {
       const input = group.querySelector("input[name], select[name], textarea[name]")
@@ -22,10 +37,12 @@ export default class extends Controller {
     this.fieldsTarget.replaceChildren()
     this.submitTarget.disabled = true
     this.statusTarget.textContent = ""
-    if (!selected.length) return
+    if (this.loading || !selected.length) return
 
     const query = new URLSearchParams({ fields: selected.join(","), model: this.modelValue })
-    this.loadTarget.disabled = true
+    this.loading = true
+    this.fieldTargets.forEach(field => { field.disabled = true })
+    this.refreshLoadButton()
     this.statusTarget.textContent = this.loadingValue
 
     try {
@@ -39,7 +56,9 @@ export default class extends Controller {
     } catch {
       this.statusTarget.textContent = this.failureValue
     } finally {
-      this.loadTarget.disabled = false
+      this.loading = false
+      this.fieldTargets.forEach(field => { field.disabled = false })
+      this.refreshLoadButton()
     }
   }
 }

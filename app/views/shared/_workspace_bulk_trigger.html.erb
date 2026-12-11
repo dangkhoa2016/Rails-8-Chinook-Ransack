@@ -1,0 +1,5 @@
+<button type="button" class="btn btn-sm btn-outline-secondary workspace-bulk-toggle" data-bs-toggle="offcanvas"
+        <% if local_assigns[:idle] %>data-workspace-selection-target="idleTrigger"<% end %>
+        data-bs-target="#workspace-bulk-actions" aria-controls="workspace-bulk-actions" aria-haspopup="dialog">
+  <i class="bi bi-check2-square" aria-hidden="true"></i> <%= t("base.bulk_actions") %>
+</button>

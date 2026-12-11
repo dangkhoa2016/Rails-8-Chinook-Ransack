@@ -1,3 +1,4 @@
+<%= turbo_frame_tag "workspace-bulk-frame" do %>
 <h1><%= t("base.bulk_edit") %></h1>
 <p><%= t("workspace.bulk_scope", count: @records.size) %></p>
 <ul class="mb-3">
@@ -14,17 +15,17 @@
       <% @fields.each do |label, field| %>
         <div class="form-check">
           <%= check_box_tag "bulk_fields[]", field, false, id: "bulk_field_#{field}",
-                            class: "form-check-input", data: { bulk_edit_target: "field" } %>
+                            class: "form-check-input", data: { bulk_edit_target: "field", action: "change->bulk-edit#selectionChanged" } %>
           <%= label_tag "bulk_field_#{field}", label, class: "form-check-label" %>
         </div>
       <% end %>
     </div>
   </fieldset>
   <button type="button" class="btn btn-outline-primary mt-2" data-action="bulk-edit#addFields"
-          data-bulk-edit-target="load"><%= t("workspace.add_fields") %></button>
+          data-bulk-edit-target="load" disabled><%= t("workspace.add_fields") %></button>
   <p class="small text-secondary mt-2" role="status" data-bulk-edit-target="status"></p>
 
-  <%= form_tag bulk_action_create_path, method: :post, data: { turbo: false, action: "submit->bulk-edit#prepareSubmission" } do %>
+  <%= form_tag bulk_action_create_path, method: :post, data: { turbo: turbo_frame_request?, action: "submit->bulk-edit#prepareSubmission" } do %>
     <%= hidden_field_tag :picked_ids, @records.map(&:id).join(",") %>
     <%= hidden_field_tag :return_query, params[:return_query] %>
     <div class="row g-3 row-cols-1 row-cols-md-2 mb-3" data-bulk-edit-target="fields"></div>
@@ -32,4 +33,5 @@
                    data: { bulk_edit_target: "submit" } %>
   <% end %>
 </div>
-<%= link_to t("workspace.back_to_results"), workspace_return_path(model), class: "btn btn-outline-secondary mt-3" %>
+<%= render "bulk_actions/base/close_or_return" %>
+<% end %>

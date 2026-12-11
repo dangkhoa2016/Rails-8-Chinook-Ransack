@@ -1,0 +1,15 @@
+<div class="modal fade" id="workspace-bulk-modal" tabindex="-1" aria-labelledby="workspace-bulk-modal-title"
+     data-controller="workspace-bulk-modal"
+     data-action="turbo:frame-load->workspace-bulk-modal#show shown.bs.modal->workspace-bulk-modal#markShown hidden.bs.modal->workspace-bulk-modal#reset turbo:before-cache@document->workspace-bulk-modal#close">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="workspace-bulk-modal-title"><%= t("base.bulk_actions") %></h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t("actions.close") %>"></button>
+      </div>
+      <div class="modal-body">
+        <%= turbo_frame_tag "workspace-bulk-frame", data: { workspace_bulk_modal_target: "frame" } %>
+      </div>
+    </div>
+  </div>
+</div>

@@ -48,26 +48,10 @@ class WorkspaceCatalogTest < ApplicationSystemTestCase
         %w[light dark].each do |theme|
           visit root_path(locale: locale)
           page.execute_script("document.documentElement.dataset.bsTheme = arguments[0]", theme)
-          assert_selector ".workspace-brand", text: "Chinook Management"
+          assert_selector ".workspace-brand", text: "Rails 8 Chinook Ransack"
           assert_selector ".workspace-language-menu button[aria-label]"
           assert_selector ".workspace-user-menu button[aria-label]"
-          assert page.evaluate_script(<<~JS), "#{width}px / #{locale} / #{theme}"
-            (() => {
-              const header = document.querySelector('.workspace-header')
-              const label = header.querySelector('.workspace-brand .lh-sm')
-              const range = document.createRange()
-              range.selectNodeContents(label)
-              const text = range.getBoundingClientRect()
-              const tools = header.lastElementChild.getBoundingClientRect()
-              const brand = header.firstElementChild.getBoundingClientRect()
-              const narrow = matchMedia("(max-width: 479.98px)").matches
-              const placement = narrow ? tools.top >= brand.bottom && text.right <= brand.right : text.right <= tools.left
-              return range.getClientRects().length === 1 &&
-                text.width > 0 && text.left >= 0 && placement &&
-                tools.right <= innerWidth &&
-                document.documentElement.scrollWidth <= innerWidth
-            })()
-          JS
+          assert_header_layout(width, "#{locale} / #{theme}")
         end
       end
     end
@@ -94,25 +78,27 @@ class WorkspaceCatalogTest < ApplicationSystemTestCase
       })()
     JS
     logout(:user)
+    login_as users(:regular_user), scope: :user
+    [320, 480, 1400].each do |width|
+      window.resize_to(width, 900)
+      %w[en vi].each do |locale|
+        %w[light dark].each do |theme|
+          visit root_path(locale: locale)
+          page.execute_script("document.documentElement.dataset.bsTheme = arguments[0]", theme)
+          assert_selector ".workspace-brand", text: "Rails 8 Chinook Ransack"
+          assert_selector ".workspace-language-menu button[aria-label]"
+          assert_selector ".workspace-user-menu button[aria-label]"
+          assert_header_layout(width, "viewer / #{locale} / #{theme}")
+        end
+      end
+    end
+    logout(:user)
     [320, 338, 360, 390, 414, 480].each do |width|
       window.resize_to(width, 900)
       %w[en vi].each do |locale|
         visit new_user_session_path(locale: locale)
         assert_selector ".workspace-sign-in[aria-label]"
-        assert page.evaluate_script(<<~JS), "guest #{width}px / #{locale}"
-          (() => {
-            const header = document.querySelector('.workspace-header')
-            const range = document.createRange()
-            range.selectNodeContents(header.querySelector('.workspace-brand .lh-sm'))
-            const brand = header.firstElementChild.getBoundingClientRect()
-            const tools = header.lastElementChild.getBoundingClientRect()
-            const text = range.getBoundingClientRect()
-            const narrow = matchMedia("(max-width: 479.98px)").matches
-            const placement = narrow ? tools.top >= brand.bottom && text.right <= brand.right : text.right <= tools.left
-            return range.getClientRects().length === 1 && placement &&
-              document.documentElement.scrollWidth <= innerWidth
-          })()
-        JS
+        assert_header_layout(width, "guest / #{locale}")
       end
     end
   ensure
@@ -187,11 +173,21 @@ class WorkspaceCatalogTest < ApplicationSystemTestCase
     first("[data-workspace-selection-target='record']").check
     within ".workspace-selection" do
       assert_text "Selected 1"
-      click_button "Bulk delete"
+      click_button "Bulk actions"
     end
-    assert_text "Black Album"
-    assert_button "Bulk delete"
-    click_link "Back to results"
+    within("#workspace-bulk-actions") { click_button "Bulk delete" }
+    assert_selector "#workspace-bulk-modal.show"
+    assert_current_path albums_path(q: "Black Album")
+    within "#workspace-bulk-modal" do
+      assert_text "Black Album"
+      assert_text "Related records detected"
+      assert_selector "input[type=submit][disabled]", count: 1
+      assert_match(/\ADelete \d+ records\z/, find("input[type=submit][disabled]").value)
+      within(".modal-body") { click_button "Close", exact: true }
+    end
+    assert_no_selector "#workspace-bulk-modal.show"
+    assert_current_path albums_path(q: "Black Album")
+    assert Album.exists?(albums(:black_album).id)
     assert_field "Search Albums", with: "Black Album"
   end
 
@@ -200,13 +196,18 @@ class WorkspaceCatalogTest < ApplicationSystemTestCase
     visit albums_path(q: "Black Album")
     first("[data-workspace-selection-target='record']").check
     within ".workspace-selection" do
+      click_button "Bulk actions"
+    end
+    within("#workspace-bulk-actions") { click_button "Bulk update" }
+
+    assert_selector "#workspace-bulk-modal.show"
+    assert_current_path albums_path(q: "Black Album")
+    within "#workspace-bulk-modal" do
+      check "Title"
+      click_button "Show fields"
+      fill_in "Title", with: "Black Album Remastered"
       click_button "Bulk update"
     end
-
-    check "Title"
-    click_button "Show fields"
-    fill_in "Title", with: "Black Album Remastered"
-    click_button "Bulk update"
     assert_selector("[role='alert']", text: /success/i)
     assert_equal "Black Album Remastered", albums(:black_album).reload.title
   end
@@ -306,6 +307,42 @@ class WorkspaceCatalogTest < ApplicationSystemTestCase
     assert_field "Search Albums", with: "Black Album"
   ensure
     window&.resize_to(*original_size) if original_size
+  end
+
+  private
+
+  def assert_header_layout(width, context)
+    layout = page.evaluate_async_script(<<~JS)
+      const done = arguments[arguments.length - 1]
+      document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+        const header = document.querySelector('.workspace-header')
+        const label = header.querySelector('.workspace-brand .lh-sm')
+        const range = document.createRange()
+        range.selectNodeContents(label)
+        const text = range.getBoundingClientRect()
+        const tools = header.lastElementChild.getBoundingClientRect()
+        const brand = header.firstElementChild.getBoundingClientRect()
+        const narrow = matchMedia("(max-width: 479.98px)").matches
+        const placement = narrow ? tools.top >= brand.bottom && text.right <= brand.right : text.right <= tools.left
+        done({
+          viewport: innerWidth, outerWidth: outerWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+          lineCount: range.getClientRects().length,
+          textWidth: text.width, textLeft: text.left, textRight: text.right,
+          brandRight: brand.right, brandBottom: brand.bottom,
+          toolsLeft: tools.left, toolsRight: tools.right, toolsTop: tools.top,
+          font: getComputedStyle(label).fontFamily,
+          fontSize: getComputedStyle(label).fontSize,
+          placement: placement,
+          valid: range.getClientRects().length === 1 &&
+            text.width > 0 && text.left >= 0 && placement &&
+            tools.right <= innerWidth &&
+            document.documentElement.scrollWidth <= innerWidth
+        })
+      })))
+    JS
+    assert_equal width, layout.fetch("viewport"), "#{width}px / #{context}: #{layout.inspect}"
+    assert layout.fetch("valid"), "#{width}px / #{context}: #{layout.inspect}"
   end
 
 end
