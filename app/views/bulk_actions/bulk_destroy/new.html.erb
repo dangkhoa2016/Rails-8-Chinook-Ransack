@@ -1,14 +1,52 @@
-<h3 class='h5'><%= translate('base.bulk_delete') %></h3>
+<%= turbo_frame_tag "workspace-bulk-frame" do %>
+  <h3 class="h5"><%= t("base.bulk_delete") %></h3>
+  <% if @error_message.present? %>
+    <p class="alert alert-warning" role="alert"><%= @error_message %></p>
+  <% end %>
+  <p><%= t("base.bulk_action_confirm_destroy", count: @records.size) %></p>
+  <p class="text-muted text-break"><%= @records.map { |record| "##{record.id} #{record}" }.join(", ") %></p>
 
-<p><%= translate('base.bulk_action_confirm_destroy', count: @records.size) %></p>
-<p class='text-muted'><%= @records.map { |record| "##{record.id} #{record}" }.join(", ") %></p>
+  <% if @plan.blockers.any? %>
+    <div class="alert alert-warning" role="alert">
+      <p><%= t("workspace.deletion.employee_blocked") %></p>
+      <% @plan.blockers.each do |resource, count| %>
+        <div><%= workspace_model_label(resource) %>: <strong><%= count %></strong></div>
+      <% end %>
+    </div>
+  <% elsif !@plan.allowed?(current_user) %>
+    <p class="alert alert-warning" role="alert"><%= t("workspace.deletion.forbidden") %></p>
+  <% elsif @records.any? %>
+    <%= form_tag bulk_action_create_path, method: :post, data: { turbo: turbo_frame_request?, controller: "deletion-confirmation" } do %>
+      <%= hidden_field_tag :picked_ids, @records.map(&:id).join(",") %>
+      <%= hidden_field_tag :return_query, params[:return_query] %>
+      <%= hidden_field_tag :deletion_token, @plan.token(current_user) %>
+      <% if @plan.dependent? %>
+        <div class="alert alert-warning">
+          <h4 class="h6"><%= t("workspace.deletion.related") %></h4>
+          <p><%= t("workspace.deletion.explanation") %></p>
+          <table class="table table-sm mb-2">
+            <tbody>
+              <% @plan.groups.each do |resource, ids| %>
+                <tr><th scope="row"><%= workspace_model_label(resource) %></th><td class="text-end"><%= ids.size %></td></tr>
+              <% end %>
+            </tbody>
+            <tfoot><tr><th scope="row"><%= t("workspace.deletion.total") %></th><td class="text-end fw-bold"><%= @plan.total %></td></tr></tfoot>
+          </table>
+          <% if @plan.groups.key?(InvoiceLine) && !@plan.groups.key?(Invoice) %>
+            <p class="small"><%= t("workspace.deletion.invoice_warning") %></p>
+          <% end %>
+          <p class="fw-semibold"><%= t("workspace.deletion.irreversible") %></p>
+          <div class="form-check">
+            <%= check_box_tag :confirm_dependencies, "1", false, required: true, class: "form-check-input",
+              data: { deletion_confirmation_target: "checkbox", action: "deletion-confirmation#refresh" } %>
+            <%= label_tag :confirm_dependencies, t("workspace.deletion.confirm"), class: "form-check-label" %>
+          </div>
+        </div>
+      <% end %>
+      <%= submit_tag(@plan.dependent? ? t("workspace.deletion.delete_count", count: @plan.total) : t("base.bulk_delete"),
+        class: "btn btn-danger", disabled: @plan.dependent?, data: { deletion_confirmation_target: "submit" }) %>
+    <% end %>
+  <% end %>
 
-<%= form_tag bulk_action_create_path, method: :post, data: { turbo: false } do %>
-  <%= hidden_field_tag :picked_ids, @records.map(&:id).join(",") %>
-    <%= hidden_field_tag :return_query, params[:return_query] %>
-  <%= submit_tag translate('base.bulk_delete'),
-    class: 'btn btn-danger',
-    data: { disable_with: "#{translate('base.bulk_delete')}..." } %>
+  <%= render "bulk_actions/base/close_or_return" %>
 <% end %>
-
-<%= link_to t("workspace.back_to_results"), workspace_return_path(model), class: "btn btn-outline-secondary mt-3" %>

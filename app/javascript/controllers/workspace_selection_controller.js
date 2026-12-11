@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["all", "record", "toolbar", "count", "ids", "notice", "submit"]
+  static targets = ["scope", "custom", "record", "toolbar", "idleTrigger", "count", "ids", "notice", "submit", "empty"]
   static values = { limit: Number }
 
   connect() {
@@ -9,16 +9,17 @@ export default class extends Controller {
     this.refresh()
   }
 
-  toggleAll() {
-    this.recordTargets.forEach(record => { record.checked = this.allTarget.checked })
-    this.refresh()
-  }
-
-  selectMatches(event) {
-    const matches = event.params.ids.map(String)
-    const visibleIds = new Set(this.recordTargets.map(record => record.value))
-    this.offPageIds = matches.filter(id => !visibleIds.has(id))
-    this.recordTargets.forEach(record => { record.checked = matches.includes(record.value) })
+  selectScope(event) {
+    const scope = event.currentTarget.value
+    this.offPageIds = []
+    if (scope === "matches") {
+      const matches = event.params.ids.map(String)
+      const visibleIds = new Set(this.recordTargets.map(record => record.value))
+      this.offPageIds = matches.filter(id => !visibleIds.has(id))
+      this.recordTargets.forEach(record => { record.checked = matches.includes(record.value) })
+    } else {
+      this.recordTargets.forEach(record => { record.checked = scope === "page" })
+    }
     this.refresh()
   }
 
@@ -26,7 +27,8 @@ export default class extends Controller {
     this.offPageIds = []
     this.recordTargets.forEach(record => { record.checked = false })
     this.refresh()
-    if (this.hasAllTarget) this.allTarget.focus()
+    const none = this.scopeTargets.find(scope => scope.value === "none")
+    if (none?.closest(".offcanvas.show")) none.focus()
   }
 
   refresh() {
@@ -34,16 +36,24 @@ export default class extends Controller {
 
     const checked = this.recordTargets.filter(record => record.checked)
     const ids = [...this.offPageIds, ...checked.map(record => record.value)]
-    this.countTarget.textContent = ids.length
+    this.countTargets.forEach(count => { count.textContent = ids.length })
     this.toolbarTarget.hidden = ids.length === 0
+    this.idleTriggerTarget.hidden = ids.length > 0
     const exceedsLimit = ids.length > this.limitValue
-    this.noticeTarget.hidden = !exceedsLimit
-    this.submitTargets.forEach(button => { button.disabled = exceedsLimit })
+    this.noticeTargets.forEach(notice => { notice.hidden = !exceedsLimit })
+    this.emptyTargets.forEach(empty => { empty.hidden = ids.length !== 0 })
+    this.submitTargets.forEach(button => { button.disabled = exceedsLimit || ids.length === 0 })
     this.idsTargets.forEach(input => { input.value = ids.join(",") })
 
-    if (this.hasAllTarget) {
-      this.allTarget.checked = checked.length > 0 && checked.length === this.recordTargets.length
-      this.allTarget.indeterminate = checked.length > 0 && checked.length < this.recordTargets.length
-    }
+    const matches = this.scopeTargets.find(scope => scope.value === "matches")
+    const matchingIds = matches ? JSON.parse(matches.dataset.workspaceSelectionIdsParam).map(String) : []
+    const selectedIds = new Set(ids)
+    let scope = "custom"
+    if (ids.length === 0) scope = "none"
+    else if (matches && matchingIds.length === selectedIds.size && matchingIds.every(id => selectedIds.has(id))) scope = "matches"
+    else if (this.offPageIds.length === 0 && checked.length === this.recordTargets.length) scope = "page"
+
+    this.scopeTargets.forEach(option => { option.checked = option.value === scope })
+    this.customTargets.forEach(status => { status.hidden = scope !== "custom" })
   }
 }
