@@ -71,7 +71,7 @@ class GenresController < ApplicationController
 
   # DELETE /genres/1 or /genres/1.json
   def destroy
-    @genre.destroy!
+    return unless destroy_catalog_record(@genre)
 
     respond_to do |format|
       format.html { redirect_to genres_path, status: :see_other, notice: "Genre was successfully destroyed." }

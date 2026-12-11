@@ -71,7 +71,7 @@ class CustomersController < ApplicationController
 
   # DELETE /customers/1 or /customers/1.json
   def destroy
-    @customer.destroy!
+    return unless destroy_catalog_record(@customer)
 
     respond_to do |format|
       format.html { redirect_to customers_path, status: :see_other, notice: "Customer was successfully destroyed." }

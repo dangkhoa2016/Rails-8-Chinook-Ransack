@@ -45,7 +45,10 @@
           <article class="workspace-record <%= 'workspace-album' if model == Album %>">
             <% if bulk %><%= render "shared/workspace_checkbox", record: record %><% end %>
             <% if model == Album %>
-              <div class="workspace-cover" aria-hidden="true"><i class="bi bi-vinyl"></i></div>
+              <div class="workspace-cover workspace-cover-<%= record.id % 6 %>" aria-hidden="true">
+                <span class="workspace-cover-disc"><i class="bi bi-vinyl"></i></span>
+                <span class="workspace-cover-mark"><%= record.title.to_s.first(2).upcase %></span>
+              </div>
             <% end %>
             <div class="workspace-record-heading">
               <h2 class="h5"><%= link_to record.to_s, workspace_record_path(record) %></h2>
@@ -58,14 +61,11 @@
                 </div>
               <% end %>
             </div>
-            <% if model == Album %>
-              <div class="workspace-album-artist"><%= workspace_value(record, "artist") %></div>
-              <div class="workspace-album-count"><i class="bi bi-music-note-list" aria-hidden="true"></i> <%= t("workspace.track_count", count: record.display_tracks_count) %></div>
-            <% else %>
-              <% workspace_table_columns(model).drop(1).first(3).each do |column| %>
-                <div class="small"><span class="text-secondary"><%= model.human_attribute_name(column) %></span> <%= workspace_value(record, column) %></div>
+            <div class="workspace-card-metadata">
+              <% workspace_card_columns(model).each do |column| %>
+                <%= render "shared/workspace_card_metadata", record: record, model: model, column: column %>
               <% end %>
-            <% end %>
+            </div>
           </article>
         <% end %>
       </div>

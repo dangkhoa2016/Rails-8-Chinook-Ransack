@@ -71,7 +71,7 @@ class TracksController < ApplicationController
 
   # DELETE /tracks/1 or /tracks/1.json
   def destroy
-    @track.destroy!
+    return unless destroy_catalog_record(@track)
 
     respond_to do |format|
       format.html { redirect_to tracks_path, status: :see_other, notice: "Track was successfully destroyed." }

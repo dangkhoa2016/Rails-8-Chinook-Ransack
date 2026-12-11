@@ -73,7 +73,7 @@ class EmployeesController < ApplicationController
 
   # DELETE /employees/1 or /employees/1.json
   def destroy
-    @employee.destroy!
+    return unless destroy_catalog_record(@employee)
 
     respond_to do |format|
       format.html { redirect_to employees_path, status: :see_other, notice: "Employee was successfully destroyed." }

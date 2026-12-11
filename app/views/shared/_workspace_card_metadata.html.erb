@@ -1,0 +1,11 @@
+<% label = column == "milliseconds" ? t("workspace.duration") : model.human_attribute_name(column) %>
+<% icon = workspace_card_icon(column) %>
+<% metadata_class = { "artist" => "workspace-album-artist", "display_tracks_count" => "workspace-album-count" }[column] if model == Album %>
+<div class="workspace-card-field <%= metadata_class %>" data-column="<%= column %>" title="<%= label %>">
+  <svg class="workspace-card-field-icon" width="16" height="16" aria-hidden="true" focusable="false">
+    <title><%= label %></title>
+    <use href="<%= asset_path('icons.svg') %>#<%= icon %>"></use>
+  </svg>
+  <span class="visually-hidden"><%= label %>: </span>
+  <span class="workspace-card-field-value"><%= workspace_value(record, column) %></span>
+</div>

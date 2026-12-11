@@ -20,6 +20,35 @@ class ApplicationController < ActionController::Base
 
   private
 
+  # Single-record deletes never cascade without an explicit bulk deletion preview.
+  def destroy_catalog_record(record)
+    error = nil
+    record.class.transaction do
+      plan = BulkActions::DeletionPlan.new(record.class, [record])
+      if plan.blockers.any?
+        error = t("workspace.deletion.employee_blocked")
+      elsif plan.dependent?
+        error = t("workspace.deletion.single_blocked")
+      else
+        record.destroy!
+      end
+    end
+    return true unless error
+
+    respond_to do |format|
+      format.html { redirect_to record, status: :see_other, alert: error }
+      format.json { render json: { error: error }, status: :unprocessable_entity }
+    end
+    false
+  rescue ActiveRecord::InvalidForeignKey, ActiveRecord::RecordNotDestroyed, ActiveRecord::RecordInvalid
+    error = t("workspace.deletion.failed")
+    respond_to do |format|
+      format.html { redirect_to record, status: :see_other, alert: error }
+      format.json { render json: { error: error }, status: :unprocessable_entity }
+    end
+    false
+  end
+
   def set_current_user(&action)
     Current.set(user: current_user, &action)
   end
