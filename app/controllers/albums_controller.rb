@@ -71,7 +71,7 @@ class AlbumsController < ApplicationController
 
   # DELETE /albums/1 or /albums/1.json
   def destroy
-    @album.destroy!
+    return unless destroy_catalog_record(@album)
 
     respond_to do |format|
       format.html { redirect_to albums_path, status: :see_other, notice: "Album was successfully destroyed." }

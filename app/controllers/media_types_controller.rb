@@ -71,7 +71,7 @@ class MediaTypesController < ApplicationController
 
   # DELETE /media_types/1 or /media_types/1.json
   def destroy
-    @media_type.destroy!
+    return unless destroy_catalog_record(@media_type)
 
     respond_to do |format|
       format.html { redirect_to media_types_path, status: :see_other, notice: "Media type was successfully destroyed." }

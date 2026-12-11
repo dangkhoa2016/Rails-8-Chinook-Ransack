@@ -70,6 +70,34 @@ module WorkspaceHelper
     columns.fetch(model, %w[name]).select { |column| model.method_defined?(column) || model.column_names.include?(column) }
   end
 
+  def workspace_card_columns(model)
+    return %w[display_tracks_count] if [Genre, MediaType].include?(model)
+
+    workspace_table_columns(model).drop(1).first(3)
+  end
+
+  def workspace_card_icon(column)
+    {
+      "artist" => "person",
+      "album" => "disc",
+      "genre" => "tag",
+      "track" => "music-note-beamed",
+      "playlist" => "collection",
+      "display_albums_count" => "disc",
+      "display_tracks_count" => "music-note-list",
+      "company" => "building",
+      "city" => "geo-alt",
+      "country" => "globe",
+      "title" => "briefcase",
+      "invoice_date" => "calendar-event",
+      "customer" => "person",
+      "invoice" => "hash",
+      "total" => "cash",
+      "unit_price" => "cash",
+      "milliseconds" => "clock"
+    }.fetch(column)
+  end
+
   def workspace_sort_key(column)
     key = column.delete_prefix("display_")
     key if sortable_columns.include?(key)

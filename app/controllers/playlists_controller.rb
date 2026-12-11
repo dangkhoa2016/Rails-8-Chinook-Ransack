@@ -68,7 +68,7 @@ class PlaylistsController < ApplicationController
 
   # DELETE /playlists/1 or /playlists/1.json
   def destroy
-    @playlist.destroy!
+    return unless destroy_catalog_record(@playlist)
 
     respond_to do |format|
       format.html { redirect_to playlists_path, status: :see_other, notice: "Playlist was successfully destroyed." }

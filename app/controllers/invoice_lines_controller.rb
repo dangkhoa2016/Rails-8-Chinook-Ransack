@@ -70,7 +70,7 @@ class InvoiceLinesController < ApplicationController
 
   # DELETE /invoice_lines/1 or /invoice_lines/1.json
   def destroy
-    @invoice_line.destroy!
+    return unless destroy_catalog_record(@invoice_line)
 
     respond_to do |format|
       format.html { redirect_to invoice_lines_path, status: :see_other, notice: "Invoice line was successfully destroyed." }

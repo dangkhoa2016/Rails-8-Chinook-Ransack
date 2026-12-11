@@ -71,7 +71,7 @@ class ArtistsController < ApplicationController
 
   # DELETE /artists/1 or /artists/1.json
   def destroy
-    @artist.destroy!
+    return unless destroy_catalog_record(@artist)
 
     respond_to do |format|
       format.html { redirect_to artists_path, status: :see_other, notice: "Artist was successfully destroyed." }
