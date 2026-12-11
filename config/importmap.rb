@@ -1,6 +1,8 @@
 # Pin npm packages by running ./bin/importmap
 
 pin "application"
+pin "checkbox_service"
+pin "session_storage_service"
 pin "@hotwired/turbo-rails", to: "turbo.min.js"
 pin "@hotwired/stimulus", to: "stimulus.min.js"
 pin "@hotwired/stimulus-loading", to: "stimulus-loading.js"

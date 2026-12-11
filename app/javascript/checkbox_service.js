@@ -1,4 +1,4 @@
-import SessionStorageService from './session_storage_service';
+import SessionStorageService from 'session_storage_service';
 
 class CheckboxService {
   constructor(rootModelValue) {

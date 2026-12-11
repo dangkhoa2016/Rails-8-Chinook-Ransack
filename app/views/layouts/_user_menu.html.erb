@@ -1,12 +1,10 @@
-<div class="dropdown">
-  <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-    <i class="bi bi-person-circle" aria-hidden="true"></i> <%= current_user.display_name %>
+<div class="dropdown workspace-user-menu">
+  <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="<%= current_user.display_name %>">
+    <i class="bi bi-person-circle" aria-hidden="true"></i> <span class="workspace-user-name"><%= current_user.display_name %></span>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
     <li><span class="dropdown-item-text text-secondary small"><%= current_user.email %></span></li>
     <li><%= link_to t("workspace.profile"), edit_user_registration_path, class: "dropdown-item" %></li>
-    <li><%= link_to I18n.locale == :vi ? "English" : "Tiếng Việt",
-             workspace_locale_path, class: "dropdown-item" %></li>
     <li><hr class="dropdown-divider"></li>
     <li><%= button_to t("workspace.sign_out"), destroy_user_session_path, method: :delete,
              class: "dropdown-item text-danger", form: { data: { turbo: false } } %></li>

@@ -29,9 +29,8 @@ module WorkspaceHelper
     query.present? ? "#{path}?#{query.to_query}" : path
   end
 
-  def workspace_locale_path
-    locale = I18n.locale == :vi ? :en : :vi
-    "#{request.path}?#{workspace_query.merge("locale" => locale).to_query}"
+  def workspace_locale_path(locale)
+    "#{request.path}?#{request.query_parameters.merge("locale" => locale).to_query}"
   end
 
   def workspace_return_path(model)

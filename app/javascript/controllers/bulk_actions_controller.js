@@ -1,5 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
-import SessionStorageService from '../session_storage_service';
+import SessionStorageService from 'session_storage_service';
 
 export default class extends Controller {
   static values = {

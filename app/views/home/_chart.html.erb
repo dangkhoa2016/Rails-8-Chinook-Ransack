@@ -8,11 +8,13 @@
   </div>
   <% max = [data.map { |row| row[1] }.max.to_f, 1].max %>
   <% if data.any? %>
-    <ul class="list-unstyled mb-0">
+    <ul class="list-unstyled mb-0 <%= 'workspace-month-bars' if local_assigns[:currency] %>">
       <% data.each do |label, value, id| %>
         <li>
           <div class="workspace-chart-label"><span><%= local_assigns[:genre_links] ? link_to(label, tracks_path(genre_ids: id)) : label %></span><strong><%= local_assigns[:currency] ? number_to_currency(value, unit: "$", precision: 2) : number_with_delimiter(value) %></strong></div>
-          <div class="workspace-chart-track" aria-hidden="true"><div style="width: <%= value.fdiv(max) * 100 %>%"></div></div>
+          <div class="workspace-chart-track" aria-hidden="true">
+            <div style="--chart-value: <%= value.fdiv(max) * 100 %>%"></div>
+          </div>
         </li>
       <% end %>
     </ul>

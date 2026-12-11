@@ -13,11 +13,19 @@
     <% end %>
   </div>
   <div class="d-flex align-items-center gap-2">
+    <button type="button" class="btn workspace-theme-toggle" data-action="workspace-theme#toggle"
+            data-workspace-theme-target="button" aria-label="<%= t('workspace.dark_mode') %>"
+            title="<%= t('workspace.dark_mode') %>" aria-pressed="false">
+      <i class="bi bi-moon-stars" aria-hidden="true"></i>
+    </button>
+    <%= render "layouts/language_menu" %>
     <% if user_signed_in? %>
       <%= render "layouts/user_menu" %>
     <% else %>
-      <%= link_to t("workspace.sign_in"), new_user_session_path, class: "btn btn-outline-primary btn-sm" %>
-      <%= link_to I18n.locale == :vi ? "English" : "Tiếng Việt", workspace_locale_path, class: "btn btn-sm btn-link" %>
+      <%= link_to new_user_session_path, class: "btn btn-outline-primary btn-sm workspace-sign-in", aria: { label: t("workspace.sign_in") } do %>
+        <i class="bi bi-box-arrow-in-right d-sm-none" aria-hidden="true"></i>
+        <span class="d-none d-sm-inline"><%= t("workspace.sign_in") %></span>
+      <% end %>
     <% end %>
   </div>
 </header>

@@ -3,7 +3,7 @@ import '@hotwired/turbo-rails'
 import 'controllers'
 import '@popperjs/core'
 import 'bootstrap'
-import CheckboxService from './checkbox_service'
+import CheckboxService from 'checkbox_service'
 
 Turbo.session.adapter.visitRequestFinished = function(visit) {
   // console.log("visitRequestFinished", this, visit);
@@ -11,7 +11,7 @@ Turbo.session.adapter.visitRequestFinished = function(visit) {
 }
 
 const app = () => {
-  console.log('Rails-Chinook-Ransack is running at', new Date().toLocaleTimeString());
+  console.log('Rails 8 Chinook Ransack is running at', new Date().toLocaleTimeString());
   new CheckboxService();
 };
 
