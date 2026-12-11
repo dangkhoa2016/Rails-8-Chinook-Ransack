@@ -1,0 +1,26 @@
+<%= form_with url: polymorphic_path(model), method: :get, class: "d-grid gap-3" do %>
+  <%= workspace_hidden_inputs(query.except("mode", "sort", "direction", "per_page", "page")) %>
+  <div>
+    <%= label_tag "workspace-mode", t("base.display_mode"), class: "form-label" %>
+    <%= select_tag :mode, options_for_select(%w[table card].map { |value| [t("base.#{value}"), value] }, mode),
+                   id: "workspace-mode", class: "form-select" %>
+  </div>
+  <div>
+    <%= label_tag "workspace-sort", t("base.sort_by"), class: "form-label" %>
+    <%= select_tag :sort, options_for_select(sortable_columns.map { |column| [model.human_attribute_name(column), column] }, sort_column),
+                   id: "workspace-sort", class: "form-select" %>
+  </div>
+  <div>
+    <%= label_tag "workspace-direction", t("workspace.sort_direction"), class: "form-label" %>
+    <%= select_tag :direction, options_for_select([[t("base.sort_asc"), "asc"], [t("base.sort_desc"), "desc"]], sort_direction),
+                   id: "workspace-direction", class: "form-select" %>
+  </div>
+  <div>
+    <%= label_tag "workspace-per-page", t("placeholders.items_per_page"), class: "form-label" %>
+    <%= select_tag :per_page, options_for_select(ApplicationHelper::PAGE_SIZES, @pagy.limit),
+                   id: "workspace-per-page", class: "form-select" %>
+  </div>
+  <%= submit_tag t("workspace.apply_settings"), class: "btn btn-primary", name: nil %>
+<% end %>
+<hr>
+<%= render "shared/workspace_saved_views", model: model, query: query %>

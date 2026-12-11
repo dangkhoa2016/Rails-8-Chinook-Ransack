@@ -52,9 +52,12 @@ class WorkspaceBulkFiltersTest < ApplicationSystemTestCase
     visit invoices_path(total_between: "0,9")
 
     find(".workspace-filter-toggle").click
+    assert_selector "#workspace-advanced.offcanvas.show:not(.showing)"
     within "#workspace-advanced" do
       fill_in "total_between_from", with: "1.49"
       fill_in "total_between_to", with: "1.51"
+      assert_field "total_between_from", with: "1.49"
+      assert_field "total_between_to", with: "1.51"
       click_button "Apply filter"
     end
 

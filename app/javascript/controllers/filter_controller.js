@@ -4,6 +4,7 @@ import Choices from 'choices.js';
 export default class extends Controller {
   static values = {
     model: String,
+    url: String,
   };
   static outlets = ['btn-remove'];
 
@@ -269,11 +270,7 @@ export default class extends Controller {
           return;
 
         this.startLoadingFilter(`[${valueObject.label}] template`);
-        const target = encodeURIComponent(`${this.formSelector} > .filter-holder > .loading`);
-        const location = `/tools/filters?template=${valueObject.value}&model=${this.modelValue}&target=${target}`;
-        Turbo.visit(location, {
-          acceptsStreamResponse: true
-        });
+        this.loadFilters({ template: valueObject.value });
       });
     }
   }
@@ -365,11 +362,25 @@ export default class extends Controller {
       this.closeLoadingButton.classList.add('d-none');
   }
 
+  loadFilters(params) {
+    const url = new URL(this.urlValue, window.location.origin);
+    url.searchParams.set("model", this.modelValue);
+    url.searchParams.set("target", `${this.formSelector} > .filter-holder > .loading`);
+    Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
+    Turbo.visit(url.toString(), { acceptsStreamResponse: true });
+  }
+
   isFilterRequest(detail) {
-    if (detail.url) // fetch request
-      return detail.url.pathname.includes('/filters');
-    else if (detail.fetchResponse) // response
-      return detail.fetchResponse.location.pathname.includes('/filters');
+    const url = detail.url || detail.fetchResponse?.location;
+    return url?.pathname === new URL(this.urlValue, window.location.origin).pathname;
+  }
+
+  expandAll() {
+    this.selectedFilters.forEach(card => { card.querySelector("details").open = true; });
+  }
+
+  collapseAll() {
+    this.selectedFilters.forEach(card => { card.querySelector("details").open = false; });
   }
 
   disabledSelectedOption() {
@@ -456,14 +467,9 @@ export default class extends Controller {
   }
 
   animatedBorderForFilter(element) {
-    const card = element.querySelector('.card');
-    if (!card)
-      return;
-
-    card.classList.add('animated-border');
-    setTimeout(() => {
-      card.classList.remove('animated-border');
-    }, 3000);
+    const details = element.querySelector("details");
+    if (details)
+      this.application.getControllerForElementAndIdentifier(details, "filter-card")?.highlight();
   }
   
   addSelected(event) {
@@ -484,11 +490,7 @@ export default class extends Controller {
 
     this.startLoadingFilter(selected.length > 1 ? `${selected.length} filters` : `[${selected[0].label}] filter`);
     // animated-border
-    const target = encodeURIComponent(`${this.formSelector} > .filter-holder > .loading`);
-    const location = `/filters?name=${selected.map(x => x.value).join(',')}&model=${this.modelValue}&target=${target}`;
-    Turbo.visit(location, {
-      acceptsStreamResponse: true
-    });
+    this.loadFilters({ name: selected.map(item => item.value).join(",") });
   }
 
   removeSelected(event) {

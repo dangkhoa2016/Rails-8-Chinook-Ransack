@@ -93,7 +93,7 @@ class WorkspaceTest < ActionDispatch::IntegrationTest
       assert_equal "desc", query["direction"]
     end
     assert_select ".workspace-filter-count", text: "1"
-    assert_select ".workspace-more-menu a", text: "Export CSV"
+    assert_select "a.workspace-export", text: "Export CSV"
     assert_select "#workspace-advanced .advanced-form"
     get tracks_path, params: { mode: "card" }
     assert_select ".workspace-card-grid"
@@ -139,6 +139,55 @@ class WorkspaceTest < ActionDispatch::IntegrationTest
     get root_path, params: { locale: "vi" }
     assert_response :success
     assert_select ".workspace-chart-label strong", text: /\d,\d{2} \$/
+  end
+
+
+
+  test "only supported artist filters appear as chips and in the filter count" do
+    sign_in_regular_user
+    get artists_path, params: { has_albums: "false", utm_source: "example.com",
+                                unknown: "ignored", has_tracks: "true", mode: "table" }
+    assert_response :success
+    assert_select ".workspace-filter-chip", count: 1, text: /Has albums/
+    assert_select ".workspace-filter-count", text: "1"
+    assert_select "[data-filter-key='has_albums']", count: 1
+    assert_select ".workspace-table tbody tr", text: /Unknown Artist/, count: 1
+    assert_select ".workspace-table tbody tr", text: /Metallica/, count: 0
+    assert_select ".workspace-filters a", text: "Clear filters" do |links|
+      query = Rack::Utils.parse_nested_query(URI.parse(links.first["href"]).query)
+      assert_not query.key?("has_albums")
+      assert_equal "example.com", query["utm_source"]
+      assert_equal "ignored", query["unknown"]
+      assert_equal "true", query["has_tracks"]
+      assert_equal "table", query["mode"]
+    end
+  end
+
+  test "unsupported query parameters alone do not display filter controls" do
+    sign_in_regular_user
+    get artists_path, params: { utm_source: "example.com", has_tracks: "true",
+                                playlist_id: playlists(:metal_hits).id }
+    assert_response :success
+    assert_select ".workspace-filter-chip", count: 0
+    assert_select ".workspace-filter-count", count: 0
+    assert_select ".workspace-filters", count: 0
+  end
+
+  test "track playlist context remains a removable chip" do
+    sign_in_regular_user
+    playlist = playlists(:metal_hits)
+    get tracks_path, params: { playlist_id: playlist.id, utm_source: "example.com" }
+    assert_response :success
+    assert_select ".workspace-filter-chip", count: 1
+    assert_select ".workspace-filter-count", text: "1"
+    assert_select ".workspace-table tbody tr", count: playlist.tracks.count
+    assert_select ".workspace-filter-chip-remove" do |links|
+      query = Rack::Utils.parse_nested_query(URI.parse(links.first["href"]).query)
+      assert_not query.key?("playlist_id")
+    end
+    get tracks_path, params: { playlist_id: "invalid" }
+    assert_response :success
+    assert_select ".workspace-filter-chip", count: 0
   end
 
 end

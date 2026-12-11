@@ -2,7 +2,7 @@
   filters = if @filter_params[:name]
     get_filters_for_form(@filter_params[:name], @filter_params[:model])
   elsif @filter_params[:template]
-    get_filters_from_template_for_form(@filter_params[:template], @filter_params[:model])
+    get_filters_from_template_for_form(@filter_params[:template], @filter_params[:model]).map { |filter| filter.merge(template_name: @filter_params[:template]) }
   else
     []
   end
