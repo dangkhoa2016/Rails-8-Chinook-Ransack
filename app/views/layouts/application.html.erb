@@ -9,7 +9,7 @@
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" if !Rails.env.test? || ENV["CHINOOK_SYSTEM_TEST"] == "1" %>
     <%= javascript_importmap_tags if !Rails.env.test? || ENV["CHINOOK_SYSTEM_TEST"] == "1" %>
   </head>
-  <body>
+  <body data-controller="workspace-theme">
     <a class="visually-hidden-focusable workspace-skip" href="#main-content"><%= t("workspace.skip_navigation") %></a>
     <%= render "layouts/header" %>
     <div class="<%= user_signed_in? ? 'workspace-shell' : 'workspace-guest' %>">

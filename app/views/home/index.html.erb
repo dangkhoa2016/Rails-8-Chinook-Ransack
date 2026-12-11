@@ -10,9 +10,10 @@
   <% { Album => albums_path, Track => tracks_path, Customer => customers_path, Invoice => invoices_path }.each do |model, path| %>
     <% stat = @table_stats.find { |item| item[:model] == model } %>
     <%= link_to path, class: "workspace-panel workspace-metric" do %>
-      <span><%= workspace_model_label(model) %></span>
+      <span class="workspace-metric-icon"><i class="bi bi-<%= { Album => 'vinyl', Track => 'music-note-beamed', Customer => 'people', Invoice => 'receipt' }.fetch(model) %>" aria-hidden="true"></i></span>
+      <span class="workspace-metric-label"><%= workspace_model_label(model) %></span>
       <strong><%= number_with_delimiter(stat[:count]) %></strong>
-      <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+      <i class="bi bi-arrow-up-right workspace-metric-arrow" aria-hidden="true"></i>
     <% end %>
   <% end %>
 </div>
@@ -24,14 +25,15 @@
              caption: nil, destination: genres_path, genre_links: true %>
 </div>
 
-<details class="workspace-panel workspace-directory">
-  <summary><%= t("home.index.stats.title") %></summary>
-  <ul class="list-group list-group-flush">
+<section class="workspace-panel workspace-directory">
+  <h2><%= t("workspace.catalog_directory") %></h2>
+  <p class="small text-secondary mb-3"><%= t("workspace.catalog_directory_description") %></p>
+  <div class="workspace-directory-grid">
     <% @table_stats.each do |stat| %>
-      <li class="list-group-item d-flex justify-content-between gap-3">
-        <%= link_to stat[:label], polymorphic_path(stat[:model]) %>
-        <%= number_with_delimiter(stat[:count]) %>
-      </li>
+      <%= link_to polymorphic_path(stat[:model]), class: "workspace-directory-link" do %>
+        <span><%= stat[:label] %></span>
+        <strong><%= number_with_delimiter(stat[:count]) %> <i class="bi bi-chevron-right ms-1" aria-hidden="true"></i></strong>
+      <% end %>
     <% end %>
-  </ul>
-</details>
+  </div>
+</section>
