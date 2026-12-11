@@ -23,7 +23,7 @@ class MediaTypesController < ApplicationController
 
   def json_list_for_select_element
     cache_json_response(MediaType, keyword: params[:keyword]) do
-      _, media_types = pagy(:offset, MediaType.ransack(name_cont: params[:keyword]).result)
+      _, media_types = pagy(:offset, MediaType.ransack(name_cont: params[:keyword]).result, limit: lookup_page_size)
       render json: media_types.map { |media_type| { value: media_type.id, label: media_type.name } }
     end
   end
@@ -72,7 +72,7 @@ class MediaTypesController < ApplicationController
 
   # DELETE /media_types/1 or /media_types/1.json
   def destroy
-    @media_type.destroy!
+    return unless destroy_catalog_record(@media_type)
 
     respond_to do |format|
       format.html { redirect_to media_types_path, status: :see_other, notice: "Media type was successfully destroyed." }

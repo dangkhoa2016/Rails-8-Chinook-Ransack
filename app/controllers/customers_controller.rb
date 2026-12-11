@@ -21,7 +21,7 @@ class CustomersController < ApplicationController
   end
 
   def json_list_for_select_element
-    _, customers = pagy(:offset, Customer.ransack(first_name_or_last_name_cont: params[:keyword]).result)
+    _, customers = pagy(:offset, Customer.ransack(first_name_or_last_name_cont: params[:keyword]).result, limit: lookup_page_size)
     customers = customers.map do |customer|
       { value: customer.id, label: customer.full_name }
     end
@@ -72,7 +72,7 @@ class CustomersController < ApplicationController
 
   # DELETE /customers/1 or /customers/1.json
   def destroy
-    @customer.destroy!
+    return unless destroy_catalog_record(@customer)
 
     respond_to do |format|
       format.html { redirect_to customers_path, status: :see_other, notice: "Customer was successfully destroyed." }

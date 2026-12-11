@@ -1,5 +1,18 @@
 en:
   workspace:
+    deletion:
+      related: "Related records detected"
+      explanation: "The selected records require deleting the following dependent records."
+      total: "Total records to delete"
+      irreversible: "This action cannot be undone."
+      confirm: "I understand and agree to delete the selected records and their dependent records."
+      delete_count: "Delete %{count} records"
+      employee_blocked: "Reassign related customers and employees before deleting the selected employees."
+      forbidden: "You do not have permission to delete every affected resource. No records were deleted."
+      changed: "The selection or related records have changed, or confirmation is missing. Review and confirm again."
+      failed: "The records could not be deleted. No changes were saved."
+      single_blocked: "This record has dependent records. Review them using Bulk actions before deleting."
+      invoice_warning: "Deleting invoice lines changes transaction details. Existing invoice totals are not recalculated."
     matching_pages: "%{count} matching results across %{pages} page(s)"
     selection_scope: "Selection scope"
     select_none: "No selection"

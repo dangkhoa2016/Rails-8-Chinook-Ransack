@@ -28,7 +28,7 @@ class InvoicesController < ApplicationController
       result = Invoice.includes(:customer).ransack(customer_first_name_or_customer_last_name_cont: query).result
     end
 
-    _, invoices = pagy(:offset, result)
+    _, invoices = pagy(:offset, result, limit: lookup_page_size)
     invoices = invoices.map do |invoice|
       { value: invoice.id, label: "ID: #{invoice.id} - By: #{invoice.customer&.full_name}" }
     end
@@ -79,7 +79,7 @@ class InvoicesController < ApplicationController
 
   # DELETE /invoices/1 or /invoices/1.json
   def destroy
-    @invoice.destroy!
+    return unless destroy_catalog_record(@invoice)
 
     respond_to do |format|
       format.html { redirect_to invoices_path, status: :see_other, notice: "Invoice was successfully destroyed." }

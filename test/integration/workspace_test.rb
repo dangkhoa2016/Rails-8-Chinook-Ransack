@@ -114,8 +114,8 @@ class WorkspaceTest < ActionDispatch::IntegrationTest
     get albums_path, params: { q: "Black Album" }
     assert_response :success
     assert_select ".workspace-album h2", text: "Black Album"
-    assert_select ".workspace-album-artist", text: "Metallica"
-    assert_select ".workspace-album-count", text: /2 tracks/
+    assert_select ".workspace-album-artist .workspace-card-field-value", text: "Metallica"
+    assert_select ".workspace-album-count .workspace-card-field-value", text: "2"
     assert_select ".workspace-record-actions .dropdown-item", text: "Edit"
   end
 
@@ -125,7 +125,7 @@ class WorkspaceTest < ActionDispatch::IntegrationTest
     assert_equal 1, album.tracks.count
     get albums_path, params: { locale: "vi", q: album.title }
     assert_response :success
-    assert_select ".workspace-album-count", text: /1 bài hát/
+    assert_select ".workspace-album-count .workspace-card-field-value", text: "1"
     assert_select ".workspace-title p", text: /1 kết quả/
   end
 

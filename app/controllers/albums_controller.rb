@@ -23,7 +23,7 @@ class AlbumsController < ApplicationController
 
   def json_list_for_select_element
     cache_json_response(Album, keyword: params[:keyword]) do
-      _, albums = pagy(:offset, Album.ransack(title_cont: params[:keyword]).result)
+      _, albums = pagy(:offset, Album.ransack(title_cont: params[:keyword]).result, limit: lookup_page_size)
       render json: albums.map { |album| { value: album.id, label: album.title } }
     end
   end
@@ -72,7 +72,7 @@ class AlbumsController < ApplicationController
 
   # DELETE /albums/1 or /albums/1.json
   def destroy
-    @album.destroy!
+    return unless destroy_catalog_record(@album)
 
     respond_to do |format|
       format.html { redirect_to albums_path, status: :see_other, notice: "Album was successfully destroyed." }

@@ -23,7 +23,7 @@ class EmployeesController < ApplicationController
   end
 
   def json_list_for_select_element
-    _, employees = pagy(:offset, Employee.ransack(first_name_or_last_name_cont: params[:keyword]).result)
+    _, employees = pagy(:offset, Employee.ransack(first_name_or_last_name_cont: params[:keyword]).result, limit: lookup_page_size)
     employees = employees.map do |employee|
       { value: employee.id, label: employee.full_name }
     end
@@ -48,7 +48,7 @@ class EmployeesController < ApplicationController
     @employee = Employee.new(employee_params)
 
     respond_to do |format|
-      if @employee.save
+      if save_employee { @employee.save }
         format.html { redirect_to @employee, notice: "Employee was successfully created." }
         format.json { render :show, status: :created, location: @employee }
       else
@@ -61,7 +61,7 @@ class EmployeesController < ApplicationController
   # PATCH/PUT /employees/1 or /employees/1.json
   def update
     respond_to do |format|
-      if @employee.update(employee_params)
+      if save_employee { @employee.update(employee_params) }
         format.html { redirect_to @employee, notice: "Employee was successfully updated." }
         format.json { render :show, status: :ok, location: @employee }
       else
@@ -73,7 +73,7 @@ class EmployeesController < ApplicationController
 
   # DELETE /employees/1 or /employees/1.json
   def destroy
-    @employee.destroy!
+    return unless destroy_catalog_record(@employee)
 
     respond_to do |format|
       format.html { redirect_to employees_path, status: :see_other, notice: "Employee was successfully destroyed." }
@@ -89,6 +89,13 @@ class EmployeesController < ApplicationController
 
     def authorize_employee
       authorize(@employee || Employee)
+    end
+
+    def save_employee
+      yield
+    rescue ActiveRecord::InvalidForeignKey
+      @employee.errors.add(:reports_to, :invalid)
+      false
     end
 
     # Only allow a list of trusted parameters through.

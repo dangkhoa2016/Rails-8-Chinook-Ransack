@@ -1,5 +1,18 @@
 vi:
   workspace:
+    deletion:
+      related: "Phát hiện bản ghi liên quan"
+      explanation: "Để xóa các bản ghi đã chọn, cần xóa những bản ghi phụ thuộc sau."
+      total: "Tổng số bản ghi sẽ xóa"
+      irreversible: "Không thể hoàn tác hành động này."
+      confirm: "Tôi hiểu và đồng ý xóa các bản ghi đã chọn cùng các bản ghi phụ thuộc."
+      delete_count: "Xóa %{count} bản ghi"
+      employee_blocked: "Hãy chuyển giao khách hàng và nhân viên cấp dưới trước khi xóa nhân viên đã chọn."
+      forbidden: "Bạn không có quyền xóa tất cả tài nguyên bị ảnh hưởng. Chưa có bản ghi nào bị xóa."
+      changed: "Lựa chọn hoặc bản ghi liên quan đã thay đổi, hoặc chưa xác nhận. Hãy kiểm tra và xác nhận lại."
+      failed: "Không thể xóa các bản ghi. Không có thay đổi nào được lưu."
+      single_blocked: "Bản ghi có dữ liệu phụ thuộc. Hãy kiểm tra qua Thao tác hàng loạt trước khi xóa."
+      invoice_warning: "Xóa chi tiết hóa đơn làm thay đổi dữ liệu giao dịch. Tổng tiền hóa đơn hiện có không được tính lại."
     matching_pages: "%{count} kết quả phù hợp trên %{pages} trang"
     selection_scope: "Phạm vi lựa chọn"
     select_none: "Không chọn bản ghi"

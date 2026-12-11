@@ -1,42 +1,43 @@
 <% columns = workspace_table_columns(model) %>
 <div class="table-responsive workspace-panel">
-  <table class="table workspace-table align-middle mb-0">
-    <thead>
-      <tr>
-        <% if bulk %><th scope="col"><span class="visually-hidden"><%= t("workspace.selected") %></span></th><% end %>
+  <table class="table workspace-table align-middle mb-0" data-resource="<%= model.model_name.singular %>" role="table">
+    <thead role="rowgroup">
+      <tr role="row">
+        <% if bulk %><th scope="col" role="columnheader"><span class="visually-hidden"><%= t("workspace.selected") %></span></th><% end %>
         <% columns.each do |column| %>
           <% key = workspace_sort_key(column) %>
           <% label = column == "milliseconds" ? t("workspace.duration") : model.human_attribute_name(column) %>
           <% active = key && sort_column == key %>
-          <th scope="col" class="<%= 'text-end' if %w[total unit_price].include?(column) %>" aria-sort="<%= active ? (sort_direction == "asc" ? "ascending" : "descending") : (key ? "none" : nil) %>">
-            <% if key %>
-              <%= link_to workspace_path(model, workspace_query.except("page").merge("sort" => key, "direction" => active && sort_direction == "asc" ? "desc" : "asc")), class: "workspace-sort-link" do %>
-                <%= label %>
-                <i class="bi <%= active ? (sort_direction == "asc" ? "bi-arrow-up" : "bi-arrow-down") : "bi-arrow-down-up" %>" aria-hidden="true"></i>
-              <% end %>
-            <% else %>
-              <%= label %>
-            <% end %>
-          </th>
+          <% header_class = %w[total unit_price].include?(column) ? "text-end" : nil %>
+          <% if key %>
+            <%= render "shared/workspace_sort_header", label: label, header_class: header_class,
+              direction: (sort_direction if active),
+              path: workspace_path(model, workspace_query.except("page").merge("sort" => key, "direction" => active && sort_direction == "asc" ? "desc" : "asc")) %>
+          <% else %>
+            <th scope="col" role="columnheader" class="<%= header_class %>"><%= label %></th>
+          <% end %>
         <% end %>
-        <th scope="col" class="text-end"><%= t("base.actions") %></th>
+        <th scope="col" role="columnheader" class="text-end"><%= t("base.actions") %></th>
       </tr>
     </thead>
-    <tbody>
+    <tbody role="rowgroup">
       <% records.each do |record| %>
-        <tr>
-          <% if bulk %><td><%= render "shared/workspace_checkbox", record: record %></td><% end %>
+        <tr role="row">
+          <% if bulk %><td role="cell" class="workspace-cell-select"><%= render "shared/workspace_checkbox", record: record %></td><% end %>
           <% columns.each_with_index do |column, index| %>
-            <td data-column="<%= column %>" class="<%= 'text-end text-nowrap' if %w[total unit_price].include?(column) %> <%= 'workspace-table-association' if %w[artist album genre].include?(column) %>">
-              <% if index.zero? %>
-                <%= link_to record.public_send(column).presence || record.to_s, workspace_record_path(record), class: "fw-semibold" %>
-              <% else %>
-                <%= workspace_value(record, column) %>
-              <% end %>
+            <td role="cell" data-column="<%= column %>" data-label="<%= column == "milliseconds" ? t("workspace.duration") : model.human_attribute_name(column) %>"
+                class="<%= 'workspace-cell-primary' if index.zero? %> <%= 'text-end text-nowrap' if %w[total unit_price].include?(column) %> <%= 'workspace-table-association' if %w[artist album genre].include?(column) %>">
+              <span class="workspace-cell-value" title="<%= record.public_send(column).to_s %>">
+                <% if index.zero? %>
+                  <%= link_to record.public_send(column).presence || record.to_s, workspace_record_path(record), class: "fw-semibold" %>
+                <% else %>
+                  <%= workspace_value(record, column) %>
+                <% end %>
+              </span>
             </td>
           <% end %>
-          <td class="text-end text-nowrap">
-            <% if policy(record).edit? %><%= link_to t("actions.edit"), edit_polymorphic_path(record) %><% end %>
+          <td role="cell" class="workspace-cell-actions text-end text-nowrap">
+            <% if policy(record).edit? %><%= link_to t("actions.edit"), edit_polymorphic_path(record), class: "btn btn-sm btn-outline-secondary" %><% end %>
             <% unless policy(record).edit? %>—<% end %>
           </td>
         </tr>

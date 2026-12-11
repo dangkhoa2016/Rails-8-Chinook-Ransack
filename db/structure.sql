@@ -2,7 +2,10 @@ CREATE TABLE IF NOT EXISTS "artists" ("id" integer PRIMARY KEY AUTOINCREMENT NOT
 CREATE INDEX "index_artists_on_created_at" ON "artists" ("created_at");
 CREATE INDEX "index_artists_on_name" ON "artists" ("name");
 CREATE INDEX "index_artists_on_updated_at" ON "artists" ("updated_at");
-CREATE TABLE IF NOT EXISTS "employees" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "last_name" varchar, "first_name" varchar, "email" varchar, "title" varchar, "reports_to" integer, "birth_date" date, "hire_date" datetime(6), "address" varchar, "city" varchar, "state" varchar, "country" varchar, "postal_code" varchar, "phone" varchar, "fax" varchar, "created_at" datetime(6) NOT NULL, "updated_at" datetime(6) NOT NULL);
+CREATE TABLE IF NOT EXISTS "employees" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "last_name" varchar, "first_name" varchar, "email" varchar, "title" varchar, "reports_to" integer, "birth_date" date, "hire_date" datetime(6), "address" varchar, "city" varchar, "state" varchar, "country" varchar, "postal_code" varchar, "phone" varchar, "fax" varchar, "created_at" datetime(6) NOT NULL, "updated_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_67c3a958c8"
+FOREIGN KEY ("reports_to")
+  REFERENCES "employees" ("id")
+ DEFERRABLE INITIALLY DEFERRED);
 CREATE INDEX "index_employees_on_address" ON "employees" ("address");
 CREATE INDEX "index_employees_on_birth_date" ON "employees" ("birth_date");
 CREATE INDEX "index_employees_on_city" ON "employees" ("city");
@@ -171,6 +174,7 @@ CREATE UNIQUE INDEX "index_users_on_reset_password_token" ON "users" ("reset_pas
 CREATE INDEX "index_users_on_role" ON "users" ("role");
 CREATE UNIQUE INDEX "index_users_on_unlock_token" ON "users" ("unlock_token");
 INSERT INTO "schema_migrations" (version) VALUES
+('20261216000000'),
 ('20261212000001'),
 ('20261212000000'),
 ('20261211000200'),

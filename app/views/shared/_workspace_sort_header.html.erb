@@ -1,0 +1,6 @@
+<th scope="col" role="columnheader" class="workspace-sortable <%= local_assigns[:header_class] %>" aria-sort="<%= direction ? (direction == "asc" ? "ascending" : "descending") : "none" %>">
+  <%= link_to path, class: "workspace-sort-link" do %>
+    <%= label %>
+    <i class="bi <%= direction ? (direction == "asc" ? "bi-arrow-up" : "bi-arrow-down") : "bi-arrow-down-up" %>" aria-hidden="true"></i>
+  <% end %>
+</th>
