@@ -1,0 +1,36 @@
+vi:
+  reports:
+    title: "Báo cáo & Thống kê"
+    range: "Khoảng thời gian"
+    from: "Từ ngày"
+    to: "Đến ngày"
+    group_by: "Nhóm theo"
+    billing_country: "Quốc gia thanh toán"
+    all: "Tất cả"
+    apply: "Áp dụng bộ lọc"
+    clear: "Đặt lại bộ lọc"
+    export: "Xuất CSV"
+    invalid_filters: "Bộ lọc không hợp lệ. Hãy chọn khoảng ngày và cách nhóm hợp lệ."
+    date_hint: "Ngày tùy chọn tính cả ngày kết thúc; năm gần nhất dựa trên dữ liệu đã ghi nhận, không phải ngày hiện tại."
+    reconciliation: "Tổng hóa đơn và doanh thu chi tiết có thể chênh lệch sau khi thay đổi dòng hóa đơn. Báo cáo không sửa dữ liệu kế toán."
+    snapshot_note: "Số lượng danh mục, tài khoản và phân công là thống kê hiện tại; bộ lọc thời gian và quốc gia thanh toán chỉ áp dụng cho giao dịch hoặc hoạt động."
+    view_details: "Xem chi tiết đã lọc"
+    back_to_report: "Về báo cáo"
+    back_to_overview: "Về tổng quan"
+    source_records: "Xem dữ liệu nguồn"
+    unknown: "Không xác định"
+    chart_scope: "Biểu đồ hiển thị %{count}/%{total} dòng. Bảng và CSV chứa kết quả đầy đủ."
+    previous: "Trước"
+    next: "Sau"
+    page: "Trang %{page}/%{pages}"
+    pages:
+      overview: "Tổng quan kinh doanh"
+      sales: "Phân tích doanh thu"
+      customers: "Phân tích khách hàng"
+      music: "Phân tích âm nhạc"
+      employees: "Hiệu quả nhân viên"
+      administration: "Thống kê quản trị"
+    segments:
+      none: Chưa mua
+      once: Mua một lần
+      repeat: Mua nhiều lần
