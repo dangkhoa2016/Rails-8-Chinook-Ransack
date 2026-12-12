@@ -15,6 +15,10 @@ class User < ApplicationRecord
   validates :role, inclusion: { in: ->(_) { Role.pluck(:key) } }
   validates :name, presence: true, length: { maximum: 100 }
 
+  def self.self_registration_enabled?
+    ENV.fetch("CHINOOK_ALLOW_REGISTRATION", Rails.env.production? ? "0" : "1") == "1"
+  end
+
   def admin?
     role == "admin"
   end

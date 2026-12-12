@@ -65,8 +65,8 @@ vi:
     no_selection: Hãy chọn ít nhất một bản ghi.
     bulk_selection_changed: "Danh sách đã chọn hoặc bản ghi liên quan đã thay đổi. Hãy chọn lại các bản ghi."
     audit:
-      description: "Nhật ký lọc, xuất dữ liệu, tạo, sửa, xóa và khôi phục."
-      empty_hint: "Các lần lọc, xuất dữ liệu và thay đổi có quyền thực hiện sẽ hiển thị tại đây. Việc xem thông thường và nhập dữ liệu mẫu không tạo nhật ký."
+      description: "Nhật ký tài khoản, lọc, xuất dữ liệu và các thay đổi được cấp quyền."
+      empty_hint: "Các lần đăng nhập, đăng xuất, đăng ký, cập nhật hồ sơ, lọc, xuất dữ liệu và thay đổi được cấp quyền sẽ hiển thị tại đây. Việc xem thông thường và nhập dữ liệu mẫu không tạo nhật ký."
       when: Thời gian
       who: Người dùng
       action: Thao tác
@@ -78,6 +78,10 @@ vi:
       destroy: Đã xóa
       filter: Đã lọc
       export: Đã xuất CSV
+      login: "Đã đăng nhập"
+      logout: "Đã đăng xuất"
+      register: "Đã đăng ký"
+      update_profile: "Đã cập nhật hồ sơ"
     choose_fields: "Chọn trường"
     loading_fields: "Đang tải trường…"
     fields_failed: "Không tải được các trường. Hãy thử lại."

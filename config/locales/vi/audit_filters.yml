@@ -1,0 +1,10 @@
+vi:
+  workspace:
+    audit:
+      all_users: Tất cả người dùng
+      all_actions: Tất cả thao tác
+      date_from: Từ thời điểm
+      date_to: Đến thời điểm
+      date_hint: "Thời điểm theo múi giờ %{zone}, bao gồm cả giây kết thúc."
+      invalid_filter: Hãy nhập người dùng, thao tác và khoảng thời gian hợp lệ. Thời điểm bắt đầu không được sau thời điểm kết thúc.
+      no_matches: Không có hoạt động nào phù hợp với bộ lọc.

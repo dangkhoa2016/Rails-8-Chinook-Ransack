@@ -1,0 +1,14 @@
+<div class="workspace-panel p-3">
+  <%= render "admin/shared/errors", record: account %>
+  <%= form_with model: [:admin, account], class: "d-grid gap-3" do |form| %>
+    <div><%= form.label :name, class: "form-label" %><%= form.text_field :name, required: true, maxlength: 100, class: "form-control" %></div>
+    <div><%= form.label :email, class: "form-label" %><%= form.email_field :email, required: true, class: "form-control" %></div>
+    <div><%= form.label :role, t("administration.role"), class: "form-label" %>
+      <%= form.collection_select :role, Role.order(:name), :key, :name, {}, class: "form-select" %></div>
+    <% if account.new_record? %>
+      <div><%= form.label :password, class: "form-label" %><%= form.password_field :password, required: true, autocomplete: "new-password", class: "form-control" %></div>
+      <div><%= form.label :password_confirmation, class: "form-label" %><%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", class: "form-control" %></div>
+    <% end %>
+    <div><%= form.submit t("administration.save"), class: "btn btn-primary" %></div>
+  <% end %>
+</div>

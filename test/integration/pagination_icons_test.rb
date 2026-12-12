@@ -6,6 +6,10 @@ class PaginationIconsTest < ActionDispatch::IntegrationTest
     Artist.insert_all!(Array.new(25) { |index| { name: "Pagination artist #{index}" } })
 
     %w[en vi].each do |locale|
+      get admin_users_path, params: { locale: locale }
+      assert_response :success
+      assert_select ".pagy-bootstrap .previous.disabled a[aria-disabled='true'][aria-label] svg[aria-hidden='true']"
+      assert_select ".pagy-bootstrap .next.disabled a[aria-disabled='true'][aria-label] svg[aria-hidden='true']"
       get artists_path, params: { locale: locale, q: "Pagination artist", page: 2 }
       assert_response :success
       assert_select ".pagy-bootstrap .previous a[href][aria-label] svg[aria-hidden='true']"
