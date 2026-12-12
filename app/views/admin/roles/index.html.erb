@@ -1,0 +1,15 @@
+<div class="workspace-title">
+  <div><h1><%= t("administration.roles") %></h1><p class="text-secondary mb-0"><%= t("administration.roles_description") %></p></div>
+  <%= render "admin/shared/create_link", path: new_admin_role_path %>
+</div>
+<div class="workspace-card-grid">
+  <% @roles.each do |role| %>
+    <article class="workspace-record">
+      <h2 class="h5"><%= role.name %></h2>
+      <p class="small text-secondary"><code><%= role.key %></code> · <%= t("administration.user_count", count: role.users.count) %></p>
+      <p><%= role.description %></p>
+      <p class="small"><%= t("administration.permission_count", count: Permission::KEYS.count { |key| role.allows?(key) }) %></p>
+      <%= link_to t("actions.edit"), edit_admin_role_path(role), class: "btn btn-sm btn-outline-secondary" %>
+    </article>
+  <% end %>
+</div>

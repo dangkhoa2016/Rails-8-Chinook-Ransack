@@ -1,0 +1,42 @@
+<div class="workspace-title"><div><h1><%= t("administration.permissions") %></h1><p class="text-secondary mb-0"><%= t("administration.permissions_description") %></p></div></div>
+<section data-controller="permission-filter">
+  <% search_label = t("workspace.search_resource", model: t("administration.permissions")) %>
+  <div class="workspace-panel p-3 mb-3">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <div class="workspace-search-field admin-user-search-field">
+        <%= label_tag :permission_filter, search_label, class: "visually-hidden" %>
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <%= search_field_tag :permission_filter, nil, class: "form-control", placeholder: search_label,
+          autocomplete: "off", aria: { controls: "permission-matrix" },
+          data: { permission_filter_target: "query", action: "input->permission-filter#refresh search->permission-filter#refresh" } %>
+      </div>
+      <button type="button" class="btn btn-outline-secondary" data-action="permission-filter#clear"><%= t("actions.clear") %></button>
+      <span class="text-secondary small text-nowrap" role="status">
+        <strong data-permission-filter-target="count"><%= @permissions.size %></strong> / <%= t("administration.permission_count", count: @permissions.size) %>
+      </span>
+    </div>
+  </div>
+  <div class="table-responsive workspace-panel">
+
+    <table id="permission-matrix" class="table align-middle mb-0">
+      <thead><tr><th scope="col"><%= t("administration.key") %></th>
+        <% @roles.each do |role| %><th scope="col"><%= link_to role.name, edit_admin_role_path(role) %></th><% end %>
+      </tr></thead>
+      <tbody>
+        <% @permissions.each do |permission| %>
+          <tr data-permission-filter-target="row"
+              data-search="<%= [permission.key, administration_permission_group_label(permission.key.split(".").first), administration_permission_label(permission.key)].join(" ") %>">
+            <th scope="row"><code><%= permission.key %></code></th>
+            <% @roles.each do |role| %>
+              <% allowed = role.allows?(permission.key) %>
+              <td><span class="badge <%= allowed ? "workspace-badge-success" : "workspace-badge-danger" %>"><%= t("administration.#{allowed ? "allowed" : "denied"}") %></span></td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <p class="workspace-panel p-3 mt-3" role="status" data-permission-filter-target="empty" hidden>
+    <%= t("base.no_records_found", model: t("administration.permissions").downcase) %>
+  </p>
+</section>

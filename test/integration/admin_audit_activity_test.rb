@@ -53,6 +53,9 @@ class AdminAuditActivityTest < ActionDispatch::IntegrationTest
     assert_select "tbody tr", text: /Filtered/
     assert_select "tbody tr", text: /Updated/
     assert_select "tbody tr", text: /Playlist/, count: 0
+    get admin_permissions_path
+    assert_select ".workspace-badge-success", text: "Allowed"
+    assert_select ".workspace-badge-danger", text: "Denied"
     get admin_user_path(account), params: { locale: "vi" }
     assert_response :success
     assert_no_match(/translation missing/i, response.body)
