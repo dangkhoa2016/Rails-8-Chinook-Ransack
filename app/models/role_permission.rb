@@ -8,7 +8,7 @@ class RolePermission < ApplicationRecord
   private
 
   def assignable_permission
-    return if role && !role.fixed_access? && permission && Permission::WRITE_KEYS.include?(permission.key)
+    return if role && !role.fixed_access? && permission && Permission::GRANT_KEYS.include?(permission.key)
 
     errors.add(:permission, :invalid)
   end

@@ -26,13 +26,13 @@
       <% permissions_by_key = Permission.all.index_by(&:key) %>
       <% selected_ids = role.permission_ids %>
       <%= hidden_field_tag "role[permission_ids][]", "" unless role.fixed_access? %>
-      <% visible_keys = role.fixed_access? ? Permission::KEYS : Permission::WRITE_KEYS + Permission::PUBLIC_KEYS %>
+      <% visible_keys = role.fixed_access? ? Permission::KEYS : Permission::GRANT_KEYS + Permission::PUBLIC_KEYS %>
       <div class="row row-cols-1 row-cols-lg-2 g-3">
         <% administration_permission_groups(visible_keys).each do |resource, keys| %>
           <div class="col">
             <fieldset class="border rounded p-3 h-100" data-permission-selection-target="group" data-permission-resource="<%= resource %>">
               <legend class="h6 float-none w-auto px-2"><%= administration_permission_group_label(resource) %></legend>
-              <% if !role.fixed_access? && keys.any? { |key| Permission::WRITE_KEYS.include?(key) } %>
+              <% if !role.fixed_access? && keys.any? { |key| Permission::GRANT_KEYS.include?(key) } %>
                 <div class="form-check mb-2 pb-2 border-bottom">
                   <input type="checkbox" id="permissions-all-<%= resource %>" class="form-check-input"
                          data-permission-group-toggle data-action="change->permission-selection#toggleGroup">
@@ -42,7 +42,7 @@
               <div class="d-flex flex-wrap gap-3">
                 <% keys.each do |key| %>
                   <% permission = permissions_by_key.fetch(key) %>
-                  <% editable = !role.fixed_access? && Permission::WRITE_KEYS.include?(key) %>
+                  <% editable = !role.fixed_access? && Permission::GRANT_KEYS.include?(key) %>
                   <div class="form-check">
                     <%= check_box_tag "role[permission_ids][]", permission.id, editable ? selected_ids.include?(permission.id) : role.allows?(key),
                       id: "permission_#{permission.id}", class: "form-check-input", disabled: !editable,

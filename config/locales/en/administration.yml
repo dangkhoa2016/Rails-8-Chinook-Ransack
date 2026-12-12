@@ -32,7 +32,7 @@ en:
     effective_permissions: Effective permissions
     last_admin: At least one active administrator must remain. You cannot remove or lock your own account here.
     protected_role: This role is protected or assigned to users.
-    fixed_access_hint: All signed-in roles retain read access, CSV exports and personal saved views. Viewer has no write grants by default; administrators can configure its write grants. Administrator permissions are protected. Check all controls affect editable permissions only.
+    fixed_access_hint: Catalog and store read access, workspace CSV exports and personal saved views remain shared. Report access and write grants are configurable. Administrator permissions are protected. Check all affects editable permissions only.
     user_count: "%{count} users"
     permission_count: "%{count} permissions"
     allowed: Allowed
@@ -40,6 +40,7 @@ en:
     check_all: Check all editable permissions
     check_entity: Check all in this group
     permission_groups:
+      reports: Reports
       workspace: Workspace
       users: Users
       roles: Roles
@@ -47,6 +48,12 @@ en:
       audit_events: Activity log
       demo_data: Demo data
     operations:
+      overview: Overview
+      sales: Sales analytics
+      customers: Customer analytics
+      music: Music analytics
+      employees: Employee analytics
+      administration: Administration analytics
       read: Read / view
       export: Export CSV
       saved_views: Saved views
