@@ -17,6 +17,7 @@ Rails.application.routes.draw do
     end
     resources :roles, except: :show
     resources :permissions, only: :index
+    resource :demo_data, only: %i[show create], controller: "demo_data"
   end
 
   resources :tracks do
