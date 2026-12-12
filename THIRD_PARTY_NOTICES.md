@@ -1,5 +1,7 @@
 # Third-party notices
 
+> 🌐 Language / Ngôn ngữ: **English** | [Tiếng Việt](THIRD_PARTY_NOTICES.vi.md)
+
 ## Chinook sample database
 
 The sample catalog and store data in `db/data/` are derived from the [Chinook Database](https://github.com/lerocha/chinook-database). The upstream MIT license is reproduced below. It applies to the upstream dataset, not to the original application code.
