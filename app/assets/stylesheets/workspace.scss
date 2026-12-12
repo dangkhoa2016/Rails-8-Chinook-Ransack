@@ -606,3 +606,12 @@ button.workspace-filter-chip-label:hover, .workspace-filter-chip-remove:hover {
   display: inline-block;
   vertical-align: -.125em;
 }
+
+.workspace-audit-table time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.workspace-audit-table .workspace-audit-fields { overflow-wrap: anywhere; }
+@media (max-width: 1199.98px) {
+  .workspace-audit-table thead tr { padding: 0; }
+  .workspace-audit-table .workspace-audit-fields { grid-column: 1 / -1; }
+  .workspace-audit-table time { white-space: normal; }
+  .workspace-audit-table .workspace-audit-time { font-weight: 600; }
+}

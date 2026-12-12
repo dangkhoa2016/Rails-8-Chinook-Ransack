@@ -1,0 +1,18 @@
+<div class="workspace-title"><h1><%= @account.display_name %></h1><div class="d-flex gap-2 flex-wrap"><%= link_to t("actions.view"), admin_user_path(@account), class: "btn btn-outline-primary" %><%= link_to t("workspace.back_to_results"), admin_users_path, class: "btn btn-outline-secondary" %></div></div>
+<%= render "form", account: @account %>
+<%= render "effective_permissions", account: @account %>
+<% unless @account == current_user || @account.last_active_administrator? %>
+  <section class="workspace-panel p-3 mt-3">
+    <h2 class="h5"><%= t("administration.account_actions") %></h2>
+    <div class="d-flex gap-2 flex-wrap">
+      <% if @account.access_locked? %>
+        <%= button_to t("administration.unlock"), unlock_admin_user_path(@account), method: :patch, class: "btn btn-outline-secondary" %>
+      <% else %>
+        <%= button_to t("administration.lock"), lock_admin_user_path(@account), method: :patch, class: "btn btn-outline-danger",
+          form: { data: { turbo_confirm: t("administration.lock_confirm", name: @account.display_name) } } %>
+      <% end %>
+      <%= button_to t("actions.delete"), admin_user_path(@account), method: :delete, class: "btn btn-outline-danger",
+        form: { data: { turbo_confirm: t("administration.remove_confirm", name: @account.display_name) } } %>
+    </div>
+  </section>
+<% end %>

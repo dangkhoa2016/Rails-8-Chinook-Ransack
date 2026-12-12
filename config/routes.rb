@@ -8,6 +8,15 @@ Rails.application.routes.draw do
   resources :saved_views, only: %i[create destroy]
   resources :audit_events, only: :index
 
+  namespace :admin do
+    resources :users do
+      member do
+        patch :lock
+        patch :unlock
+      end
+    end
+  end
+
   resources :tracks do
     collection do
       get :json_list_for_select_element
