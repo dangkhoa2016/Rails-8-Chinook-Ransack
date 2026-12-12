@@ -26,7 +26,7 @@ class User < ApplicationRecord
   def has_permission?(key)
     return false unless Permission::KEYS.include?(key)
     return true if admin? || Permission::PUBLIC_KEYS.include?(key)
-    return false unless Permission::WRITE_KEYS.include?(key)
+    return false unless Permission::GRANT_KEYS.include?(key)
 
     access_role&.allows?(key) || false
   end

@@ -71,7 +71,7 @@ class AdministrationTest < ApplicationSystemTestCase
       assert find("#permissions-all-artists").evaluate_script("this.indeterminate")
     end
     check "permissions-all"
-    assert_equal 55, all("input[data-permission-selection-target='permission']:checked").size
+    assert_equal Permission::GRANT_KEYS.size, all("input[data-permission-selection-target='permission']:checked").size
     uncheck "permissions-all"
     assert_no_selector "input[data-permission-selection-target='permission']:checked"
     check "permissions-all-artists"

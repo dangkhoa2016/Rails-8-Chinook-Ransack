@@ -50,7 +50,7 @@ module Admin
         @role.save!
         unless @role.fixed_access?
           ids = Array(params.dig(:role, :permission_ids)).reject(&:blank?).map(&:to_s).uniq
-          grants = Permission.where(key: Permission::WRITE_KEYS, id: ids)
+          grants = Permission.where(key: Permission::GRANT_KEYS, id: ids)
           if grants.size != ids.size
             @role.errors.add(:permissions, :invalid)
             raise ActiveRecord::RecordInvalid, @role
