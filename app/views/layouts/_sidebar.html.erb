@@ -12,20 +12,42 @@
       <% end %>
       <% groups = { "nav.music" => %w[artists albums tracks genres media_types playlists playlist_tracks],
                     "nav.store" => %w[customers invoices invoice_lines employees] } %>
+      <% icons = { "artists" => "person-badge", "albums" => "vinyl", "tracks" => "music-note-beamed",
+                   "genres" => "tags", "media_types" => "file-earmark-music", "playlists" => "collection-play",
+                   "playlist_tracks" => "music-note-list", "customers" => "people", "invoices" => "receipt",
+                   "invoice_lines" => "list-check", "employees" => "person-vcard" } %>
       <% groups.each do |group, resources| %>
         <h2 class="workspace-nav-heading"><%= t(group) %></h2>
         <% resources.each do |resource| %>
           <% model = WorkspaceCatalog.models.fetch(resource) %>
-          <%= link_to workspace_model_label(model), polymorphic_path(model),
+          <%= link_to polymorphic_path(model),
                       class: ["workspace-nav-link", ("is-active" if controller_name == resource)],
-                      aria: { current: ("page" if controller_name == resource) } %>
+                      aria: { current: ("page" if controller_name == resource) } do %>
+            <i class="bi bi-<%= icons.fetch(resource) %>" aria-hidden="true"></i>
+            <span><%= workspace_model_label(model) %></span>
+          <% end %>
         <% end %>
       <% end %>
-      <% if current_user.admin? %>
+      <% if current_user.has_permission?("users.manage") %>
         <h2 class="workspace-nav-heading"><%= t("workspace.administration") %></h2>
-        <%= link_to t("workspace.activity"), audit_events_path,
+        <% { users: [admin_users_path, "people"], roles: [admin_roles_path, "shield"], permissions: [admin_permissions_path, "key"] }.each do |resource, (path, icon)| %>
+          <%= link_to path, class: ["workspace-nav-link", ("is-active" if controller_path == "admin/#{resource}")],
+                      aria: { current: ("page" if controller_path == "admin/#{resource}") } do %>
+            <i class="bi bi-<%= icon %>" aria-hidden="true"></i>
+            <span><%= t("administration.#{resource}") %></span>
+          <% end %>
+        <% end %>
+        <% if DemoDataReset.enabled? %>
+          <%= link_to admin_demo_data_path, class: ["workspace-nav-link", ("is-active" if controller_path == "admin/demo_data")] do %>
+            <i class="bi bi-database" aria-hidden="true"></i> <span><%= t("administration.demo_data") %></span>
+          <% end %>
+        <% end %>
+        <%= link_to audit_events_path,
                     class: ["workspace-nav-link", ("is-active" if controller_name == "audit_events")],
-                    aria: { current: ("page" if controller_name == "audit_events") } %>
+                    aria: { current: ("page" if controller_name == "audit_events") } do %>
+          <i class="bi bi-clock-history" aria-hidden="true"></i>
+          <span><%= t("workspace.activity") %></span>
+        <% end %>
       <% end %>
     </nav>
   </div>

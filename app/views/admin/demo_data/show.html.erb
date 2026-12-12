@@ -1,0 +1,32 @@
+<div class="workspace-title"><div><h1><%= t("administration.demo_data") %></h1><p class="text-secondary mb-0"><%= t("administration.demo_description") %></p></div></div>
+<section class="workspace-panel p-3">
+  <h2 class="h5 mb-3" id="demo-current-counts"><%= t("administration.current_counts") %></h2>
+  <div class="table-responsive border rounded-3 mb-4">
+    <table class="table table-hover align-middle mb-0" aria-labelledby="demo-current-counts">
+      <thead class="table-active">
+        <tr>
+          <th scope="col" class="px-3 py-2"><%= t("home.index.stats.columns.table") %></th>
+          <th scope="col" class="px-3 py-2 text-end"><%= t("home.index.stats.columns.records") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @counts.each do |resource, count| %>
+          <tr>
+            <th scope="row" class="px-3 py-2 fw-medium"><%= workspace_model_label(WorkspaceCatalog.models.fetch(resource)) %></th>
+            <td class="px-3 py-2 text-end font-monospace"><%= number_with_delimiter(count) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+      <tfoot class="table-active">
+        <tr>
+          <th scope="row" class="px-3 py-2"><%= t("home.index.cards.total_records.title") %></th>
+          <td class="px-3 py-2 text-end fw-bold font-monospace"><%= number_with_delimiter(@counts.values.sum) %></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <p class="text-secondary"><%= t("administration.preserve_hint") %></p>
+  <div class="alert alert-warning" role="alert"><%= t("administration.reset_warning") %></div>
+  <%= button_to t("administration.demo_data"), admin_demo_data_path, method: :post, class: "btn btn-danger",
+    form: { data: { turbo_confirm: t("administration.reset_confirm") } } %>
+</section>
