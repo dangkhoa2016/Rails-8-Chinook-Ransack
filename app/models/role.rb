@@ -14,7 +14,7 @@ class Role < ApplicationRecord
   def allows?(permission_key)
     return false unless Permission::KEYS.include?(permission_key)
     return true if key == "admin" || Permission::PUBLIC_KEYS.include?(permission_key)
-    return false unless Permission::WRITE_KEYS.include?(permission_key)
+    return false unless Permission::GRANT_KEYS.include?(permission_key)
 
     permissions.any? { |permission| permission.key == permission_key }
   end

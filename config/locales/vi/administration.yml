@@ -32,7 +32,7 @@ vi:
     effective_permissions: Quyền có hiệu lực
     last_admin: Phải duy trì ít nhất một quản trị viên hoạt động. Bạn không thể xóa hoặc khóa tài khoản của mình tại đây.
     protected_role: Vai trò này được bảo vệ hoặc đang được gán cho người dùng.
-    fixed_access_hint: Mọi vai trò đăng nhập đều có quyền đọc, xuất CSV và lưu góc nhìn cá nhân. Viewer mặc định không có quyền ghi; quản trị viên có thể cấu hình quyền ghi. Quyền Administrator được bảo vệ. Chọn tất cả chỉ áp dụng cho quyền có thể chỉnh sửa.
+    fixed_access_hint: Quyền đọc danh mục, cửa hàng, xuất CSV không gian làm việc và lưu góc nhìn cá nhân vẫn được dùng chung. Quyền báo cáo và quyền ghi có thể cấu hình. Quyền Administrator được bảo vệ. Chọn tất cả chỉ áp dụng cho quyền có thể chỉnh sửa.
     user_count: "%{count} người dùng"
     permission_count: "%{count} quyền"
     allowed: Cho phép
@@ -40,6 +40,7 @@ vi:
     check_all: Chọn tất cả quyền có thể chỉnh sửa
     check_entity: Chọn tất cả trong nhóm
     permission_groups:
+      reports: Báo cáo
       workspace: Không gian làm việc
       users: Người dùng
       roles: Vai trò
@@ -47,6 +48,12 @@ vi:
       audit_events: Nhật ký thao tác
       demo_data: Dữ liệu mẫu
     operations:
+      overview: Tổng quan
+      sales: Phân tích doanh thu
+      customers: Phân tích khách hàng
+      music: Phân tích âm nhạc
+      employees: Phân tích nhân viên
+      administration: Thống kê quản trị
       read: Đọc / xem
       export: Xuất CSV
       saved_views: Góc nhìn đã lưu

@@ -175,6 +175,7 @@ CREATE INDEX "index_users_on_role" ON "users" ("role");
 CREATE UNIQUE INDEX "index_users_on_unlock_token" ON "users" ("unlock_token");
 INSERT INTO "schema_migrations" (version) VALUES
 ('20261216000000'),
+('20261213000000'),
 ('20261212000001'),
 ('20261212000000'),
 ('20261211000200'),
