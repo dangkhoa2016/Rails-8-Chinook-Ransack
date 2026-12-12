@@ -12,6 +12,24 @@ class WorkspaceDashboardTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "only administrators see live administration metrics" do
+    sign_in_admin
+    AuditEvent.create!(user: users(:admin_user), action: "update", resource_type: "User", resource_id: users(:regular_user).id, changed_fields: [])
+    %w[en vi].each do |locale|
+      get root_path, params: { locale: locale }
+      assert_response :success
+      assert_select "#administration-metrics .workspace-metric", 3
+      assert_select "#administration-metrics a[href=?] strong", admin_users_path, text: User.count.to_s
+      assert_select "#administration-metrics a[href=?] strong", admin_roles_path, text: Role.count.to_s
+      assert_select "#administration-metrics a[href=?] strong", audit_events_path, text: AuditEvent.count.to_s
+    end
+    sign_in_regular_user
+    get root_path
+    assert_response :success
+    assert_select "#administration-metrics", 0
+    assert_select ".workspace-metric", 4
+  end
+
   test "the dashboard reports catalog sizes and aggregates invoices and genres" do
     sign_in_regular_user
     get root_path

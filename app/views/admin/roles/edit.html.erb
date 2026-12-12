@@ -1,0 +1,8 @@
+<div class="workspace-title"><h1><%= @role.name %></h1><%= link_to t("workspace.back_to_results"), admin_roles_path, class: "btn btn-outline-secondary" %></div>
+<%= render "form", role: @role %>
+<% unless @role.key.in?(Role::BUILT_IN_KEYS) || @role.users.exists? %>
+  <div class="workspace-panel p-3 mt-3">
+    <%= button_to t("actions.delete"), admin_role_path(@role), method: :delete, class: "btn btn-outline-danger",
+      form: { data: { turbo_confirm: t("administration.remove_confirm", name: @role.name) } } %>
+  </div>
+<% end %>
