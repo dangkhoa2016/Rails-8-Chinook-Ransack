@@ -1,8 +1,9 @@
 # Rails Chinook Ransack
 
-**English** | [Tiếng Việt](README.vi.md)
+> 🌐 Language / Ngôn ngữ: **English** | [Tiếng Việt](README.vi.md)
 
-![Ruby 3.4.13](https://img.shields.io/badge/Ruby-3.4.13-CC342D) ![Rails 8.1](https://img.shields.io/badge/Rails-8.1-CC0000) ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57) [![MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+[![CI](https://github.com/dangkhoa2016/Rails-Chinook-Ransack/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dangkhoa2016/Rails-Chinook-Ransack/actions/workflows/ci.yml)
+![Ruby 3.4.13](https://img.shields.io/badge/Ruby-3.4.13-CC342D) ![Rails 8.1](https://img.shields.io/badge/Rails-8.1-CC0000) ![Ransack](https://img.shields.io/badge/Search-Ransack-606060) ![Hotwire](https://img.shields.io/badge/UI-Hotwire-606060) ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57) [![MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
 Chinook Management is a full-stack Ruby on Rails 8.1 application built around the Chinook sample database. It demonstrates relational search, reusable resource management, role-based access and responsive interfaces for a music catalog and store.
 
@@ -11,6 +12,10 @@ Explore data with Ransack and SQLite FTS5, manage records through a shared works
 ![Workspace dashboard](screenshots/dashboard-light-en.png)
 
 [Quick start](#quick-start) · [Features](#features) · [Technology stack](#technology-stack) · [Architecture](#application-architecture) · [Docker](#docker-and-production) · [Screenshot gallery](SCREENSHOTS.md)
+
+## Documentation
+
+[Documentation index](docs/README.md) · [Changelog](CHANGELOG.md) · [License notes](LICENSE-NOTES.md) · [Contributing](.github/CONTRIBUTING.md) · [Security](.github/SECURITY.md) · [Support](.github/SUPPORT.md)
 
 ## Quick start
 

@@ -1,8 +1,9 @@
 # Rails Chinook Ransack
 
-[English](README.md) | **Tiếng Việt**
+> 🌐 Language / Ngôn ngữ: [English](README.md) | **Tiếng Việt**
 
-![Ruby 3.4.13](https://img.shields.io/badge/Ruby-3.4.13-CC342D) ![Rails 8.1](https://img.shields.io/badge/Rails-8.1-CC0000) ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57) [![MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+[![CI](https://github.com/dangkhoa2016/Rails-Chinook-Ransack/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dangkhoa2016/Rails-Chinook-Ransack/actions/workflows/ci.yml)
+![Ruby 3.4.13](https://img.shields.io/badge/Ruby-3.4.13-CC342D) ![Rails 8.1](https://img.shields.io/badge/Rails-8.1-CC0000) ![Ransack](https://img.shields.io/badge/Search-Ransack-606060) ![Hotwire](https://img.shields.io/badge/UI-Hotwire-606060) ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57) [![MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
 Chinook Management là ứng dụng web full-stack trên Ruby on Rails 8.1 và bộ dữ liệu mẫu Chinook, minh họa tìm kiếm dữ liệu quan hệ, quản lý tài nguyên dùng chung, phân quyền theo vai trò và giao diện tương thích nhiều kích thước màn hình cho danh mục âm nhạc và cửa hàng.
 
@@ -11,6 +12,10 @@ Khám phá dữ liệu với Ransack và SQLite FTS5, quản lý bản ghi trong
 ![Bảng điều khiển ứng dụng](screenshots/dashboard-light-en.png)
 
 [Chạy thử](#chạy-thử) · [Tính năng](#tính-năng) · [Công nghệ](#công-nghệ-sử-dụng) · [Kiến trúc](#kiến-trúc-ứng-dụng) · [Docker](#docker-và-production) · [Bộ ảnh giao diện](SCREENSHOTS.vi.md)
+
+## Tài liệu
+
+[Danh mục tài liệu](docs/README.vi.md) · [Nhật ký thay đổi](CHANGELOG.vi.md) · [Ghi chú giấy phép](LICENSE-NOTES.vi.md) · [Đóng góp](.github/CONTRIBUTING.vi.md) · [Bảo mật](.github/SECURITY.vi.md) · [Hỗ trợ](.github/SUPPORT.vi.md)
 
 ## Chạy thử
 
@@ -96,7 +101,7 @@ flowchart TD
 | [config](config), [db](db) | Cấu hình môi trường chạy, lược đồ và dữ liệu mẫu |
 | [test](test) | Kiểm thử mô hình, tích hợp và trình duyệt |
 
-Tham khảo [ví dụ Active Record và Ransack chỉ đọc](manual/README.md) để khám phá mô hình dữ liệu.
+Tham khảo [ví dụ Active Record và Ransack chỉ đọc](manual/README.vi.md) để khám phá mô hình dữ liệu.
 
 ## Bộ dữ liệu mẫu Chinook
 
@@ -115,7 +120,7 @@ Chinook mô phỏng cửa hàng nội dung đa phương tiện với nghệ sĩ,
 | Hóa đơn | 412 |
 | Dòng hóa đơn | 2,240 |
 
-Số lượng trên mô tả dữ liệu mẫu đi kèm, không phải cơ sở dữ liệu đang chạy hoặc đã chỉnh sửa. SQLite giúp đơn giản hóa việc cài đặt và phù hợp với ứng dụng minh họa một tiến trình, không hàm ý khả năng mở rộng cho mọi môi trường production. Ứng dụng cũng quản lý bài hát trong danh sách phát, chế độ xem đã lưu và nhật ký thao tác. Xem [ghi nhận nguồn dữ liệu](THIRD_PARTY_NOTICES.md).
+Số lượng trên mô tả dữ liệu mẫu đi kèm, không phải cơ sở dữ liệu đang chạy hoặc đã chỉnh sửa. SQLite giúp đơn giản hóa việc cài đặt và phù hợp với ứng dụng minh họa một tiến trình, không hàm ý khả năng mở rộng cho mọi môi trường production. Ứng dụng cũng quản lý bài hát trong danh sách phát, chế độ xem đã lưu và nhật ký thao tác. Xem [ghi nhận nguồn dữ liệu](THIRD_PARTY_NOTICES.vi.md).
 
 ## Xác thực và phân quyền
 
@@ -209,4 +214,4 @@ Tự đăng ký tạo tài khoản thông thường có quyền đọc danh mụ
 
 Mã nguồn ứng dụng được phát hành theo [giấy phép MIT](LICENSE). Các thành phần của bên thứ ba vẫn tuân theo giấy phép tương ứng.
 
-Dữ liệu mẫu có nguồn từ [Chinook Database](https://github.com/lerocha/chinook-database). Xem [thông báo bản quyền bên thứ ba](THIRD_PARTY_NOTICES.md) để biết giấy phép của dự án nguồn.
+Dữ liệu mẫu có nguồn từ [Chinook Database](https://github.com/lerocha/chinook-database). Xem [thông báo bản quyền bên thứ ba](THIRD_PARTY_NOTICES.vi.md) để biết giấy phép của dự án nguồn.
