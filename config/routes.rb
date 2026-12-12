@@ -15,6 +15,8 @@ Rails.application.routes.draw do
         patch :unlock
       end
     end
+    resources :roles, except: :show
+    resources :permissions, only: :index
   end
 
   resources :tracks do

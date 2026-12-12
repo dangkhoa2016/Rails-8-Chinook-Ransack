@@ -18,6 +18,22 @@
   <% end %>
 </div>
 
+<% if @administration_stats %>
+  <section aria-labelledby="administration-metrics-title" id="administration-metrics">
+    <h2 class="h5 mb-3" id="administration-metrics-title"><%= t("workspace.administration") %></h2>
+    <div class="workspace-metrics">
+      <% { users: [admin_users_path, "administration.users", "people"], roles: [admin_roles_path, "administration.roles", "shield"], activity: [audit_events_path, "workspace.activity", "clock-history"] }.each do |key, (path, label, icon)| %>
+        <%= link_to path, class: "workspace-panel workspace-metric" do %>
+          <span class="workspace-metric-icon"><i class="bi bi-<%= icon %>" aria-hidden="true"></i></span>
+          <span class="workspace-metric-label"><%= t(label) %></span>
+          <strong><%= number_with_delimiter(@administration_stats.fetch(key)) %></strong>
+          <i class="bi bi-arrow-up-right workspace-metric-arrow" aria-hidden="true"></i>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
 <div class="workspace-insights">
   <%= render "home/chart", title: t("workspace.invoice_months"), data: @invoice_months,
              caption: @invoice_months.any? ? t("workspace.sample_date_range", start: @invoice_months.first.first, finish: @invoice_months.last.first) : t("workspace.sample_period"), destination: invoices_path, currency: true %>

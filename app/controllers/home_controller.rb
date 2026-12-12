@@ -2,6 +2,8 @@ class HomeController < ApplicationController
   def index
     skip_authorization
 
+    @administration_stats = { users: User.count, roles: Role.count, activity: AuditEvent.count } if current_user.admin?
+
     @table_stats = dashboard_models
       .map { |model| build_table_stat(model) }
       .sort_by { |stat| [-stat[:count], stat[:label]] }
@@ -36,7 +38,7 @@ class HomeController < ApplicationController
 
     {
       model: model,
-      label: model.model_name.human.pluralize(I18n.locale),
+      label: model.model_name.human(count: 2),
       count: count
     }
   end

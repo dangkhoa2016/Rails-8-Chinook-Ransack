@@ -4,7 +4,9 @@ class AdminAuditActivityTest < ActionDispatch::IntegrationTest
   test "filtered catalog and export record field names but never raw values" do
     sign_in_regular_user
     assert_difference("AuditEvent.count", 1) do
-      get albums_path, params: { q: "private-search-value", artist_ids: artists(:metallica).id }
+      get albums_path, params: { q: "private-search-value", artist_ids: artists(:metallica).id, apply: "1" }
+      assert_response :redirect
+      follow_redirect!
       assert_response :success
     end
     event = AuditEvent.last
@@ -28,7 +30,9 @@ class AdminAuditActivityTest < ActionDispatch::IntegrationTest
     assert_equal "export", AuditEvent.last.action
     assert_equal users(:regular_user), AuditEvent.last.user
     assert_difference("AuditEvent.count", 1) do
-      get tracks_path, params: { playlist_id: playlists(:metal_hits).id }
+      get tracks_path, params: { playlist_id: playlists(:metal_hits).id, apply: "1" }
+      assert_response :redirect
+      follow_redirect!
       assert_response :success
     end
     assert_equal ["playlist_id"], AuditEvent.last.changed_fields
@@ -41,7 +45,8 @@ class AdminAuditActivityTest < ActionDispatch::IntegrationTest
   test "user details include actions by and changes to this account only" do
     account = users(:regular_user)
     sign_in_regular_user
-    get albums_path, params: { q: "Black" }
+    get albums_path, params: { q: "Black", apply: "1" }
+    follow_redirect!
     sign_in_admin
     patch admin_user_path(account), params: { user: { name: "Updated account" } }
     post playlists_path, params: { playlist: { name: "Unrelated admin action" } }
@@ -53,6 +58,9 @@ class AdminAuditActivityTest < ActionDispatch::IntegrationTest
     assert_select "tbody tr", text: /Filtered/
     assert_select "tbody tr", text: /Updated/
     assert_select "tbody tr", text: /Playlist/, count: 0
+    get admin_permissions_path
+    assert_select ".workspace-badge-success", text: "Allowed"
+    assert_select ".workspace-badge-danger", text: "Denied"
     get admin_user_path(account), params: { locale: "vi" }
     assert_response :success
     assert_no_match(/translation missing/i, response.body)
