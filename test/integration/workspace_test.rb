@@ -141,7 +141,35 @@ class WorkspaceTest < ActionDispatch::IntegrationTest
     assert_select ".workspace-chart-label strong", text: /\d,\d{2} \$/
   end
 
+  test "activity log explains empty history and remains admin only" do
+    sign_in_admin
+    AuditEvent.delete_all
+    get audit_events_path
+    assert_response :success
+    assert_select "h1", text: "Activity log"
+    assert_select "[role='status']", text: /No changes have been recorded yet/
+    sign_in_regular_user
+    get audit_events_path
+    assert_redirected_to root_path
+  end
 
+  test "catalog create update and destroy generate real audit events" do
+    sign_in_admin
+    assert_difference("AuditEvent.count", 3) do
+      post playlists_path, params: { playlist: { name: "Audit demo" } }
+      playlist = Playlist.find_by!(name: "Audit demo")
+      patch playlist_path(playlist), params: { playlist: { name: "Audit demo updated" } }
+      delete playlist_path(playlist)
+      assert_not Playlist.exists?(playlist.id)
+      events = AuditEvent.where(resource_type: "Playlist", resource_id: playlist.id).order(:id)
+      assert_equal %w[create update destroy], events.pluck(:action)
+      assert_equal [users(:admin_user).id], events.pluck(:user_id).uniq
+      assert_equal ["name"], events.second.changed_fields
+    end
+    get audit_events_path
+    assert_response :success
+    assert_select "tbody tr", count: 4
+  end
 
   test "only supported artist filters appear as chips and in the filter count" do
     sign_in_regular_user

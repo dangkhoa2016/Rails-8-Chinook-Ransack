@@ -1,0 +1,61 @@
+<div class="workspace-title">
+  <div><h1><%= t("administration.users") %></h1><p class="text-secondary mb-0"><%= t("administration.users_description") %></p></div>
+  <%= render "admin/shared/create_link", path: new_admin_user_path %>
+</div>
+<div class="workspace-panel p-3 mb-3">
+  <%= search_form_for @search, url: admin_users_path, class: "d-flex flex-wrap gap-2 align-items-end" do |form| %>
+    <%= hidden_field_tag :mode, params[:mode] if params[:mode].present? %>
+    <div class="admin-user-search-field"><%= form.label :name_or_email_cont, t("actions.search"), class: "form-label" %>
+      <%= form.search_field :name_or_email_cont, class: "form-control" %></div>
+    <div><%= form.label :role_eq, t("administration.role"), class: "form-label" %>
+      <%= form.collection_select :role_eq, Role.order(:name), :key, :name, { include_blank: true }, class: "form-select" %></div>
+    <%= form.submit t("actions.search"), class: "btn btn-primary" %>
+    <%= link_to t("actions.clear_filters"), admin_users_path, class: "btn btn-outline-secondary" %>
+  <% end %>
+  <div class="btn-group mt-3" role="group" aria-label="<%= t("base.display_settings") %>">
+    <% %w[table card].each do |mode| %>
+      <%= link_to t("base.#{mode}"), admin_users_path(request.query_parameters.except("page").merge(mode: mode)),
+        class: "btn btn-sm #{workspace_mode("table") == mode ? "btn-secondary" : "btn-outline-secondary"}" %>
+    <% end %>
+  </div>
+</div>
+<% if workspace_mode("table") == "card" %>
+  <div class="workspace-card-grid">
+    <% @accounts.each do |account| %>
+      <article class="workspace-record">
+        <h2 class="h5"><%= link_to account.display_name, admin_user_path(account) %></h2>
+        <p class="small text-secondary text-break"><%= account.email %></p>
+        <p><%= account.access_role.name %> · <%= t("administration.#{account.access_locked? ? "locked" : "active"}") %></p>
+        <%= link_to t("actions.view"), admin_user_path(account), class: "btn btn-sm btn-outline-primary" %>
+        <%= link_to t("actions.edit"), edit_admin_user_path(account), class: "btn btn-sm btn-outline-secondary" %>
+      </article>
+    <% end %>
+  </div>
+<% else %>
+  <div class="table-responsive workspace-panel">
+    <table class="table admin-users-table align-middle mb-0">
+      <thead><tr>
+        <%= admin_user_sort_header(@search, :name, User.human_attribute_name(:name)) %>
+        <%= admin_user_sort_header(@search, :email, User.human_attribute_name(:email)) %>
+        <%= admin_user_sort_header(@search, :role, t("administration.role")) %>
+        <th scope="col"><%= t("administration.status") %></th>
+        <%= admin_user_sort_header(@search, :last_sign_in_at, t("administration.last_sign_in")) %>
+        <th scope="col"><%= t("base.actions") %></th>
+      </tr></thead>
+      <tbody>
+        <% @accounts.each do |account| %>
+          <tr>
+            <td><%= link_to account.display_name, admin_user_path(account) %></td><td class="text-break"><%= account.email %></td>
+            <td><%= account.access_role.name %></td>
+            <td><%= t("administration.#{account.access_locked? ? "locked" : "active"}") %></td>
+            <td><%= account.last_sign_in_at ? l(account.last_sign_in_at, format: :short) : "—" %></td>
+            <td><%= link_to t("actions.view"), admin_user_path(account), class: "btn btn-sm btn-outline-primary" %>
+        <%= link_to t("actions.edit"), edit_admin_user_path(account), class: "btn btn-sm btn-outline-secondary" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>
+<% if @accounts.empty? %><p class="workspace-panel p-3 mt-3" role="status"><%= t("administration.no_users") %></p><% end %>
+<div class="mt-3"><%== pagy_bootstrap_nav(@pagy) %></div>

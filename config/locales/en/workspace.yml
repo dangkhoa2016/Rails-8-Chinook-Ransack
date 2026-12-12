@@ -64,8 +64,8 @@ en:
       other: "%{count} selected records"
     no_selection: Select at least one record.
     audit:
-      description: "Filter and export activity, plus create, update, delete and reset events."
-      empty_hint: "Filtered searches, exports and authorized changes will appear here. Plain browsing and imported sample data do not generate events."
+      description: "Account activity, filters, exports and authorized changes."
+      empty_hint: "Sign-ins, sign-outs, registrations, profile changes, filters, exports and authorized changes appear here. Plain browsing and imported sample data do not generate events."
       when: Time
       who: User
       action: Action
@@ -77,6 +77,10 @@ en:
       destroy: Deleted
       filter: Filtered
       export: Exported CSV
+      login: "Signed in"
+      logout: "Signed out"
+      register: "Registered"
+      update_profile: "Updated profile"
     choose_fields: "Choose fields"
     loading_fields: "Loading fields…"
     fields_failed: "Could not load fields. Try again."

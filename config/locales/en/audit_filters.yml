@@ -1,0 +1,10 @@
+en:
+  workspace:
+    audit:
+      all_users: All users
+      all_actions: All actions
+      date_from: From timestamp
+      date_to: To timestamp
+      date_hint: "Timestamps use %{zone}. The final second is inclusive."
+      invalid_filter: Enter a valid user, action and timestamp range. The start timestamp must not be after the end timestamp.
+      no_matches: No activity matches these filters.

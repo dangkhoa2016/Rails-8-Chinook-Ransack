@@ -1,0 +1,19 @@
+<section class="workspace-panel p-3 mt-3">
+  <h2 class="h5"><%= t("administration.effective_permissions") %></h2>
+  <% granted_keys = Permission::KEYS.select { |key| account.has_permission?(key) } %>
+  <p class="text-secondary small"><%= t("administration.permission_count", count: granted_keys.size) %></p>
+  <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+    <% administration_permission_groups(granted_keys).each do |resource, keys| %>
+      <div class="col">
+        <section class="border rounded p-3 h-100" data-permission-resource="<%= resource %>">
+          <h3 class="h6"><%= administration_permission_group_label(resource) %></h3>
+          <div class="d-flex flex-wrap gap-2">
+            <% keys.each do |key| %>
+              <span class="badge workspace-permission-badge" title="<%= key %>"><%= administration_permission_label(key) %></span>
+            <% end %>
+          </div>
+        </section>
+      </div>
+    <% end %>
+  </div>
+</section>
