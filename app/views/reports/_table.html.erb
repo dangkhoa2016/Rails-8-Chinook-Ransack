@@ -1,0 +1,23 @@
+<%= turbo_frame_tag "report-table-#{section.key}" do %>
+    <% page, pages = report_page(section) %>
+    <div class="table-responsive">
+      <table class="table table-striped align-middle mb-0">
+        <caption class="visually-hidden caption-top"><%= t("reports.#{@metric ? "labels" : "sections"}.#{section.key}") %></caption>
+        <thead><tr><% section.columns.each do |column| %><th scope="col"><%= t("reports.labels.#{column}") %></th><% end %></tr></thead>
+        <tbody>
+          <% section.rows.slice((page - 1) * ReportsHelper::PAGE_SIZE, ReportsHelper::PAGE_SIZE).each_with_index do |row, offset| %>
+            <tr><% row.each_with_index do |value, index| %>
+              <td class="<%= "text-end" if value.is_a?(Numeric) %>"><%= report_cell(section, (page - 1) * ReportsHelper::PAGE_SIZE + offset, index, value) %></td>
+            <% end %></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <% if pages > 1 %>
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mt-3">
+        <% if page > 1 %><%= link_to t("reports.previous"), report_destination(@report, **@filter_params, **(@drill_params || (@metric ? { metric: @metric } : {})), section: section.key, page: page - 1, anchor: "report-#{section.key}"), class: "btn btn-sm btn-outline-secondary" %><% end %>
+        <span class="small"><%= t("reports.page", page: page, pages: pages) %></span>
+        <% if page < pages %><%= link_to t("reports.next"), report_destination(@report, **@filter_params, **(@drill_params || (@metric ? { metric: @metric } : {})), section: section.key, page: page + 1, anchor: "report-#{section.key}"), class: "btn btn-sm btn-outline-secondary" %><% end %>
+      </div>
+    <% end %>
+<% end %>

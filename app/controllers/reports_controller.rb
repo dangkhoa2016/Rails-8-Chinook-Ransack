@@ -15,12 +15,40 @@ class ReportsController < ApplicationController
       format.html do
         @countries = Invoice.distinct.order(:billing_country).pluck(:billing_country).compact if @report != :administration
         @genres = Genre.order(:name).pluck(:name, :id) if @report == :music
+        if @filters.valid? && params[:drill].present?
+          section = @result.sections.find { |item| item.key.to_s == params[:drill] }
+          raise ActiveRecord::RecordNotFound unless section && params[:row].is_a?(String)
+
+          @detail, @detail_label, @detail_value = @result.row_detail(section, params[:row])
+          raise ActiveRecord::RecordNotFound unless @detail
+
+          @metric = @detail.key
+          @drill_params = { drill: section.key, row: params[:row] }
+        elsif @filters.valid? && params[:metric].present?
+          @metric = @result.metrics.keys.find { |key| key.to_s == params[:metric] }
+          raise ActiveRecord::RecordNotFound unless @metric
+
+          @detail = @result.metric_detail(@metric)
+        end
+        if @filters.valid? && turbo_frame_request?
+          section = @detail || @result.sections.find { |item| item.key.to_s == params[:section] }
+          if section && turbo_frame_request_id == "report-table-#{section.key}"
+            return render partial: "table", locals: { section: section }
+          end
+        end
         render :show, status: @filters.valid? ? :ok : :unprocessable_entity
+        if @filters.valid? && !turbo_frame_request? && !@drill_params && params[:apply].is_a?(String) && params[:apply].present?
+          AuditEvent.create!(user: current_user, action: "filter", resource_type: "Report/#{@report}",
+                             resource_id: 0, changed_fields: @filter_params.keys.map(&:to_s))
+        end
       end
       format.csv do
         return head :unprocessable_entity unless @filters.valid?
 
-        send_data report_csv, filename: "chinook-#{@report}.csv", type: "text/csv; charset=utf-8"
+        csv = report_csv
+        AuditEvent.create!(user: current_user, action: "export", resource_type: "Report/#{@report}",
+                           resource_id: 0, changed_fields: @filter_params.keys.map(&:to_s))
+        send_data csv, filename: "chinook-#{@report}.csv", type: "text/csv; charset=utf-8"
       end
     end
   end

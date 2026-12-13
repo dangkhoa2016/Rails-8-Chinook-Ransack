@@ -651,3 +651,10 @@ button.workspace-filter-chip-label:hover, .workspace-filter-chip-remove:hover {
 .report-section { min-width: 0; }
 .report-chart { position: relative; height: 17rem; min-width: 0; }
 .report-section td { overflow-wrap: anywhere; }
+
+.report-overview-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.report-overview-metrics .workspace-metric { min-width: 0; overflow-wrap: anywhere; }
+.report-metric-link { justify-self: start; }
+@media (min-width: 1200px) {
+  .report-overview-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
