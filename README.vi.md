@@ -1,21 +1,23 @@
-# Rails Chinook Ransack
+# Chinook Management
 
 > 🌐 Language / Ngôn ngữ: [English](README.md) | **Tiếng Việt**
 
 [![CI](https://github.com/dangkhoa2016/Rails-Chinook-Ransack/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dangkhoa2016/Rails-Chinook-Ransack/actions/workflows/ci.yml)
 ![Ruby 3.4.13](https://img.shields.io/badge/Ruby-3.4.13-CC342D) ![Rails 8.1](https://img.shields.io/badge/Rails-8.1-CC0000) ![Ransack](https://img.shields.io/badge/Search-Ransack-606060) ![Hotwire](https://img.shields.io/badge/UI-Hotwire-606060) ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57) [![MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-Chinook Management là ứng dụng web full-stack trên Ruby on Rails 8.1 và bộ dữ liệu mẫu Chinook, minh họa tìm kiếm dữ liệu quan hệ, quản lý tài nguyên dùng chung, phân quyền theo vai trò và giao diện tương thích nhiều kích thước màn hình cho danh mục âm nhạc và cửa hàng.
+**Quản lý danh mục âm nhạc, cửa hàng và phân tích kinh doanh**
 
-Khám phá dữ liệu với Ransack và SQLite FTS5, quản lý bản ghi trong một không gian làm việc thống nhất, lưu bộ lọc, xuất CSV và thực hiện các thao tác hàng loạt trong giao dịch cơ sở dữ liệu. Dự án chú trọng quy ước Rails, tính toàn vẹn dữ liệu, kiểm thử tự động và khả năng thiết lập lại môi trường chạy cục bộ hoặc Docker.
+Chinook Management là ứng dụng web full-stack Ruby on Rails 8.1, cung cấp giao diện quản lý thống nhất cho danh mục âm nhạc, khách hàng, nhân viên và hóa đơn trên bộ dữ liệu mẫu Chinook. Tìm kiếm dữ liệu quan hệ bằng Ransack, thao tác hàng loạt an toàn trong giao dịch, phân quyền theo vai trò và khám phá các chỉ số kinh doanh ngay trên ứng dụng.
 
-![Bảng điều khiển ứng dụng](screenshots/dashboard-light-en.png)
+**11 nhóm tài nguyên · 6 trang báo cáo · 80 mã quyền (61 có thể cấu hình) · Tiếng Anh và tiếng Việt**
 
-[Chạy thử](#chạy-thử) · [Tính năng](#tính-năng) · [Công nghệ](#công-nghệ-sử-dụng) · [Kiến trúc](#kiến-trúc-ứng-dụng) · [Docker](#docker-và-production) · [Bộ ảnh giao diện](SCREENSHOTS.vi.md)
+![Phân tích doanh thu — giao diện tối, tiếng Việt](screenshots/reports-sales-dark-vi.png)
+
+[Chạy thử](#chạy-thử) · [Tính năng](#tính-năng) · [Báo cáo](#báo-cáo--thống-kê) · [Kiểm thử](#kiểm-thử-và-chất-lượng-mã-nguồn) · [Công nghệ](#công-nghệ-sử-dụng) · [Kiến trúc](#kiến-trúc-ứng-dụng) · [Docker](#docker-và-production) · [Bộ ảnh giao diện](SCREENSHOTS.vi.md)
 
 ## Tài liệu
 
-[Danh mục tài liệu](docs/README.vi.md) · [Nhật ký thay đổi](CHANGELOG.vi.md) · [Ghi chú giấy phép](LICENSE-NOTES.vi.md) · [Đóng góp](.github/CONTRIBUTING.vi.md) · [Bảo mật](.github/SECURITY.vi.md) · [Hỗ trợ](.github/SUPPORT.vi.md)
+[Danh mục tài liệu](docs/README.vi.md) · [Báo cáo & Thống kê](docs/REPORTS.vi.md) · [Nhật ký thay đổi](CHANGELOG.vi.md) · [Ghi chú giấy phép](LICENSE-NOTES.vi.md) · [Đóng góp](.github/CONTRIBUTING.vi.md) · [Bảo mật](.github/SECURITY.vi.md) · [Hỗ trợ](.github/SUPPORT.vi.md)
 
 ## Chạy thử
 
@@ -34,12 +36,13 @@ Mở [http://localhost:3000](http://localhost:3000). Chỉ dùng trong môi trư
 | Vai trò | Email | Mật khẩu |
 | --- | --- | --- |
 | Admin | `admin@example.com` | `password123` |
-| Người dùng chỉ đọc danh mục | `user@example.com` | `password123` |
+| Viewer (mặc định chỉ đọc) | `user@example.com` | `password123` |
 
 1. Mở **Album**, tìm một album và lọc theo nghệ sĩ.
 2. Mở album để xem bài hát. **Quay về kết quả** khôi phục từ khóa, bộ lọc, thứ tự sắp xếp và chế độ hiển thị.
 3. Lưu chế độ xem cho tài khoản, chia sẻ URL đã lọc hoặc xuất kết quả thành CSV.
-4. Với quản trị viên, chọn bản ghi để xem trước phạm vi sửa hoặc xóa hàng loạt. Sau khi thực hiện, mở **Nhật ký thao tác** để xem thay đổi.
+4. Với quản trị viên, mở **Báo cáo & Thống kê** để xem sáu trang báo cáo, lọc theo ngày và xuất số liệu tương ứng.
+5. Với quản trị viên, chọn bản ghi để xem trước phạm vi sửa hoặc xóa hàng loạt. Sau khi thực hiện, mở **Nhật ký thao tác** để xem thay đổi.
 
 Dùng `bin/rails db:seed` nếu lần nạp dữ liệu mẫu trước bị gián đoạn. Để xóa cơ sở dữ liệu phát triển và khôi phục dữ liệu mẫu ban đầu, chạy `RAILS_ENV=development bin/rails db:reset` (lệnh xóa dữ liệu, chỉ dùng khi phát triển cục bộ).
 
@@ -48,18 +51,34 @@ Dùng `bin/rails db:seed` nếu lần nạp dữ liệu mẫu trước bị giá
 | Nhóm | Khả năng |
 | --- | --- |
 | Danh mục và cửa hàng | Mười một nhóm tài nguyên, điều hướng theo quan hệ và giao diện bảng/thẻ dùng chung |
-| Tìm kiếm | Bộ lọc theo quan hệ và khoảng giá trị, sắp xếp, phân trang và chia sẻ URL đã lọc |
+| Tìm kiếm | Bộ lọc theo quan hệ và khoảng giá trị, gợi ý từ máy chủ, sắp xếp, phân trang và chia sẻ URL đã lọc |
 | Truy cập dữ liệu | Tìm chuỗi con trong tên bài hát với SQLite FTS5, chỉ mục quan hệ và ràng buộc duy nhất cho bài hát trong danh sách phát |
-| Không gian làm việc | Lưu chế độ xem cá nhân, xuất CSV, giữ ngữ cảnh tìm kiếm khi quay lại từ trang chi tiết |
+| Không gian làm việc | Góc nhìn đã lưu, xuất CSV và giữ ngữ cảnh tìm kiếm khi quay lại từ trang chi tiết |
 | Thao tác hàng loạt | Chọn rõ bản ghi và xem trước tối đa 50 bản ghi; hoàn tác giao dịch sửa khi dữ liệu không hợp lệ; có thể xóa giá trị của trường tùy chọn; xem trước và xác nhận xóa bản ghi phụ thuộc |
 | Phân quyền và truy vết | Xác thực Devise, chính sách Pundit, quản lý người dùng và vai trò, thống kê quản trị và nhật ký thao tác có bộ lọc |
+| Báo cáo & Thống kê | Sáu trang với chỉ số tổng hợp, bộ lọc theo tiêu chí phân tích, biểu đồ Chart.js, liên kết chi tiết từ chỉ số và dòng bảng, phân trang Turbo Frame và xuất CSV |
 | Giao diện | Bootstrap và Hotwire, tương thích nhiều màn hình, hỗ trợ tiếng Anh/Việt và lưu lựa chọn sáng/tối |
 
-![Danh sách album dạng thẻ](screenshots/albums-cards-light-en.png)
+![Danh sách bài hát — giao diện di động, tiếng Việt](screenshots/tracks-table-mobile-dark-vi.png)
 
-![Danh sách bài hát dạng bảng](screenshots/tracks-table-light-en.png)
+![Bảng quyền theo vai trò — giao diện tối, tiếng Việt](screenshots/admin-permissions-dark-vi.png)
 
 Xem [bộ ảnh giao diện](SCREENSHOTS.vi.md) để tham khảo bộ lọc, chọn bản ghi hàng loạt, chế độ tối và giao diện trên thiết bị di động.
+
+## Báo cáo & Thống kê
+
+| Trang | Nội dung phân tích |
+| --- | --- |
+| Tổng quan kinh doanh | Doanh thu hóa đơn, doanh thu theo dòng hóa đơn, chênh lệch, xu hướng và số lượng bán |
+| Phân tích doanh thu | Số hóa đơn, địa điểm thanh toán, doanh thu theo nghệ sĩ, album và thể loại |
+| Phân tích khách hàng | Chi tiêu, tần suất mua, phân bố địa lý và lần mua đầu tiên |
+| Phân tích âm nhạc | Cơ cấu danh mục, xếp hạng doanh số, bài hát chưa bán và danh sách phát |
+| Hiệu quả nhân viên | Doanh thu theo phân công khách hàng hiện tại, cơ cấu quản lý và chức danh |
+| Thống kê quản trị | Tài khoản, vai trò, quyền có hiệu lực và nhật ký hoạt động |
+
+Sáu trang hiển thị tổng cộng 40 thẻ chỉ số và 32 mục phân tích, tính cả các chỉ số xuất hiện trên nhiều trang. Chọn khoảng ngày và cách nhóm theo ngày, tháng, quý hoặc năm. Chỉ số và dòng bảng mở trang chi tiết theo phạm vi đã lọc; biểu đồ được khởi tạo khi tab hiển thị, còn Turbo Frame phân trang từng bảng độc lập. CSV báo cáo giữ đầy đủ kết quả phù hợp với bộ lọc. Xem [hướng dẫn báo cáo](docs/REPORTS.vi.md) để hiểu cách tính, quyền truy cập và giới hạn số liệu.
+
+![Tổng quan kinh doanh — giao diện di động, tiếng Việt](screenshots/reports-overview-mobile-dark-vi.png)
 
 ## Công nghệ sử dụng
 
@@ -68,7 +87,7 @@ Xem [bộ ảnh giao diện](SCREENSHOTS.vi.md) để tham khảo bộ lọc, ch
 | Môi trường chạy và web | Ruby 3.4.13, Rails 8.1, Puma |
 | Dữ liệu và tìm kiếm | Active Record, SQLite, FTS5, Ransack, Pagy |
 | Xác thực và phân quyền | Devise, Pundit |
-| Giao diện | Hotwire (Turbo và Stimulus), Bootstrap 5, Bootstrap Icons, Choices |
+| Giao diện | Hotwire (Turbo và Stimulus), Bootstrap 5, Bootstrap Icons, Choices, Chart.js |
 | Công cụ frontend | Importmap, Sprockets, Sass, PostCSS, Node.js 22, Yarn Classic 1.22 |
 | Chất lượng mã nguồn | Minitest, Capybara, Selenium, SimpleCov, RuboCop |
 | Đóng gói và CI | Docker, GitHub Actions |
@@ -77,15 +96,19 @@ Xem [Gemfile.lock](Gemfile.lock), [package.json](package.json) và [yarn.lock](y
 
 ## Kiến trúc ứng dụng
 
-Ứng dụng tuân theo mô hình MVC của Rails, tái sử dụng định nghĩa tìm kiếm và các thành phần giao diện quản lý tài nguyên. Xác thực và phân quyền được áp dụng xuyên suốt các controller; các yêu cầu tìm kiếm và lọc sử dụng luồng xử lý tìm kiếm dùng chung.
+Ứng dụng tuân theo MVC của Rails. Controller sử dụng Devise và Pundit để xác thực và phân quyền, sử dụng dịch vụ tìm kiếm dùng chung, kiểm tra kế hoạch thao tác hàng loạt hoặc truy vấn báo cáo. Active Record xử lý dữ liệu và giao dịch; các view dùng chung kết hợp Hotwire và Chart.js để hiển thị kết quả.
 
 ```mermaid
 flowchart TD
-    B["Trình duyệt · Bootstrap / Hotwire / Stimulus"] --> C["Rails routes và controllers"]
+    B["Trình duyệt · Bootstrap / Hotwire / Stimulus / Chart.js"] --> C["Rails routes và controllers"]
     A["Devise / Pundit"] -.-> C
     C --> S["Định nghĩa và phân tích bộ lọc · Ransack"]
-    C --> M["Active Record models và giao dịch"]
+    C --> U["Xem trước và xác minh thao tác hàng loạt"]
+    C --> R["Bộ lọc và truy vấn tổng hợp báo cáo"]
+    C --> M["Active Record · giao dịch và nhật ký"]
     S --> M
+    U --> M
+    R --> M
     M --> D["SQLite · chỉ mục quan hệ / FTS5"]
     C --> V["Views và helpers dùng chung · phân trang Pagy"]
     V --> B
@@ -97,6 +120,7 @@ flowchart TD
 | [app/models](app/models) | Quan hệ dữ liệu, kiểm tra hợp lệ và tính toàn vẹn |
 | [app/policies](app/policies) | Phân quyền theo vai trò |
 | [app/services/search](app/services/search) | Định nghĩa, phân tích bộ lọc và tìm kiếm quan hệ dùng chung |
+| [app/queries/reports](app/queries/reports) | Bộ lọc, chỉ số tổng hợp và truy vấn chi tiết báo cáo |
 | [app/helpers](app/helpers), [app/views](app/views), [app/javascript](app/javascript) | Giao diện, biểu mẫu và hành vi tương tác dùng chung |
 | [config](config), [db](db) | Cấu hình môi trường chạy, lược đồ và dữ liệu mẫu |
 | [test](test) | Kiểm thử mô hình, tích hợp và trình duyệt |
@@ -105,7 +129,7 @@ Tham khảo [ví dụ Active Record và Ransack chỉ đọc](manual/README.vi.m
 
 ## Bộ dữ liệu mẫu Chinook
 
-Chinook mô phỏng cửa hàng nội dung đa phương tiện với nghệ sĩ, album, bài hát, danh sách phát, khách hàng, nhân viên và hóa đơn. Dữ liệu mẫu đi kèm bao gồm:
+Chinook mô phỏng cửa hàng nội dung đa phương tiện với nghệ sĩ, album, bài hát, danh sách phát, khách hàng, nhân viên và hóa đơn. Bộ dữ liệu mẫu được lưu trong [11 tệp CSV](db/data) và nạp bằng trình nhập dùng chung cho seed và khôi phục dữ liệu demo. Dữ liệu bao gồm:
 
 | Thực thể | Số bản ghi |
 | --- | ---: |
@@ -115,6 +139,7 @@ Chinook mô phỏng cửa hàng nội dung đa phương tiện với nghệ sĩ,
 | Thể loại | 25 |
 | Loại phương tiện | 5 |
 | Danh sách phát | 18 |
+| Bản ghi liên kết danh sách phát – bài hát | 8,715 |
 | Khách hàng | 59 |
 | Nhân viên | 8 |
 | Hóa đơn | 412 |
@@ -130,14 +155,17 @@ Số lượng trên mô tả dữ liệu mẫu đi kèm, không phải cơ sở 
 | Quản lý góc nhìn đã lưu và hồ sơ cá nhân | Có | Có | Có |
 | Tạo và sửa bản ghi; sửa hàng loạt | Có | Có | Không |
 | Xóa bản ghi; xóa hàng loạt | Có | Không | Không |
+| Xem báo cáo kinh doanh | Có | Không (có thể cấp) | Không (có thể cấp) |
+| Xuất CSV báo cáo (cần quyền xem) | Có | Không (có thể cấp riêng) | Không (có thể cấp riêng) |
+| Xem thống kê quản trị | Có | Không | Không |
 | Quản lý người dùng, vai trò, quyền hạn; xem nhật ký | Có | Không | Không |
 | Khôi phục dữ liệu mẫu (khi bật rõ ràng) | Có | Không | Không |
 
-Mỗi người dùng có một vai trò. Quyền Administrator được bảo vệ; Viewer, Editor và các vai trò tùy chỉnh có thể được cấp quyền tạo, sửa, xóa, sửa hàng loạt và xóa hàng loạt theo từng tài nguyên. Mọi vai trò đăng nhập giữ quyền đọc chung, xuất CSV và lưu góc nhìn cá nhân. Viewer mặc định chỉ đọc; thay đổi quyền ghi của vai trò này cũng ảnh hưởng tài khoản tự đăng ký sau đó. Các mã quyền được định nghĩa bởi ứng dụng, không phải dữ liệu tùy ý do người dùng nhập. Mục Quản trị cung cấp quản lý người dùng, chỉnh sửa vai trò và bảng quyền có hiệu lực. Khóa tài khoản sử dụng chính sách khóa/mở khóa hiện có của Devise. Thao tác quản trị không thể loại bỏ quản trị viên khả dụng cuối cùng; việc khóa do đăng nhập thất bại vẫn có thời hạn. Production tự mở khóa theo thời gian nếu chưa cấu hình `CHINOOK_MAILER_HOST` cùng địa chỉ gửi thư thực tế (`CHINOOK_MAILER_SENDER`) và dịch vụ chuyển thư. Thay đổi vai trò hoặc trạng thái khóa của người dùng làm mất hiệu lực các phiên đăng nhập và cookie ghi nhớ hiện có.
+Mỗi người dùng có một vai trò. Quyền Administrator được bảo vệ; Viewer, Editor và các vai trò tùy chỉnh có thể được cấp quyền tạo, sửa, xóa, sửa hàng loạt và xóa hàng loạt theo từng tài nguyên. Mọi vai trò đăng nhập giữ quyền đọc danh mục/cửa hàng, xuất CSV của giao diện quản lý và lưu góc nhìn cá nhân. Viewer mặc định chỉ đọc; thay đổi quyền ghi hoặc quyền báo cáo của vai trò này cũng ảnh hưởng tài khoản tự đăng ký. Ứng dụng định nghĩa 80 mã quyền, gồm 61 quyền có thể cấu hình và 19 quyền cố định. Mục Quản trị cung cấp quản lý người dùng, chỉnh sửa vai trò và bảng quyền có hiệu lực. Có thể cấp riêng quyền xem báo cáo kinh doanh và xuất CSV báo cáo; thống kê quản trị chỉ dành cho quản trị viên. Xem [hướng dẫn báo cáo](docs/REPORTS.vi.md) để hiểu các chỉ số và quy tắc phân quyền. Khóa tài khoản sử dụng chính sách khóa/mở khóa hiện có của Devise. Thao tác quản trị không thể loại bỏ quản trị viên khả dụng cuối cùng; việc khóa do đăng nhập thất bại vẫn có thời hạn. Production tự mở khóa theo thời gian nếu chưa cấu hình `CHINOOK_MAILER_HOST` cùng địa chỉ gửi thư thực tế (`CHINOOK_MAILER_SENDER`) và dịch vụ chuyển thư. Thay đổi vai trò hoặc trạng thái khóa của người dùng làm mất hiệu lực các phiên đăng nhập và cookie ghi nhớ hiện có.
 
 Tự đăng ký tạo tài khoản Viewer (mã vai trò lưu trữ vẫn là `user`); giá trị vai trò gửi lên không thể cấp quyền quản trị. Các tài khoản ở phần Chạy thử là tài khoản mẫu, không phải thông tin đăng nhập production. Không công khai các tài khoản đó trên Internet.
 
-Nhật ký quản trị ghi lại các lần lọc danh mục và xuất CSV (chỉ tên trường lọc), thay đổi bản ghi thành công và thao tác quản trị. Trang chi tiết người dùng hiển thị thao tác do tài khoản thực hiện hoặc tác động đến tài khoản đó. Việc xem thông thường không tạo nhật ký. Có thể lọc nhật ký theo người dùng, hành động và khoảng thời gian đến giây.
+Nhật ký quản trị ghi lại thay đổi bản ghi thành công, thao tác quản trị, đăng nhập, đăng xuất, đăng ký, cập nhật hồ sơ có thay đổi, áp dụng bộ lọc và xuất CSV của danh mục hoặc báo cáo. Nhật ký chỉ lưu tên trường lọc hoặc trường hồ sơ thay đổi, không lưu giá trị gửi lên hay mật khẩu. Trang chi tiết người dùng hiển thị thao tác do tài khoản thực hiện hoặc tác động đến tài khoản đó. Việc xem thông thường không tạo nhật ký. Có thể lọc nhật ký theo người dùng, hành động và khoảng thời gian đến giây.
 
 ### Khôi phục dữ liệu mẫu
 
@@ -178,6 +206,18 @@ COVERAGE=1 CHINOOK_SYSTEM_TEST=1 SKIP_CSS_BUILD=1 PARALLEL_WORKERS=1 bin/rails t
 
 Mở `coverage/index.html` để xem các dòng và nhánh chưa có kiểm thử. [GitHub Actions](.github/workflows/ci.yml) dùng cùng lệnh đo và yêu cầu độ bao phủ dòng mã Ruby của ứng dụng đạt 100% (không phải độ bao phủ nhánh 100%) khi có push lên `main` hoặc pull request nhắm vào `main`.
 
+**Kết quả kiểm thử cục bộ đã ghi nhận** (Ruby 3.4.13, SQLite 3.54.1 liên kết với Ruby, Chromium):
+
+| Hạng mục | Kết quả |
+| --- | --- |
+| Minitest, gồm kiểm thử trình duyệt | 550 tests, 4.809 assertions |
+| Failures / errors / skips | 0 / 0 / 0 |
+| Độ bao phủ dòng Ruby trong app/ | 100% (3.511/3.511) |
+| Độ bao phủ nhánh | 90,3% (931/1.031) |
+| RuboCop | 318 file, 0 vi phạm |
+
+Đây là kết quả trên mã ứng dụng và bộ kiểm thử cục bộ, không phải chứng nhận bảo mật hoặc kết quả CI của mọi commit. Xem [hướng dẫn kiểm thử](docs/TESTING.vi.md).
+
 ## Docker và production
 
 Dùng phần Chạy thử để trải nghiệm giao diện khi phát triển mà không cần proxy TLS. Docker dưới đây dành cho đánh giá môi trường production, không phải demo trình duyệt chỉ với một lệnh. Trong môi trường cục bộ cô lập, build và chạy image production với volume lưu trữ SQLite có tên.
@@ -208,7 +248,7 @@ Cơ sở dữ liệu production mới mặc định rỗng. Chỉ với demo c�
 docker exec --env CHINOOK_DEMO_SEED=1 rails-chinook ./bin/rails db:seed
 ```
 
-Tự đăng ký tạo tài khoản thông thường có quyền đọc danh mục và dữ liệu bán hàng, không phải tài khoản admin. Cần cấu hình chính sách đăng ký và quyền truy cập dữ liệu trước khi triển khai công khai. Rà soát cảnh báo bảo mật của thư viện và image nền, sao lưu, TLS và yêu cầu vận hành của môi trường triển khai. Khôi phục mật khẩu cần cấu hình địa chỉ gửi, URL ứng dụng và dịch vụ gửi thư; bản demo chưa cung cấp dịch vụ gửi thư production.
+Tự đăng ký tạo tài khoản Viewer, mặc định chỉ đọc danh mục và dữ liệu bán hàng. Quyền ghi và quyền báo cáo của Viewer có thể được cấu hình; tự đăng ký không cấp quyền quản trị. Cần cấu hình chính sách đăng ký và quyền truy cập dữ liệu trước khi triển khai công khai. Rà soát cảnh báo bảo mật của thư viện và image nền, sao lưu, TLS và yêu cầu vận hành của môi trường triển khai. Khôi phục mật khẩu cần cấu hình địa chỉ gửi, URL ứng dụng và dịch vụ gửi thư; bản demo chưa cung cấp dịch vụ gửi thư production.
 
 ## Giấy phép và nguồn dữ liệu mẫu
 

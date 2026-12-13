@@ -1,21 +1,23 @@
-# Rails Chinook Ransack
+# Chinook Management
 
 > 🌐 Language / Ngôn ngữ: **English** | [Tiếng Việt](README.vi.md)
 
 [![CI](https://github.com/dangkhoa2016/Rails-Chinook-Ransack/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dangkhoa2016/Rails-Chinook-Ransack/actions/workflows/ci.yml)
 ![Ruby 3.4.13](https://img.shields.io/badge/Ruby-3.4.13-CC342D) ![Rails 8.1](https://img.shields.io/badge/Rails-8.1-CC0000) ![Ransack](https://img.shields.io/badge/Search-Ransack-606060) ![Hotwire](https://img.shields.io/badge/UI-Hotwire-606060) ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57) [![MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-Chinook Management is a full-stack Ruby on Rails 8.1 application built around the Chinook sample database. It demonstrates relational search, reusable resource management, role-based access and responsive interfaces for a music catalog and store.
+**Music Catalog, Store Management & Business Analytics**
 
-Explore data with Ransack and SQLite FTS5, manage records through a shared workspace, save filters, export CSV and perform transactional bulk operations. The project emphasizes Rails conventions, data integrity, automated testing and repeatable local and Docker setup.
+Chinook Management is a full-stack Ruby on Rails 8.1 application for managing a music catalog, customers, employees and invoices with the bundled Chinook sample database. Explore relational data with Ransack, perform transactional bulk operations, configure role-based access and analyze business metrics in a unified workspace.
 
-![Workspace dashboard](screenshots/dashboard-light-en.png)
+**11 resource groups · 6 reporting pages · 80 permission keys (61 configurable) · English and Vietnamese**
 
-[Quick start](#quick-start) · [Features](#features) · [Technology stack](#technology-stack) · [Architecture](#application-architecture) · [Docker](#docker-and-production) · [Screenshot gallery](SCREENSHOTS.md)
+![Business analytics overview — English, light theme](screenshots/reports-overview-light-en.png)
+
+[Quick start](#quick-start) · [Features](#features) · [Reports](#reports--analytics) · [Testing](#testing-and-code-quality) · [Technology stack](#technology-stack) · [Architecture](#application-architecture) · [Docker](#docker-and-production) · [Screenshot gallery](SCREENSHOTS.md)
 
 ## Documentation
 
-[Documentation index](docs/README.md) · [Changelog](CHANGELOG.md) · [License notes](LICENSE-NOTES.md) · [Contributing](.github/CONTRIBUTING.md) · [Security](.github/SECURITY.md) · [Support](.github/SUPPORT.md)
+[Documentation index](docs/README.md) · [Reports & Analytics](docs/REPORTS.md) · [Changelog](CHANGELOG.md) · [License notes](LICENSE-NOTES.md) · [Contributing](.github/CONTRIBUTING.md) · [Security](.github/SECURITY.md) · [Support](.github/SUPPORT.md)
 
 ## Quick start
 
@@ -34,12 +36,13 @@ Open [http://localhost:3000](http://localhost:3000). For isolated local developm
 | Role | Email | Password |
 | --- | --- | --- |
 | Admin | `admin@example.com` | `password123` |
-| Read-only catalog user | `user@example.com` | `password123` |
+| Viewer (default read-only) | `user@example.com` | `password123` |
 
 1. Open **Albums**, search for an album, and filter by artist.
 2. Open an album to see its tracks. **Back to results** restores your search, filters, sorting, and display mode.
 3. Save the view to your account, share the filtered URL, or export the matching rows as CSV.
-4. As an admin, select records to preview a bulk edit or deletion. After submitting, open **Activity log** to see the changes.
+4. As an admin, open **Reports & Analytics** to explore the six reporting pages, filter by date and export the matching statistics.
+5. As an admin, select records to preview a bulk edit or deletion. After submitting, open **Activity log** to see the changes.
 
 Use `bin/rails db:seed` to finish a previously interrupted demo import. To delete the development database and restore the original sample data, run `RAILS_ENV=development bin/rails db:reset` (destructive; local development only).
 
@@ -48,18 +51,34 @@ Use `bin/rails db:seed` to finish a previously interrupted demo import. To delet
 | Area | Capabilities |
 | --- | --- |
 | Catalog and store | Eleven resource groups with relational navigation and reusable table/card layouts |
-| Search | Association filters, ranges, sorting, pagination and shareable filtered URLs |
+| Search | Association filters, ranges, remote autocomplete, sorting, pagination and shareable filtered URLs |
 | Data access | Track-name substring search using SQLite FTS5, relational indexes and unique playlist membership constraints |
 | Workspace | Personal saved views, CSV exports and preserved search context when returning from details |
 | Bulk operations | Explicit selection and preview for up to 50 records; transactional edits roll back on invalid changes; optional fields can be cleared; dependent deletions require preview and confirmation |
 | Access and accountability | Devise authentication, Pundit policies, user and role management, administration metrics and a filterable activity log |
+| Reports & Analytics | Six pages with aggregates, analytical filters, Chart.js, metric and table-row drill-downs, Turbo Frame pagination and CSV export |
 | Interface | Responsive Bootstrap and Hotwire UI in English and Vietnamese, with persistent light/dark mode |
 
-![Albums in card mode](screenshots/albums-cards-light-en.png)
+![Albums in card mode — English, light theme](screenshots/albums-cards-light-en.png)
 
-![Tracks in table mode](screenshots/tracks-table-light-en.png)
+![Role permission matrix — English, light theme](screenshots/admin-permissions-light-en.png)
 
 See the [screenshot gallery](SCREENSHOTS.md) for filters, bulk selection, dark mode and mobile views.
+
+## Reports & Analytics
+
+| Page | Analysis |
+| --- | --- |
+| Overview | Invoice and item revenue, reconciliation, trends and units sold |
+| Sales | Invoice counts, billing locations and revenue by artist, album and genre |
+| Customers | Spending, purchase frequency, geography and first purchases |
+| Music | Catalog composition, sales rankings, unsold tracks and playlists |
+| Employees | Revenue by current customer assignment, team structure and job titles |
+| Administration | Accounts, roles, effective permissions and audit activity |
+
+Across the six pages, the application displays 40 metric cards and 32 analytical sections, counting repeated metrics on different pages. Select a date range and group by day, month, quarter or year. Metrics and table rows link to scoped detail pages; charts initialize when their tabs become visible, while Turbo Frames paginate each table independently. Report CSV exports retain all matching results. See the [report guide](docs/REPORTS.md) for definitions, access rules and interpretation limits.
+
+![Sales analytics — English, light theme](screenshots/reports-sales-light-en.png)
 
 ## Technology stack
 
@@ -68,7 +87,7 @@ See the [screenshot gallery](SCREENSHOTS.md) for filters, bulk selection, dark m
 | Runtime and web | Ruby 3.4.13, Rails 8.1, Puma |
 | Data and search | Active Record, SQLite, FTS5, Ransack, Pagy |
 | Identity and access | Devise, Pundit |
-| Interface | Hotwire (Turbo and Stimulus), Bootstrap 5, Bootstrap Icons, Choices |
+| Interface | Hotwire (Turbo and Stimulus), Bootstrap 5, Bootstrap Icons, Choices, Chart.js |
 | Frontend tooling | Importmap, Sprockets, Sass, PostCSS, Node.js 22, Yarn Classic 1.22 |
 | Quality | Minitest, Capybara, Selenium, SimpleCov, RuboCop |
 | Delivery | Docker, GitHub Actions |
@@ -77,15 +96,19 @@ See [Gemfile.lock](Gemfile.lock), [package.json](package.json) and [yarn.lock](y
 
 ## Application architecture
 
-A conventional Rails MVC application with shared search definitions and resource views. Authentication and authorization apply across controllers; search and filtering requests use the reusable search pipeline.
+A conventional Rails MVC application. Controllers use Devise and Pundit to authenticate and authorize requests, delegate to shared search services, verify bulk operation plans or query reports. Active Record handles persistence and transactions; shared views combine Hotwire and Chart.js to present results.
 
 ```mermaid
 flowchart TD
-    B["Browser · Bootstrap / Hotwire / Stimulus"] --> C["Rails routes and controllers"]
+    B["Browser · Bootstrap / Hotwire / Stimulus / Chart.js"] --> C["Rails routes and controllers"]
     A["Devise / Pundit"] -.-> C
     C --> S["Search definitions and filter parser · Ransack"]
-    C --> M["Active Record models and transactions"]
+    C --> U["Bulk operation preview and verification"]
+    C --> R["Report filters and aggregates"]
+    C --> M["Active Record · transactions and audit"]
     S --> M
+    U --> M
+    R --> M
     M --> D["SQLite · relational indexes / FTS5"]
     C --> V["Shared views and helpers · Pagy pagination"]
     V --> B
@@ -97,6 +120,7 @@ flowchart TD
 | [app/models](app/models) | Associations, validations and data integrity |
 | [app/policies](app/policies) | Role-based authorization |
 | [app/services/search](app/services/search) | Reusable filter definitions, parsing and relational search |
+| [app/queries/reports](app/queries/reports) | Report filters, aggregate metrics and scoped details |
 | [app/helpers](app/helpers), [app/views](app/views), [app/javascript](app/javascript) | Shared UI, forms and interactive behavior |
 | [config](config), [db](db) | Runtime configuration, schema and sample data |
 | [test](test) | Model, integration and browser tests |
@@ -105,7 +129,7 @@ Read-only [Active Record and Ransack examples](manual/README.md) are available f
 
 ## Chinook sample dataset
 
-Chinook represents a digital media store with artists, albums, tracks, playlists, customers, employees and invoices. The bundled seed data contains:
+Chinook represents a digital media store with artists, albums, tracks, playlists, customers, employees and invoices. The bundled dataset is stored in [11 CSV files](db/data) and loaded by a shared importer for initial seeding and demo restoration. It contains:
 
 | Entity | Records |
 | --- | ---: |
@@ -115,6 +139,7 @@ Chinook represents a digital media store with artists, albums, tracks, playlists
 | Genres | 25 |
 | Media types | 5 |
 | Playlists | 18 |
+| Playlist tracks | 8,715 |
 | Customers | 59 |
 | Employees | 8 |
 | Invoices | 412 |
@@ -130,14 +155,17 @@ Counts describe the bundled sample rows, not a live or modified database. SQLite
 | Manage own saved views and profile | Yes | Yes | Yes |
 | Create and update resource records; bulk update | Yes | Yes | No |
 | Delete records; bulk delete | Yes | No | No |
+| View business reports | Yes | No (configurable) | No (configurable) |
+| Export report CSV (requires report access) | Yes | No (separate grant) | No (separate grant) |
+| View administration analytics | Yes | No | No |
 | Manage users, roles and permissions; view activity log | Yes | No | No |
 | Reset sample data (explicit demo opt-in) | Yes | No | No |
 
-Each user has one role. Administrator grants are protected; Viewer, Editor and custom roles can be configured with resource-specific create, update, delete, bulk update and bulk delete permissions. All signed-in roles retain shared read access, CSV export and personal saved views. Viewer defaults to read-only access; changing its write grants also changes access for future self-registered users. Permission keys are defined by the application, not arbitrary user input. The Administration menu provides user management, role editing and an effective-permission matrix. Account locking uses Devise's existing lock/unlock policy. Administrative changes cannot remove the last available administrator; failed sign-in lockouts remain time-limited. Production uses timed recovery unless `CHINOOK_MAILER_HOST` is configured alongside a real mail sender (`CHINOOK_MAILER_SENDER`) and delivery service. Changing a user's role or lock state invalidates their existing sessions and remember-me cookies.
+Each user has one role. Administrator grants are protected; Viewer, Editor and custom roles can be configured with resource-specific create, update, delete, bulk update and bulk delete permissions. All signed-in roles retain shared catalog/store read access, workspace CSV export and personal saved views. Viewer defaults to read-only access; changing its write or report grants also affects self-registered users. The application defines 80 permission keys: 61 configurable grants and 19 fixed keys. The Administration menu provides user management, role editing and an effective-permission matrix. Business report access and report CSV export are separately configurable; administration analytics are administrator-only. See the [report guide](docs/REPORTS.md) for metric definitions and access rules. Account locking uses Devise's existing lock/unlock policy. Administrative changes cannot remove the last available administrator; failed sign-in lockouts remain time-limited. Production uses timed recovery unless `CHINOOK_MAILER_HOST` is configured alongside a real mail sender (`CHINOOK_MAILER_SENDER`) and delivery service. Changing a user's role or lock state invalidates their existing sessions and remember-me cookies.
 
 Self-registration creates a Viewer (the stored role key remains `user`); the submitted role cannot grant administrator access. The accounts in Quick start are demo accounts, not production credentials. Never expose those credentials to the public internet.
 
-The administrator activity log records filtered catalog searches and CSV exports (filter field names only), successful record changes, and administrative actions. User details show actions performed by or affecting that account. Plain browsing does not create audit events. Filter activity by actor, action and timestamp range to the second.
+The administrator activity log records successful record changes, administrative actions, sign-ins, sign-outs, registrations, profile updates with actual changes, and catalog or report filter submissions and CSV exports. Filter and profile audit events store field names rather than submitted values or passwords. User details show actions performed by or affecting that account. Plain browsing does not create audit events. Filter activity by actor, action and timestamp range to the second.
 
 ### Reset demo data
 
@@ -178,6 +206,18 @@ COVERAGE=1 CHINOOK_SYSTEM_TEST=1 SKIP_CSS_BUILD=1 PARALLEL_WORKERS=1 bin/rails t
 
 Open `coverage/index.html` to see uncovered lines and branches. [GitHub Actions](.github/workflows/ci.yml) runs the same coverage command and enforces 100% Ruby application line coverage (not 100% branch coverage) on pushes to `main` and pull requests targeting `main`.
 
+**Recorded local test results** (Ruby 3.4.13, Ruby-linked SQLite 3.54.1, Chromium):
+
+| Check | Result |
+| --- | --- |
+| Minitest, including browser tests | 550 tests, 4,809 assertions |
+| Failures / errors / skips | 0 / 0 / 0 |
+| Ruby application line coverage | 100% (3,511/3,511) |
+| Branch coverage | 90.3% (931/1,031) |
+| RuboCop | 318 files, 0 offenses |
+
+These results describe the locally tested application and test suite, not a security certification or a CI result for every commit. See the [testing guide](docs/TESTING.md).
+
 ## Docker and production
 
 Use Quick start for interactive development without a TLS proxy. Docker below evaluates the production runtime, not a one-command browser demo. For isolated local evaluation, build and start the production image with a named SQLite volume:
@@ -208,7 +248,7 @@ A fresh production database is empty by default. For an isolated local demo only
 docker exec --env CHINOOK_DEMO_SEED=1 rails-chinook ./bin/rails db:seed
 ```
 
-Self-registration creates a regular account with read-only access to catalog and store records, not an admin account. Configure registration policy and access to data before any public deployment. Review dependency and base-image advisories, backups, TLS and operational requirements for your environment. Password recovery requires a configured mail sender, application URL and mail delivery service; the demo does not provide production email delivery.
+Self-registration creates a Viewer account with read-only catalog and store access by default. Viewer write and report grants are configurable; self-registration never grants administrator access. Configure registration policy and access to data before any public deployment. Review dependency and base-image advisories, backups, TLS and operational requirements for your environment. Password recovery requires a configured mail sender, application URL and mail delivery service; the demo does not provide production email delivery.
 
 ## License and sample data attribution
 
