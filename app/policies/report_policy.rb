@@ -1,7 +1,7 @@
 class ReportPolicy < ApplicationPolicy
   SOURCES = {
-    overview: %w[invoices invoice_lines customers],
-    sales: %w[invoices invoice_lines],
+    overview: %w[invoices invoice_lines customers tracks genres],
+    sales: %w[invoices invoice_lines tracks genres albums artists],
     customers: %w[customers invoices],
     music: %w[tracks albums artists genres media_types playlists playlist_tracks invoices invoice_lines],
     employees: %w[employees customers invoices]

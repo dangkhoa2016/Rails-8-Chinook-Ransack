@@ -1,16 +1,17 @@
-<%= form_with url: report_destination(@report), method: :get, class: "workspace-panel p-3 mb-3", data: { turbo_frame: "_top" } do %>
+<%= form_with url: report_destination(@report), method: :get, class: "workspace-panel p-3 mb-3", data: { turbo_frame: "_top", controller: "report-filters" } do %>
+  <%= hidden_field_tag :metric, @metric if @metric %>
   <div class="row g-3 align-items-end">
     <div class="col-12 col-sm-6 col-xl-3">
       <%= label_tag :range, t("reports.range"), class: "form-label" %>
-      <%= select_tag :range, options_for_select(%w[all latest custom].map { |key| [t("reports.ranges.#{key}"), key] }, @filters.range), class: "form-select" %>
+      <%= select_tag :range, options_for_select(%w[all latest custom].map { |key| [t("reports.ranges.#{key}"), key] }, @filters.range), class: "form-select", data: { report_filters_target: "range", action: "change->report-filters#rangeChanged" } %>
     </div>
     <div class="col-6 col-xl-2">
       <%= label_tag :from, t("reports.from"), class: "form-label" %>
-      <%= date_field_tag :from, @filters.from, class: "form-control" %>
+      <%= date_field_tag :from, (@filters.from if @filters.range == "custom"), class: "form-control", data: { report_filters_target: "date", action: "input->report-filters#dateChanged change->report-filters#dateChanged" } %>
     </div>
     <div class="col-6 col-xl-2">
       <%= label_tag :to, t("reports.to"), class: "form-label" %>
-      <%= date_field_tag :to, @filters.to, class: "form-control" %>
+      <%= date_field_tag :to, (@filters.to if @filters.range == "custom"), class: "form-control", data: { report_filters_target: "date", action: "input->report-filters#dateChanged change->report-filters#dateChanged" } %>
     </div>
     <div class="col-12 col-sm-6 col-xl-2">
       <%= label_tag :group_by, t("reports.group_by"), class: "form-label" %>
@@ -29,7 +30,7 @@
       </div>
     <% end %>
     <div class="col-auto d-flex gap-2">
-      <%= submit_tag t("reports.apply"), class: "btn btn-primary" %>
+      <%= submit_tag t("reports.apply"), name: "apply", class: "btn btn-primary" %>
       <%= link_to t("reports.clear"), report_destination(@report), class: "btn btn-outline-secondary" %>
     </div>
   </div>
