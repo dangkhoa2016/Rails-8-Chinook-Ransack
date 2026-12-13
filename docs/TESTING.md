@@ -6,6 +6,10 @@
 
 The test suite uses Minitest, Rails integration tests, Capybara, Selenium and SimpleCov. It exercises associations and validation, relational filters, CSV export, authorization, session invalidation, bulk transaction rollback, audit filters and responsive workspace flows.
 
+Reporting tests cover revenue reconciliation, period and dimension filters, access grants, full CSV exports, pagination, drill-down, visible-tab chart rendering and responsive table overflow. Account tests cover successful activity events and accessible registration validation. See the [project README](../README.md#testing-and-code-quality) for the test commands and coverage scope.
+
+Related-detail integration tests exercise seven associations, scoped View All links, HTML and Turbo Stream pagination, full-page Turbo form redirects, overflow handling, JSON responses and empty collections. Browser tests verify native Turbo Stream events and preservation of surrounding detail content while moving between pages.
+
 ## Run locally
 
 ```bash
