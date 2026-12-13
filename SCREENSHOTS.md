@@ -1,4 +1,4 @@
-# Chinook Management Screenshot Gallery
+# Rails 8 Chinook Ransack Screenshot Gallery
 
 > 🌐 Language / Ngôn ngữ: **English** | [Tiếng Việt](SCREENSHOTS.vi.md)
 
@@ -6,25 +6,25 @@
 
 ## Workspace interface
 
-These 27 captures show Chinook Management using the bundled Chinook dataset, fixture accounts and illustrative activity events in an isolated test environment. Desktop captures are 1400 px wide and mobile captures are 360 px wide. No real user account data is included.
+These 35 captures show the Rails 8 Chinook Ransack web application using the bundled Chinook dataset, fixture accounts and illustrative activity events in an isolated test environment. Desktop captures are 1400 px wide and mobile captures are 360 px wide. Captures include English and Vietnamese interfaces; the filename suffix identifies the displayed language. No real user account data is included; displayed activity timestamps are illustrative fixture values.
 
 ### Dashboard
 
 Invoice summaries, genre charts and administration metrics.
 
-![Dashboard — dashboard](screenshots/dashboard-light-en.png)
+![Dashboard — English, light theme](screenshots/dashboard-light-en.png)
 
 ### Album cards
 
 Compact icon metadata with artist and track counts.
 
-![Album cards — albums](screenshots/albums-cards-light-en.png)
+![Album cards — English, light theme](screenshots/albums-cards-light-en.png)
 
 ### Track table and search
 
 Search terms appear as editable filter chips.
 
-![Track table and search — tracks](screenshots/tracks-table-light-en.png)
+![Track table and search — English, light theme](screenshots/tracks-table-light-en.png)
 
 ### Store cards
 
@@ -113,3 +113,39 @@ Responsive 360 px-wide views of tracks and administration.
 ![Mobile · Vietnamese — admin reset mobile dark vi](screenshots/admin-demo-data-mobile-dark-vi.png)
 
 ![Responsive activity log on mobile](screenshots/admin-activity-log-mobile-dark-vi.png)
+
+## Reports & Analytics
+
+Six reporting pages on the bundled dataset, plus Vietnamese dark and mobile views.
+
+### Business overview
+
+![Business overview](screenshots/reports-overview-light-en.png)
+
+### Sales analytics
+
+![Sales analytics](screenshots/reports-sales-light-en.png)
+
+### Customer analytics
+
+![Customer analytics](screenshots/reports-customers-light-en.png)
+
+### Music analytics
+
+![Music analytics](screenshots/reports-music-light-en.png)
+
+### Employee performance
+
+![Employee performance](screenshots/reports-employees-light-en.png)
+
+### Administration analytics
+
+![Administration analytics](screenshots/reports-administration-light-en.png)
+
+### Sales analytics — dark mode, Vietnamese
+
+![Sales analytics — dark mode, Vietnamese](screenshots/reports-sales-dark-vi.png)
+
+### Business overview — mobile, dark mode, Vietnamese
+
+![Business overview — mobile, dark mode, Vietnamese](screenshots/reports-overview-mobile-dark-vi.png)
