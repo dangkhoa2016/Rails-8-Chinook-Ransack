@@ -6,6 +6,8 @@
 
 Bộ kiểm thử dùng Minitest, Rails integration tests, Capybara, Selenium và SimpleCov. Các bài kiểm thử bao phủ quan hệ và validation, lọc quan hệ, xuất CSV, phân quyền, vô hiệu hóa phiên, rollback thao tác hàng loạt, bộ lọc nhật ký và luồng giao diện responsive.
 
+Kiểm thử báo cáo bao gồm đối soát doanh thu, bộ lọc thời gian và chiều dữ liệu, phân quyền, CSV đầy đủ, phân trang, liên kết chi tiết, khởi tạo biểu đồ theo tab hiển thị và kiểm tra tràn bảng trên nhiều kích thước màn hình. Kiểm thử tài khoản bao gồm sự kiện hoạt động thành công và thông báo lỗi đăng ký dễ tiếp cận. Xem [README dự án](../README.vi.md#kiểm-thử-và-chất-lượng-mã-nguồn) để xem các lệnh kiểm thử và phạm vi đo độ bao phủ.
+
 ## Chạy cục bộ
 
 ```bash
