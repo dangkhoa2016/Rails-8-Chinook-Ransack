@@ -28,6 +28,18 @@
           <% end %>
         <% end %>
       <% end %>
+      <% report_pages = ReportsHelper::PAGES.select { |name, _icon| ReportPolicy.new(current_user, name).show? } %>
+      <% if report_pages.any? %>
+        <h2 class="workspace-nav-heading"><%= t("reports.title") %></h2>
+        <% report_pages.each do |name, icon| %>
+          <% active = controller_path == "reports" && params[:report] == name.to_s %>
+          <%= link_to report_destination(name), class: ["workspace-nav-link", ("is-active" if active)],
+                      aria: { current: ("page" if active) } do %>
+            <i class="bi bi-<%= icon %>" aria-hidden="true"></i>
+            <span><%= t("reports.pages.#{name}") %></span>
+          <% end %>
+        <% end %>
+      <% end %>
       <% if current_user.has_permission?("users.manage") %>
         <h2 class="workspace-nav-heading"><%= t("workspace.administration") %></h2>
         <% { users: [admin_users_path, "people"], roles: [admin_roles_path, "shield"], permissions: [admin_permissions_path, "key"] }.each do |resource, (path, icon)| %>

@@ -7,6 +7,9 @@ Rails.application.routes.draw do
 
   resources :saved_views, only: %i[create destroy]
   resources :audit_events, only: :index
+  get "reports", to: "reports#show", defaults: { report: "overview" }, as: :reports
+  get "reports/:report", to: "reports#show", as: :report,
+      constraints: { report: /overview|sales|customers|music|employees|administration/ }
 
   namespace :admin do
     resources :users do
