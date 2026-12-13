@@ -122,8 +122,7 @@ module Reports
       add(:role_permissions, %i[role permissions], Role.order(:key).includes(:permissions).map do |role|
         [role.name, Permission::KEYS.count { |key| role.allows?(key) }, role.id]
       end, model: Role)
-      user_period = @filters.period("users.created_at")
-      add(:user_registrations, %i[period users], @filters.registrations.group(user_period).order(user_period).count.to_a, chart: :line)
+      add(:user_registrations, %i[period users], @filters.registrations.group(period).order(period).count.to_a, chart: :line)
       add(:user_activity, %i[user activity], events.left_joins(:user).group("users.id", "users.name")
         .order(Arel.sql("COUNT(*) DESC"), "users.id").count.map { |(id, name), count| [name, count, id] }, model: User)
     end

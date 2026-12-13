@@ -36,7 +36,7 @@ module Reports
     end
 
     def events = within(AuditEvent.all, :created_at)
-    def registrations = within(User.all, :created_at)
+    def registrations = events.where(action: "register", resource_type: "User")
 
     def tracks
       genre.present? ? Track.where(genre_id: genre) : Track.all

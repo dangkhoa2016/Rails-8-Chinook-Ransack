@@ -1,33 +1,18 @@
 <section id="report-<%= section.key %>" class="workspace-panel p-3 report-section">
   <h2 class="h5"><%= t("reports.sections.#{section.key}") %></h2>
   <% if section.rows.empty? %>
-    <p class="text-secondary mb-0"><%= t("workspace.no_chart_data") %></p>
+    <% if @report == :administration && %i[activity_trend activity_actions activity_resources user_activity].include?(section.key) %>
+      <p class="text-secondary"><%= t("reports.no_activity_in_scope") %></p>
+      <%= link_to t("workspace.activity"), audit_events_path, class: "btn btn-sm btn-outline-secondary" %>
+    <% else %>
+      <p class="text-secondary mb-0"><%= t("workspace.no_chart_data") %></p>
+    <% end %>
   <% else %>
     <% chart = report_chart_data(section) %>
     <div class="report-chart" data-controller="report-chart" data-report-chart-config-value="<%= chart.to_json %>">
       <canvas data-report-chart-target="canvas" role="img" aria-label="<%= t("reports.sections.#{section.key}") %>"></canvas>
     </div>
     <p class="small text-secondary"><%= t("reports.chart_scope", count: chart[:values].size, total: section.rows.size) %></p>
-    <% page, pages = report_page(section) %>
-    <div class="table-responsive">
-      <table class="table table-striped align-middle mb-0">
-        <caption class="visually-hidden"><%= t("reports.sections.#{section.key}") %></caption>
-        <thead><tr><% section.columns.each do |column| %><th scope="col"><%= t("reports.labels.#{column}") %></th><% end %></tr></thead>
-        <tbody>
-          <% section.rows.slice((page - 1) * ReportsHelper::PAGE_SIZE, ReportsHelper::PAGE_SIZE).each do |row| %>
-            <tr><% row.each_with_index do |value, index| %>
-              <td class="<%= "text-end" if value.is_a?(Numeric) %>"><%= report_value(value, currency: section.currency.include?(index)) %></td>
-            <% end %></tr>
-          <% end %>
-        </tbody>
-      </table>
-    </div>
-    <% if pages > 1 %>
-      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mt-3">
-        <% if page > 1 %><%= link_to t("reports.previous"), report_destination(@report, **@filter_params, section: section.key, page: page - 1, anchor: "report-#{section.key}"), class: "btn btn-sm btn-outline-secondary" %><% end %>
-        <span class="small"><%= t("reports.page", page: page, pages: pages) %></span>
-        <% if page < pages %><%= link_to t("reports.next"), report_destination(@report, **@filter_params, section: section.key, page: page + 1, anchor: "report-#{section.key}"), class: "btn btn-sm btn-outline-secondary" %><% end %>
-      </div>
-    <% end %>
+    <%= render "table", section: section %>
   <% end %>
 </section>

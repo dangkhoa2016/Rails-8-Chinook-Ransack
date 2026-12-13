@@ -124,4 +124,48 @@ class SourceRemediationTest < ActionDispatch::IntegrationTest
     Employee.skip_callback(:save, :before, reject) if reject
   end
 
+  test "registrations count recorded events and preserve deleted user history" do
+    user = users(:regular_user)
+    AuditEvent.create!(user: user, action: "register", resource_type: "User", resource_id: user.id)
+    filters = Reports::Filters.new({ group_by: "day" }, :administration)
+    result = Reports::Query.new(:administration, filters)
+    section = result.sections.find { |item| item.key == :user_registrations }
+    assert_equal 1, section.rows.sum(&:last)
+    detail, = result.row_detail(section, result.row_key(section, 0))
+    assert_equal 1, detail.rows.size
+    user.destroy!
+    result = Reports::Query.new(:administration, filters)
+    section = result.sections.find { |item| item.key == :user_registrations }
+    assert_equal 1, section.rows.sum(&:last)
+  end
+
+  test "registration CSV and drill-down use the recorded period, not account creation" do
+    date = "2024-01-15"
+    account = users(:regular_user)
+    AuditEvent.create!(user: account, action: "register", resource_type: "User", resource_id: account.id,
+      created_at: Time.utc(2024, 1, 15))
+    AuditEvent.create!(user: account, action: "register", resource_type: "User", resource_id: account.id,
+      created_at: Time.utc(2024, 1, 16))
+    admin = users(:admin_user)
+    admin.update_columns(created_at: Time.utc(2024, 1, 15, 12))
+    AuditEvent.create!(user: admin, action: "create", resource_type: "User", resource_id: admin.id,
+      created_at: Time.utc(2024, 1, 15, 12))
+    filters = { range: "custom", from: date, to: date, group_by: "day", locale: "en" }
+    get report_path(report: :administration), params: filters
+    assert_response :success
+    assert_select "#report-table-user_registrations tbody tr", count: 1
+    link = css_select("#report-table-user_registrations tbody a").first
+    assert link
+    get link["href"]
+    assert_response :success
+    assert_select "tbody tr", count: 1
+    get report_path(report: :administration, format: :csv), params: filters
+    assert_response :success
+    rows = CSV.parse(response.body)
+    offset = rows.index([I18n.t("reports.sections.user_registrations", locale: :en)])
+    assert offset
+    assert_equal [date, "1"], rows.fetch(offset + 2)
+    assert_empty rows.fetch(offset + 3)
+  end
+
 end

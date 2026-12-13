@@ -64,7 +64,7 @@ module Reports
       when :role_permissions
         permission_detail(Role.find(id))
       when :user_registrations
-        user_detail(@filters.registrations.where("#{@filters.period('users.created_at')} = ?", row.first))
+        event_detail(@filters.registrations.where("#{@filters.period('audit_events.created_at')} = ?", row.first))
       when :user_activity
         event_detail(@filters.events.where(user_id: id))
       end

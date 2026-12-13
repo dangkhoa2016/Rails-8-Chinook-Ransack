@@ -515,7 +515,7 @@ button.workspace-filter-chip-label:hover, .workspace-filter-chip-remove:hover {
     justify-content: flex-end;
     gap: .5rem !important;
   }
-  .workspace-header .workspace-brand { font-size: 1.1rem; }
+  .workspace-header .workspace-brand { font-size: clamp(1rem, 5vw, 1.1rem); }
   .workspace-header button[aria-controls="workspace-navigation"],
   .workspace-header .workspace-theme-toggle,
   .workspace-header .workspace-user-menu > button,
@@ -651,3 +651,10 @@ button.workspace-filter-chip-label:hover, .workspace-filter-chip-remove:hover {
 .report-section { min-width: 0; }
 .report-chart { position: relative; height: 17rem; min-width: 0; }
 .report-section td { overflow-wrap: anywhere; }
+
+.report-overview-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.report-overview-metrics .workspace-metric { min-width: 0; overflow-wrap: anywhere; }
+.report-metric-link { justify-self: start; }
+@media (min-width: 1200px) {
+  .report-overview-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

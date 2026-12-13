@@ -3,21 +3,36 @@
     <h1><%= t("reports.pages.#{@report}") %></h1>
     <p class="text-secondary mb-0"><%= t("reports.descriptions.#{@report}") %></p>
   </div>
-  <% if @filters.valid? && ReportPolicy.new(current_user, @report).export? %>
+  <% if !@metric && @filters.valid? && ReportPolicy.new(current_user, @report).export? %>
     <%= link_to report_destination(@report, **@filter_params, format: :csv), class: "btn btn-outline-primary", data: { turbo: false } do %>
       <i class="bi bi-download" aria-hidden="true"></i> <%= t("reports.export") %>
     <% end %>
   <% end %>
 </div>
-<%= render "filters" %>
-<% unless @filters.valid? %>
+<%= render "filters" unless @drill_params %>
+<% if !@filters.valid? %>
   <p class="alert alert-warning" role="alert"><%= t("reports.invalid_filters") %></p>
+<% elsif @metric %>
+  <section class="workspace-panel p-3" id="report-<%= @metric %>">
+    <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+      <h2 class="h5"><%= t("reports.labels.#{@metric}") %><%= " — #{report_value(@detail_label)}" if @drill_params %>: <%= report_value(@drill_params ? @detail_value : @result.metrics.fetch(@metric), currency: ReportsHelper::CURRENCY_METRICS.include?(@metric)) %></h2>
+      <%= link_to t("reports.back_to_report"), report_destination(@report, **@filter_params, section: @drill_params&.fetch(:drill)), class: "btn btn-sm btn-outline-secondary" %>
+    </div>
+    <% if @detail.rows.empty? %>
+      <p class="text-secondary"><%= t("workspace.no_chart_data") %></p>
+    <% else %>
+      <%= render "table", section: @detail %>
+    <% end %>
+  </section>
 <% else %>
-  <div class="workspace-metrics" id="report-metrics">
+  <div class="workspace-metrics report-overview-metrics" id="report-metrics">
     <% @result.metrics.each do |key, value| %>
       <div class="workspace-panel workspace-metric" data-report-metric="<%= key %>">
         <span class="workspace-metric-label"><%= t("reports.labels.#{key}") %></span>
         <strong><%= report_value(value, currency: ReportsHelper::CURRENCY_METRICS.include?(key)) %></strong>
+          <%= link_to report_destination(@report, **@filter_params, metric: key), class: "small report-metric-link", target: "_blank", rel: "noopener", data: { turbo: false } do %>
+            <%= t("reports.view_details") %> <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+          <% end %>
       </div>
     <% end %>
   </div>
@@ -27,11 +42,21 @@
   <% if [:customers, :music, :employees, :administration].include?(@report) %>
     <p class="small text-secondary"><%= t("reports.snapshot_note") %></p>
   <% end %>
-  <div class="report-sections">
-    <% @result.sections.each do |section| %>
-      <%= render "section", section: section %>
-    <% end %>
-  </div>
+    <% active = @result.sections.find { |section| section.key.to_s == params[:section] } || @result.sections.first %>
+    <ul class="nav nav-tabs flex-wrap mb-3" role="tablist" aria-label="<%= t("reports.title") %>">
+      <% @result.sections.each do |section| %>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link <%= "active" if section == active %>" id="tab-<%= section.key %>" data-bs-toggle="tab" data-bs-target="#pane-<%= section.key %>" type="button" role="tab" aria-controls="pane-<%= section.key %>" aria-selected="<%= section == active %>"><%= t("reports.sections.#{section.key}") %></button>
+        </li>
+      <% end %>
+    </ul>
+    <div class="tab-content">
+      <% @result.sections.each do |section| %>
+        <div class="tab-pane <%= "active show" if section == active %>" id="pane-<%= section.key %>" role="tabpanel" aria-labelledby="tab-<%= section.key %>" tabindex="0">
+          <%= render "section", section: section %>
+        </div>
+      <% end %>
+    </div>
   <section class="workspace-panel p-3 mt-3">
     <h2 class="h6"><%= t("reports.source_records") %></h2>
     <% sources = { overview: [Invoice, Customer], sales: [Invoice, InvoiceLine], customers: [Customer, Invoice],
