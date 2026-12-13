@@ -1,0 +1,50 @@
+<div class="workspace-title">
+  <div>
+    <h1><%= t("reports.pages.#{@report}") %></h1>
+    <p class="text-secondary mb-0"><%= t("reports.descriptions.#{@report}") %></p>
+  </div>
+  <% if @filters.valid? && ReportPolicy.new(current_user, @report).export? %>
+    <%= link_to report_destination(@report, **@filter_params, format: :csv), class: "btn btn-outline-primary", data: { turbo: false } do %>
+      <i class="bi bi-download" aria-hidden="true"></i> <%= t("reports.export") %>
+    <% end %>
+  <% end %>
+</div>
+<%= render "filters" %>
+<% unless @filters.valid? %>
+  <p class="alert alert-warning" role="alert"><%= t("reports.invalid_filters") %></p>
+<% else %>
+  <div class="workspace-metrics" id="report-metrics">
+    <% @result.metrics.each do |key, value| %>
+      <div class="workspace-panel workspace-metric" data-report-metric="<%= key %>">
+        <span class="workspace-metric-label"><%= t("reports.labels.#{key}") %></span>
+        <strong><%= report_value(value, currency: ReportsHelper::CURRENCY_METRICS.include?(key)) %></strong>
+      </div>
+    <% end %>
+  </div>
+  <% if [:overview, :sales].include?(@report) %>
+    <p class="small text-secondary"><%= t("reports.reconciliation") %></p>
+  <% end %>
+  <% if [:customers, :music, :employees, :administration].include?(@report) %>
+    <p class="small text-secondary"><%= t("reports.snapshot_note") %></p>
+  <% end %>
+  <div class="report-sections">
+    <% @result.sections.each do |section| %>
+      <%= render "section", section: section %>
+    <% end %>
+  </div>
+  <section class="workspace-panel p-3 mt-3">
+    <h2 class="h6"><%= t("reports.source_records") %></h2>
+    <% sources = { overview: [Invoice, Customer], sales: [Invoice, InvoiceLine], customers: [Customer, Invoice],
+                   music: [Track, Artist, Album, Genre, Playlist], employees: [Employee, Customer] } %>
+    <div class="d-flex flex-wrap gap-2">
+      <% if @report == :administration %>
+        <%= link_to t("workspace.activity"), audit_events_path, class: "btn btn-sm btn-outline-secondary" %>
+        <%= link_to t("administration.users"), admin_users_path, class: "btn btn-sm btn-outline-secondary" %>
+      <% else %>
+        <% sources.fetch(@report).each do |model| %>
+          <%= link_to workspace_model_label(model), polymorphic_path(model), class: "btn btn-sm btn-outline-secondary" %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+<% end %>

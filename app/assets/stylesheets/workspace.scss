@@ -646,3 +646,8 @@ button.workspace-filter-chip-label:hover, .workspace-filter-chip-remove:hover {
   .workspace-audit-table time { white-space: normal; }
   .workspace-audit-table .workspace-audit-time { font-weight: 600; }
 }
+
+.report-sections { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); }
+.report-section { min-width: 0; }
+.report-chart { position: relative; height: 17rem; min-width: 0; }
+.report-section td { overflow-wrap: anywhere; }
