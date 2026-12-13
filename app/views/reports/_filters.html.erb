@@ -1,0 +1,37 @@
+<%= form_with url: report_destination(@report), method: :get, class: "workspace-panel p-3 mb-3", data: { turbo_frame: "_top" } do %>
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-sm-6 col-xl-3">
+      <%= label_tag :range, t("reports.range"), class: "form-label" %>
+      <%= select_tag :range, options_for_select(%w[all latest custom].map { |key| [t("reports.ranges.#{key}"), key] }, @filters.range), class: "form-select" %>
+    </div>
+    <div class="col-6 col-xl-2">
+      <%= label_tag :from, t("reports.from"), class: "form-label" %>
+      <%= date_field_tag :from, @filters.from, class: "form-control" %>
+    </div>
+    <div class="col-6 col-xl-2">
+      <%= label_tag :to, t("reports.to"), class: "form-label" %>
+      <%= date_field_tag :to, @filters.to, class: "form-control" %>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-2">
+      <%= label_tag :group_by, t("reports.group_by"), class: "form-label" %>
+      <%= select_tag :group_by, options_for_select(Reports::Filters::PERIODS.map { |key| [t("reports.periods.#{key}"), key] }, @filters.group_by), class: "form-select" %>
+    </div>
+    <% if @countries %>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <%= label_tag :country, t("reports.billing_country"), class: "form-label" %>
+        <%= select_tag :country, options_for_select(@countries, @filters.country), include_blank: t("reports.all"), class: "form-select" %>
+      </div>
+    <% end %>
+    <% if @genres %>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <%= label_tag :genre, t("reports.labels.genre"), class: "form-label" %>
+        <%= select_tag :genre, options_for_select(@genres, @filters.genre), include_blank: t("reports.all"), class: "form-select" %>
+      </div>
+    <% end %>
+    <div class="col-auto d-flex gap-2">
+      <%= submit_tag t("reports.apply"), class: "btn btn-primary" %>
+      <%= link_to t("reports.clear"), report_destination(@report), class: "btn btn-outline-secondary" %>
+    </div>
+  </div>
+  <p class="small text-secondary mt-2 mb-0"><%= t("reports.date_hint") %></p>
+<% end %>
