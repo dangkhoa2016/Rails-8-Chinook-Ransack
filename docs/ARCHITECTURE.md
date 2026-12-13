@@ -19,6 +19,12 @@ The [models](../app/models) represent the Chinook catalog/store, saved views, au
 
 Bulk updates and dependent deletions are transactional. The deletion plan checks grants across affected resources, verifies a time-limited confirmation against the selected records and rejects employee deletions that require reassignment. Audit events record successful changes and filter field names, rather than complete submitted filter values.
 
+## Reporting and activity
+
+The [report queries](../app/queries/reports) validate filters, aggregate matching transactions and resolve scoped detail rows. Report policies require page access and source-resource read access, with a separate CSV grant. The shared report view renders metric cards and chart tabs; Stimulus initializes visible charts and Turbo Frames paginate tables in memory. Reporting uses the existing database and Rails stack. See the [Reports & Analytics guide](REPORTS.md).
+
+Successful account actions and explicit report filters/exports contribute to administration activity. Audit events retain changed field names, not submitted sensitive values.
+
 ## Runtime boundaries
 
 SQLite, a single Rails/Puma process and in-process Action Cable keep the sample application self-contained. There is no required Redis server or independent frontend service. See [deployment](DEPLOYMENT.md) for operational limits, and [study notes](../manual/README.md) for read-only query examples.
