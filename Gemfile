@@ -93,4 +93,4 @@ end
 gem "csv", "~> 3.3"
 
 # Keep the JSON runtime within the supported 2.x API.
-gem "json", "~> 2.21", ">= 2.21.2"
+gem "json", "~> 3.2"
