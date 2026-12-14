@@ -110,10 +110,10 @@ chart.js@4.5.1:
   dependencies:
     "@kurkle/color" "^0.3.0"
 
-choices.js@11.0.2:
-  version "11.0.2"
-  resolved "https://registry.yarnpkg.com/choices.js/-/choices.js-11.0.2.tgz#e5b99b16ee965b04141b14753d992e7205733217"
-  integrity sha512-jGmvoZBQwfxGL7qOeadg/iprsK/XQwXvLnN0ZZwQIDtxtPjP5z7vgZCwr/zdrGAVAnC4+uomPD4+Pl/N/6XSqA==
+choices.js@11.2.4:
+  version "11.2.4"
+  resolved "https://registry.yarnpkg.com/choices.js/-/choices.js-11.2.4.tgz#b2db3870ffb35c80b96cfaf420f684d32246f9d8"
+  integrity sha512-3ESJ42LC1cFPIK2sRxa+Y1zEM5vpeOL/FrZHh6dqqqTHf23FStbjKhxP+eMC0F3O0xRUkhQmOOtUxIi83RxhTg==
   dependencies:
     fuse.js "^7.0.0"
 
