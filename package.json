@@ -6,7 +6,7 @@
     "autoprefixer": "^10.4.20",
     "bootstrap": "^5.3.3",
     "bootstrap-icons": "^1.11.3",
-    "chart.js": "4.5.1",
+    "chart.js": "4.6.3",
     "choices.js": "11.0.2",
     "nodemon": "^3.1.7",
     "postcss": "^8.4.49",
