@@ -26,7 +26,7 @@ jobs:
           bundler-cache: true
       - name: Lint Ruby and Rails code
         run: bundle exec rubocop
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - name: Install SQLite CLI
