@@ -20,7 +20,7 @@ ENV RAILS_ENV="production" \
 
 
 # Throw-away build stage to reduce size of final image
-FROM node:22-bookworm-slim AS frontend
+FROM node:26-bookworm-slim AS frontend
 
 FROM base AS build
 COPY --from=frontend /usr/local/bin/node /usr/local/bin/node
