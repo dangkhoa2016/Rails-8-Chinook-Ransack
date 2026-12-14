@@ -30,7 +30,7 @@ gem "jbuilder"
 gem 'cssbundling-rails'
 
 # The Best Pagination Ruby Gem [https://github.com/ddnexus/pagy]
-gem 'pagy', '~> 9.3'
+gem 'pagy', '~> 43.8'
 
 # Ransack will help you easily add searching to your Rails application, without any additional dependencies [https://github.com/activerecord-hackery/ransack]
 gem "ransack", "~> 4.2"
