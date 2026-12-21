@@ -33,7 +33,7 @@ gem 'cssbundling-rails'
 gem 'pagy', '~> 43.8', '>= 43.8.9'
 
 # Ransack will help you easily add searching to your Rails application, without any additional dependencies [https://github.com/activerecord-hackery/ransack]
-gem "ransack", "~> 4.2"
+gem "ransack", "~> 6.1"
 
 # Authentication [https://github.com/heartcombo/devise]
 gem "devise", "~> 5.0"
