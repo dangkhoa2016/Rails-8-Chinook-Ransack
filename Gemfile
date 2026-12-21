@@ -93,4 +93,4 @@ end
 gem "csv", "~> 3.3"
 
 # JSON runtime
-gem "json", "~> 3.2.0", ">= 3.2.0"
+gem "json", "~> 3.3.1"
